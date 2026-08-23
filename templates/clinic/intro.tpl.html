@@ -1,0 +1,106 @@
+{include file="layout/header.tpl.html" page_title=$messages.clinic_about_page_title active_page="about"}
+
+<section class="page-hero page-hero--about">
+  <div class="container">
+    <div class="page-hero__inner" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_about_title}</p>
+      <h1 class="page-hero__title">{$messages.clinic_about_subtitle}</h1>
+      <p class="page-hero__desc">{$messages.clinic_about_desc}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section about-story">
+  <div class="container about-story__grid">
+    <div class="about-story__img" data-animate="fade-right">
+      <div class="about-img-placeholder"><i class="fa-solid fa-hospital"></i></div>
+    </div>
+    <div class="about-story__content" data-animate="fade-left">
+      <p class="section-eyebrow">{$messages.clinic_about_story}</p>
+      <h2 class="section-title" style="text-align:left">{$messages.clinic_about_story_title}</h2>
+      <p>{$messages.clinic_about_story_p1}</p>
+      <p style="margin-top:1rem">{$messages.clinic_about_story_p2}</p>
+      <div class="about-stats">
+        <div class="about-stat"><strong>10+</strong><span>{$messages.clinic_about_years}</span></div>
+        <div class="about-stat"><strong>200+</strong><span>{$messages.clinic_about_specialists}</span></div>
+        <div class="about-stat"><strong>50+</strong><span>{$messages.clinic_stats_specialties}</span></div>
+        <div class="about-stat"><strong>100k+</strong><span>{$messages.clinic_about_patients}</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--light">
+  <div class="container">
+    <div class="section-header" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_about_core_values}</p>
+      <h2 class="section-title">{$messages.clinic_about_commitment}</h2>
+    </div>
+    <div class="values-grid" data-animate="stagger">
+      <div class="value-card">
+        <div class="value-card__icon" style="--icon-color:#0ea5e9"><i class="fa-solid fa-heart-pulse"></i></div>
+        <h3>{$messages.clinic_about_devotion}</h3>
+        <p>{$messages.clinic_about_devotion_desc}</p>
+      </div>
+      <div class="value-card">
+        <div class="value-card__icon" style="--icon-color:#10b981"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3>{$messages.clinic_about_safety}</h3>
+        <p>{$messages.clinic_about_safety_desc}</p>
+      </div>
+      <div class="value-card">
+        <div class="value-card__icon" style="--icon-color:#8b5cf6"><i class="fa-solid fa-lightbulb"></i></div>
+        <h3>{$messages.clinic_about_innovation}</h3>
+        <p>{$messages.clinic_about_innovation_desc}</p>
+      </div>
+      <div class="value-card">
+        <div class="value-card__icon" style="--icon-color:#f59e0b"><i class="fa-solid fa-handshake"></i></div>
+        <h3>{$messages.clinic_about_trust}</h3>
+        <p>{$messages.clinic_about_trust_desc}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-header" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_about_leadership}</p>
+      <h2 class="section-title">{$messages.clinic_about_leadership_sub}</h2>
+    </div>
+    <div class="team-grid" data-animate="stagger">
+      <div class="team-card">
+        <div class="team-card__avatar"><i class="fa-solid fa-user-tie"></i></div>
+        <h3>{$messages.clinic_intro_team1_name}</h3>
+        <p>{$messages.clinic_intro_team1_role}</p>
+        <span>{$messages.clinic_intro_team1_exp}</span>
+      </div>
+      <div class="team-card">
+        <div class="team-card__avatar"><i class="fa-solid fa-user-tie"></i></div>
+        <h3>{$messages.clinic_intro_team2_name}</h3>
+        <p>{$messages.clinic_intro_team2_role}</p>
+        <span>{$messages.clinic_intro_team2_exp}</span>
+      </div>
+      <div class="team-card">
+        <div class="team-card__avatar"><i class="fa-solid fa-user-tie"></i></div>
+        <h3>{$messages.clinic_intro_team3_name}</h3>
+        <p>{$messages.clinic_intro_team3_role}</p>
+        <span>{$messages.clinic_intro_team3_exp}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div class="container cta-banner__inner">
+    <div class="cta-banner__text">
+      <h2>{$messages.clinic_about_cta_title}</h2>
+      <p>{$messages.clinic_about_cta_desc}</p>
+    </div>
+    <div class="cta-banner__actions">
+      <a href="/appointments" class="btn-cta-primary"><i class="fa-regular fa-calendar-check"></i> {$messages.clinic_book_now}</a>
+      <a href="/contact" class="btn-cta-outline"><i class="fa-solid fa-phone"></i> {$messages.clinic_nav_contact}</a>
+    </div>
+  </div>
+</section>
+
+{include file="layout/footer.tpl.html"}

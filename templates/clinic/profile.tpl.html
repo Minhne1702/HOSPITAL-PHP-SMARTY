@@ -1,0 +1,1043 @@
+﻿{assign var="role" value=$current_user_role|default:''}
+
+{if $role == 'doctor'}
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_profile_title|default:'Hồ sơ cá nhân' active_page="profile"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-id-card"></i> {$messages.clinic_profile_title|default:'Hồ sơ cá nhân'}</h2>
+    <p class="page-subtitle">{$messages.clinic_profile_desc|default:'Quản lý thông tin cá nhân, bằng cấp và bảo mật tài khoản'}</p>
+  </div>
+</div>
+
+{* Hiển thị thông báo thành công hoặc lỗi *}
+{if $success_message}
+  <div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message|escape:'html'}</div>
+{/if}
+{if $error_message}
+  <div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message|escape:'html'}</div>
+{/if}
+
+{* Layout chia 2 cột *}
+<div style="display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start;">
+
+  <div class="admin-card">
+    <div class="admin-card__body" style="text-align: center; padding: 30px 20px;">
+
+      {* Avatar upload form (auto-submit khi chọn file) *}
+      <form id="avatar-upload-form" action="/profile?action=upload_avatar" method="POST" enctype="multipart/form-data" style="display:none;">
+        <input type="file" id="avatar-file-input" name="avatar" accept="image/jpeg,image/png,image/gif,image/webp">
+      </form>
+
+      {* Avatar có nút camera để đổi ảnh *}
+      <div style="position: relative; width: 100px; margin: 0 auto 15px;">
+        {if $doctor.avatar}
+          <img src="{$doctor.avatar}" style="width:100px;height:100px;border-radius:50%;object-fit:cover;display:block;border:3px solid #e2e8f0;">
+        {else}
+          <div style="width:100px;height:100px;border-radius:50%;background-color:#e2e8f0;color:#475569;font-size:36px;display:flex;align-items:center;justify-content:center;font-weight:bold;">
+            {$current_user_name|default:"?"|truncate:1:""}
+          </div>
+        {/if}
+        <label for="avatar-file-input" title="{$messages.clinic_profile_change_avatar|default:'Đổi ảnh đại diện'}" style="position:absolute;bottom:2px;right:2px;background:#0284c7;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.25);">
+          <i class="fa-solid fa-camera"></i>
+        </label>
+      </div>
+
+      <h3 style="margin: 0 0 5px; font-size: 18px; color: #1e293b;">{$doctor.full_name|default:$current_user_name}</h3>
+      <p style="margin: 0 0 15px; color: #64748b; font-size: 14px;">
+        <i class="fa-solid fa-user-doctor"></i> {$messages.clinic_role_doctor|default:'Bác sĩ'} {if !empty($doctor.specialty)} - {$doctor.specialty}{/if}
+      </p>
+
+      <div style="border-top: 1px solid #e2e8f0; margin: 20px 0;"></div>
+
+      <ul style="list-style: none; padding: 0; margin: 0; text-align: left; font-size: 14px; color: #475569; line-height: 2;">
+        <li><i class="fa-solid fa-phone" style="width: 20px; color: #94a3b8;"></i> {$doctor.phone|default:$messages.clinic_not_updated|default:'Chưa cập nhật'}</li>
+        <li><i class="fa-solid fa-envelope" style="width: 20px; color: #94a3b8;"></i> {$doctor.email|default:$messages.clinic_not_updated|default:'Chưa cập nhật'}</li>
+        <li style="line-height:1.6; margin-top:6px;">
+          <i class="fa-solid fa-graduation-cap" style="width: 20px; color: #94a3b8;"></i>
+          {$messages.clinic_profile_academic|default:'Học hàm/Học vị:'}
+          <span id="sidebar-degrees" style="color:#475569;">
+            {if $doctor.degree_arr}
+              {foreach from=$doctor.degree_arr item=dg name=degree_loop}
+                {$dg}{if !$smarty.foreach.degree_loop.last}, {/if}
+              {/foreach}
+            {else}
+              <span style="color:#94a3b8;">{$messages.clinic_not_updated|default:'Chưa cập nhật'}</span>
+            {/if}
+          </span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3><i class="fa-solid fa-user-pen"></i> {$messages.clinic_profile_edit_info|default:'Chỉnh sửa thông tin'}</h3>
+      </div>
+      <div class="admin-card__body">
+        <form action="/profile?action=update_info" method="POST">
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_full_name|default:'Họ và tên'} <span class="text-danger">*</span></label>
+              <input type="text" name="full_name" class="form-control" value="{$doctor.full_name|default:$current_user_name}" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_gender|default:'Giới tính'}</label>
+              <select name="gender" class="form-control">
+                <option value="Nam" {if ($doctor.gender|default:'') == 'Nam'}selected{/if}>{$messages.clinic_gender_male|default:'Nam'}</option>
+                <option value="Nữ" {if ($doctor.gender|default:'') == 'Nữ'}selected{/if}>{$messages.clinic_gender_female|default:'Nữ'}</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_phone|default:'Số điện thoại'}</label>
+              <input type="text" name="phone" class="form-control" value="{$doctor.phone|default:''}">
+            </div>
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_profile_email_login|default:'Email (Tài khoản đăng nhập)'}</label>
+              <input type="email" class="form-control" value="{$doctor.email|default:''}" disabled style="background-color: #f8fafc; cursor: not-allowed;">
+              <small class="text-muted">{$messages.clinic_profile_email_no_change|default:'Không thể thay đổi email đăng nhập.'}</small>
+            </div>
+          </div>
+
+          <div style="border-top: 1px dashed #e2e8f0; margin: 20px 0;"></div>
+          <h4 style="margin-bottom: 15px; font-size: 15px; color: #334155;">{$messages.clinic_profile_professional|default:'Thông tin chuyên môn'}</h4>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_specialty|default:'Chuyên khoa'}</label>
+              <select name="specialty" class="form-control">
+                <option value="">{$messages.clinic_profile_choose_specialty|default:'-- Chọn chuyên khoa --'}</option>
+                {foreach from=$specialty_list item=sp}
+                <option value="{$sp}" {if ($doctor.specialty|default:'') == $sp}selected{/if}>{$sp}</option>
+                {/foreach}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_profile_academic|default:'Học hàm / Học vị'} <small style="color:#64748b;font-weight:400">{$messages.clinic_profile_multi_select|default:'(chọn nhiều)'}</small></label>
+              {literal}
+              <style>
+                .degree-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;}
+                .degree-card{position:relative;}
+                .degree-card input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;}
+                .degree-card label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border:1.5px solid #e2e8f0;border-radius:8px;cursor:pointer;font-size:12px;font-weight:500;color:#475569;background:#fff;text-align:center;min-height:56px;transition:all .15s;line-height:1.3;}
+                .degree-card label:hover{border-color:#94a3b8;background:#f1f5f9;}
+                .degree-card input:checked+label{background:#e0f2fe;border-color:#0284c7;color:#0369a1;}
+                .degree-card input:checked+label::before{content:"\2713";display:inline-block;width:18px;height:18px;background:#0284c7;color:#fff;border-radius:50%;font-size:11px;line-height:18px;text-align:center;font-weight:700;}
+                .degree-card label::before{content:"";display:inline-block;width:18px;height:18px;border:1.5px solid #cbd5e1;border-radius:50%;background:#fff;}
+              </style>
+              {/literal}
+              <div class="degree-grid">
+                {foreach from=$degree_list key=di item=deg}
+                <div class="degree-card">
+                  <input type="checkbox" id="deg_{$di}" name="degree[]" value="{$deg.name}" {if $deg.checked}checked{/if}>
+                  <label for="deg_{$di}">{$deg.name}</label>
+                </div>
+                {/foreach}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 15px;">
+            <label class="form-label">{$messages.clinic_profile_bio|default:'Giới thiệu bản thân / Kinh nghiệm công tác'}</label>
+            <textarea name="bio" class="form-control" rows="4" placeholder="{$messages.clinic_profile_bio_placeholder|default:'Nhập một vài dòng giới thiệu để bệnh nhân hiểu thêm về bạn...'}">{$doctor.bio|default:''}</textarea>
+          </div>
+
+          {literal}
+          <style>
+            .profile-action-btn{
+              display:inline-flex;
+              align-items:center;
+              gap:10px;
+              padding:12px 20px;
+              border:none;
+              border-radius:12px;
+              background:#0284c7;
+              color:#fff;
+              font-weight:700;
+              font-size:14px;
+              line-height:1;
+              box-shadow:0 12px 24px rgba(2,132,199,.22);
+              cursor:pointer;
+              transition:transform .18s ease, box-shadow .18s ease, filter .18s ease;
+            }
+            .profile-action-btn:hover{
+              transform:translateY(-1px);
+              box-shadow:0 16px 30px rgba(2,132,199,.28);
+              filter:brightness(1.03);
+            }
+            .profile-action-btn:active{
+              transform:translateY(0);
+              box-shadow:0 8px 18px rgba(2,132,199,.2);
+            }
+            .profile-action-btn:focus-visible{
+              outline:3px solid rgba(14,165,233,.25);
+              outline-offset:3px;
+            }
+            .profile-action-btn i{
+              font-size:13px;
+            }
+          </style>
+          {/literal}
+          <div class="form-actions" style="text-align: right; margin-top: 20px;">
+            <button type="submit" class="profile-action-btn"><i class="fa-solid fa-floppy-disk"></i> {$messages.clinic_profile_save|default:'Lưu thông tin'}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3><i class="fa-solid fa-shield-halved"></i> {$messages.clinic_profile_change_pass|default:'Đổi mật khẩu'}</h3>
+      </div>
+      <div class="admin-card__body">
+        <form action="/ajax.php?op=clinic_profile" method="POST" class="js-clinic-password-form">
+          <input type="hidden" name="action" value="change_password">
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_profile_current_pass|default:'Mật khẩu hiện tại'} <span class="text-danger">*</span></label>
+              <input type="password" name="current_password" class="form-control" required placeholder="{$messages.clinic_profile_current_pass_placeholder|default:'Nhập mật khẩu cũ'}">
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 15px;">
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_profile_new_pass|default:'Mật khẩu mới'} <span class="text-danger">*</span></label>
+              <input type="password" name="new_password" class="form-control" required placeholder="{$messages.clinic_profile_pass_min|default:'Mật khẩu ít nhất 8 ký tự'}">
+            </div>
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_profile_confirm_new_pass|default:'Xác nhận mật khẩu mới'} <span class="text-danger">*</span></label>
+              <input type="password" name="confirm_password" class="form-control" required placeholder="{$messages.clinic_profile_pass_confirm_placeholder|default:'Nhập lại mật khẩu mới'}">
+            </div>
+          </div>
+
+          <div class="form-actions" style="text-align: right; margin-top: 10px;">
+            <button type="submit" class="profile-action-btn">
+              <i class="fa-solid fa-key"></i> {$messages.clinic_profile_update_pass|default:'Cập nhật mật khẩu'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var avatarInput = document.getElementById('avatar-file-input');
+  if (avatarInput) {
+    avatarInput.addEventListener('change', function () {
+      if (this.files && this.files.length > 0) {
+        document.getElementById('avatar-upload-form').submit();
+      }
+    });
+  }
+
+  function syncDegrees() {
+    var checked = [];
+    document.querySelectorAll('.degree-card input[type=checkbox]:checked').forEach(function (cb) {
+      checked.push(cb.value);
+    });
+    var container = document.getElementById('sidebar-degrees');
+    if (!container) return;
+    if (checked.length === 0) {
+      container.innerHTML = '<span style="color:#94a3b8;">{$messages.clinic_not_updated|default:"Chưa cập nhật"}</span>';
+    } else {
+      container.innerHTML = checked.map(function (d) {
+        return '<span style="background:#e0f2fe;color:#0369a1;border-radius:10px;padding:1px 8px;font-size:11px;display:inline-block;margin:2px 2px;">' + d + '</span>';
+      }).join('');
+    }
+  }
+
+  document.querySelectorAll('.degree-card input[type=checkbox]').forEach(function (cb) {
+    cb.addEventListener('change', syncDegrees);
+  });
+
+  syncDegrees();
+})();
+</script>
+
+{include file="layout/footer.tpl.html"}
+{elseif $role == 'patient'}
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_profile_title|default:'Hồ sơ cá nhân' active_page="profile"}
+
+<style>
+  /* --- BỐ CỤC CHUNG --- */
+  .profile-wrapper { max-width: 1000px; margin: 2rem auto 4rem auto; padding: 0 1.5rem; }
+  .page-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+  .page-title { margin: 0; font-size: 1.8rem; color: #0f172a; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .page-subtitle { margin: 0.5rem 0 0 0; color: #64748b; font-size: 0.95rem; }
+
+  /* --- ALERTS --- */
+  .alert { padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .alert--success { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+  .alert--danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .alert--warning { background: #fffbeb; color: #b45309; border: 1px solid #fef3c7; }
+
+  /* --- LAYOUT CHÍNH --- */
+  .profile-layout { display: flex; flex-wrap: wrap; gap: 2rem; align-items: flex-start; }
+  .profile-sidebar { width: 100%; max-width: 320px; flex-shrink: 0; }
+  .profile-content { flex: 1; min-width: 300px; }
+
+  /* --- CARDS --- */
+  .dashboard-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid #e2e8f0; overflow: hidden; margin-bottom: 1.5rem; }
+  .dashboard-card__header { padding: 1.25rem 1.5rem; border-bottom: 1px solid #f1f5f9; background: #f8fafc; }
+  .dashboard-card__header h3 { font-size: 1.15rem; margin: 0; color: #0f172a; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .dashboard-card__body { padding: 1.5rem; }
+
+  /* --- SIDEBAR AVATAR & INFO --- */
+  .profile-avatar-wrap { position: relative; width: 120px; height: 120px; margin: 0 auto 1.5rem auto; }
+  .profile-avatar { width: 100%; height: 100%; border-radius: 50%; background: #e0f2fe; color: #0284c7; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: bold; overflow: hidden; border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+  .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-avatar-edit { position: absolute; bottom: 0; right: 0; background: #0284c7; color: #fff; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; border: 3px solid #fff; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+  .profile-avatar-edit:hover { background: #0369a1; transform: scale(1.05); }
+  
+  .profile-quick-row { display: flex; align-items: center; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid #f1f5f9; color: #475569; font-size: 0.95rem; }
+  .profile-quick-row i { color: #94a3b8; width: 20px; text-align: center; font-size: 1.1rem; }
+  .profile-quick-row:last-child { border-bottom: none; padding-bottom: 0; }
+  
+  .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; }
+  .badge--success { background: #dcfce7; color: #15803d; }
+
+  /* --- TABS --- */
+  .settings-tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.5rem; }
+  .settings-tab { background: none; border: none; padding: 0.75rem 1.25rem; cursor: pointer; color: #64748b; font-weight: 500; font-size: 0.95rem; display: flex; align-items: center; gap: 0.5rem; border-bottom: 2px solid transparent; margin-bottom: -0.65rem; white-space: nowrap; transition: all 0.2s; }
+  .settings-tab:hover { color: #0284c7; }
+  .settings-tab.active { color: #0284c7; border-bottom-color: #0284c7; font-weight: 600; }
+  
+  .settings-pane { display: none; }
+  .settings-pane.active { display: block; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* --- FORM ELEMENTS --- */
+  .form-group { margin-bottom: 1.25rem; }
+  .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #334155; font-size: 0.95rem; }
+  .form-group label .required { color: #ef4444; }
+  .form-control { width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px; outline: none; transition: all 0.2s; color: #0f172a; font-family: inherit; font-size: 0.95rem; background: #fff; }
+  .form-control:focus { border-color: #0284c7; box-shadow: 0 0 0 3px #e0f2fe; }
+  .form-control:disabled, .form-control[readonly] { background: #f8fafc; color: #64748b; cursor: not-allowed; }
+  textarea.form-control { resize: vertical; min-height: 100px; }
+  
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 768px) { .form-row-2 { grid-template-columns: 1fr; gap: 0; } }
+
+  .input-icon-wrap { position: relative; display: flex; align-items: center; }
+  .input-icon-wrap i.left-icon { position: absolute; left: 14px; color: #94a3b8; }
+  .input-icon-wrap .form-control { padding-left: 2.75rem; }
+  .input-toggle-pw { position: absolute; right: 14px; background: none; border: none; color: #64748b; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; transition: color 0.2s; }
+  .input-toggle-pw:hover { color: #0284c7; }
+
+  /* --- BUTTONS --- */
+  .btn-primary { padding: 0.85rem 1.5rem; border-radius: 8px; background: #0284c7; color: #fff; border: none; font-weight: 600; font-size: 1rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s; box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.2); }
+  .btn-primary:hover { background: #0369a1; transform: translateY(-2px); }
+</style>
+
+<div class="profile-wrapper">
+
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title"><i class="fa-solid fa-id-card" style="color: #0284c7;"></i> {$messages.clinic_profile_title|default:'Hồ sơ cá nhân'}</h2>
+      <p class="page-subtitle">{$messages.clinic_profile_patient_desc|default:'Quản lý thông tin cá nhân và dữ liệu sức khỏe của bạn'}</p>
+    </div>
+  </div>
+
+  {if isset($success_message) && $success_message}
+    <div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message|escape:'html'}</div>
+  {/if}
+  {if isset($error_message) && $error_message}
+    <div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message|escape:'html'}</div>
+  {/if}
+
+  <div class="profile-layout">
+
+    <div class="profile-sidebar">
+      <div class="dashboard-card" style="text-align: center;">
+        <div class="dashboard-card__body">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar" id="avatarPreview">
+              {if isset($patient.avatar) && $patient.avatar}
+                <img src="{$patient.avatar}" alt="Avatar">
+              {else}
+                <span>{$smarty.session.user.full_name|default:'?'|truncate:1:''}</span>
+              {/if}
+            </div>
+            <label class="profile-avatar-edit" title="{$messages.clinic_profile_change_avatar|default:'Đổi ảnh đại diện'}">
+              <i class="fa-solid fa-camera"></i>
+              <input type="file" name="avatar" accept="image/*" style="display:none" onchange="previewAvatar(this)">
+            </label>
+          </div>
+          
+          <h3 style="margin: 0 0 0.25rem 0; color: #0f172a; font-size: 1.25rem;">{$smarty.session.user.full_name|default:$messages.clinic_role_patient|default:'Bệnh nhân'}</h3>
+          <p style="font-size: 0.9rem; margin: 0 0 1.5rem 0; color: #64748b;">{$messages.clinic_profile_patient_id|default:'Mã BN:'} <strong style="color:#0f172a;">#{$patient.patient_code|default:'—'}</strong></p>
+
+          <div style="text-align: left; padding-top: 0.5rem; border-top: 1px solid #f1f5f9;">
+            <div class="profile-quick-row">
+              <i class="fa-solid fa-phone"></i>
+              <span>{$patient.phone|default:$messages.clinic_not_updated|default:'Chưa cập nhật'}</span>
+            </div>
+            <div class="profile-quick-row">
+              <i class="fa-regular fa-envelope"></i>
+              <span>{$patient.email|default:$messages.clinic_not_updated|default:'Chưa cập nhật'}</span>
+            </div>
+            <div class="profile-quick-row">
+              <i class="fa-solid fa-location-dot"></i>
+              <span>{$patient.address|default:$messages.clinic_not_updated|default:'Chưa cập nhật'}</span>
+            </div>
+            <div class="profile-quick-row">
+              <i class="fa-solid fa-droplet"></i>
+              <span>{$messages.clinic_blood_type|default:'Nhóm máu:'} <strong style="color: #ef4444;">{$patient.blood_type|default:$messages.clinic_blood_unknown|default:'Chưa rõ'}</strong></span>
+            </div>
+            <div class="profile-quick-row">
+              <i class="fa-solid fa-shield-heart"></i>
+              {if isset($patient.bhyt_code) && $patient.bhyt_code}
+                <span class="badge badge--success">{$messages.clinic_profile_health_insurance|default:'BHYT:'} {$patient.bhyt_code}</span>
+              {else}
+                <span style="font-size: 0.85rem; background: #f1f5f9; padding: 3px 8px; border-radius: 6px; color: #64748b;">{$messages.clinic_profile_no_insurance|default:'Chưa có thẻ BHYT'}</span>
+              {/if}
+            </div>
+          </div>
+
+          {if isset($patient.drug_allergies) && $patient.drug_allergies}
+          <div style="margin-top: 1.5rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 1rem; text-align: left;">
+            <p style="font-size: 0.9rem; font-weight: 600; color: #dc2626; margin: 0 0 0.5rem 0; display: flex; align-items: center; gap: 6px;">
+              <i class="fa-solid fa-triangle-exclamation"></i> {$messages.clinic_profile_drug_allergy_warning|default:'Dị ứng thuốc cảnh báo'}
+            </p>
+            <p style="font-size: 0.9rem; color: #991b1b; margin: 0; line-height: 1.5;">{$patient.drug_allergies}</p>
+          </div>
+          {/if}
+        </div>
+      </div>
+    </div>
+
+    <div class="profile-content">
+      
+      <div class="settings-tabs">
+        <button class="settings-tab active" onclick="switchTab('info',this)">
+          <i class="fa-solid fa-user"></i> {$messages.clinic_profile_personal_info|default:'Thông tin cá nhân'}
+        </button>
+        <button class="settings-tab" onclick="switchTab('health',this)">
+          <i class="fa-solid fa-heart-pulse"></i> {$messages.clinic_profile_health|default:'Sức khỏe'}
+        </button>
+        <button class="settings-tab" onclick="switchTab('allergy',this)">
+          <i class="fa-solid fa-triangle-exclamation"></i> {$messages.clinic_profile_allergy|default:'Dị ứng'}
+        </button>
+        <button class="settings-tab" onclick="switchTab('security',this)">
+          <i class="fa-solid fa-lock"></i> {$messages.clinic_profile_change_pass|default:'Đổi mật khẩu'}
+        </button>
+      </div>
+
+      <div class="settings-pane active" id="tab-info">
+        <form action="/ajax.php?op=clinic_profile" method="POST" enctype="multipart/form-data" class="js-clinic-profile-form">
+          <input type="hidden" name="action" value="info">
+          <div class="dashboard-card">
+            <div class="dashboard-card__header">
+              <h3><i class="fa-regular fa-address-card" style="color: #64748b;"></i> {$messages.clinic_contact_info|default:'Thông tin liên hệ'}</h3>
+            </div>
+            <div class="dashboard-card__body">
+              
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>{$messages.clinic_full_name|default:'Họ và tên'} <span class="required">*</span></label>
+                  <input type="text" name="full_name" class="form-control" value="{$patient.full_name|default:''}" required>
+                </div>
+                <div class="form-group">
+                  <label>{$messages.clinic_phone|default:'Số điện thoại'} <span class="required">*</span></label>
+                  <input type="tel" name="phone" class="form-control" value="{$patient.phone|default:''}" required>
+                </div>
+              </div>
+              
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>{$messages.clinic_birthday|default:'Ngày sinh'}</label>
+                  <input type="date" name="birthday" class="form-control" value="{$patient.birthday|default:''}">
+                </div>
+                <div class="form-group">
+                  <label>{$messages.clinic_gender|default:'Giới tính'}</label>
+                  <select name="gender" class="form-control">
+                    <option value="male"   {if isset($patient.gender) && $patient.gender == 'male'}selected{/if}>{$messages.clinic_gender_male|default:'Nam'}</option>
+                    <option value="female" {if isset($patient.gender) && $patient.gender == 'female'}selected{/if}>{$messages.clinic_gender_female|default:'Nữ'}</option>
+                    <option value="other"  {if isset($patient.gender) && $patient.gender == 'other'}selected{/if}>{$messages.clinic_gender_other|default:'Khác'}</option>
+                  </select>
+                </div>
+              </div>
+              
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>{$messages.clinic_cccd|default:'Số CCCD / CMND'}</label>
+                  <input type="text" name="cccd" class="form-control" value="{$patient.cccd|default:''}">
+                </div>
+                <div class="form-group">
+                  <label>{$messages.clinic_bhyt|default:'Số thẻ BHYT'}</label>
+                  <input type="text" name="bhyt_code" class="form-control" value="{$patient.bhyt_code|default:''}" placeholder="{$messages.clinic_bhyt_placeholder|default:'Mã số bảo hiểm y tế'}">
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>{$messages.clinic_address|default:'Địa chỉ hiện tại'}</label>
+                <input type="text" name="address" class="form-control" value="{$patient.address|default:''}" placeholder="{$messages.clinic_profile_address_placeholder|default:'Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố'}">
+              </div>
+              
+              <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 2rem; margin-bottom: 1.5rem;">
+                <h4 style="margin: 0 0 1.25rem 0; color: #334155; font-size: 1.05rem; display: flex; align-items: center; gap: 8px;">
+                  <i class="fa-solid fa-truck-medical" style="color:#ef4444;"></i> {$messages.clinic_contact_emergency|default:'Liên hệ khẩn cấp'}
+                </h4>
+                <div class="form-row-2">
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>{$messages.clinic_profile_emergency_name|default:'Họ và tên người thân'}</label>
+                    <input type="text" name="emergency_name" class="form-control" placeholder="{$messages.clinic_profile_emergency_name_placeholder|default:'Ví dụ: Nguyễn Văn B'}" value="{$patient.emergency_name|default:''}">
+                  </div>
+                  <div class="form-group" style="margin-bottom: 0;">
+                    <label>{$messages.clinic_phone|default:'Số điện thoại'}</label>
+                    <input type="tel" name="emergency_phone" class="form-control" placeholder="{$messages.clinic_profile_emergency_phone_placeholder|default:'SĐT người thân'}" value="{$patient.emergency_phone|default:''}">
+                  </div>
+                </div>
+              </div>
+              
+              <div style="text-align: right;">
+                <button type="submit" class="btn-primary">
+                  <i class="fa-solid fa-floppy-disk"></i> {$messages.clinic_profile_save_personal|default:'Lưu thông tin cá nhân'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="settings-pane" id="tab-health">
+        <form action="/ajax.php?op=clinic_profile" method="POST" class="js-clinic-profile-form">
+          <input type="hidden" name="action" value="health">
+          <div class="dashboard-card">
+            <div class="dashboard-card__header">
+              <h3><i class="fa-solid fa-heart-pulse" style="color: #64748b;"></i> {$messages.clinic_profile_basic_health|default:'Thông tin sức khỏe cơ bản'}</h3>
+            </div>
+            <div class="dashboard-card__body">
+              
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>{$messages.clinic_blood_type|default:'Nhóm máu'}</label>
+                  <select name="blood_type" class="form-control">
+                    <option value="">{$messages.clinic_blood_unknown|default:'Không rõ'}</option>
+                    {foreach from=['A+','A-','B+','B-','AB+','AB-','O+','O-'] item=bt}
+                    <option value="{$bt}" {if isset($patient.blood_type) && $patient.blood_type == $bt}selected{/if}>{$bt}</option>
+                    {/foreach}
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>{$messages.clinic_profile_height_cm|default:'Chiều cao (cm)'}</label>
+                  <input type="number" name="height" id="hInput" class="form-control" value="{$patient.height|default:''}" min="50" max="250" placeholder="{$messages.clinic_profile_height_placeholder|default:'VD: 165'}">
+                </div>
+              </div>
+              
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>{$messages.clinic_profile_weight_kg|default:'Cân nặng (kg)'}</label>
+                  <input type="number" name="weight" id="wInput" class="form-control" value="{$patient.weight|default:''}" min="1" max="300" placeholder="{$messages.clinic_profile_weight_placeholder|default:'VD: 60'}">
+                </div>
+                <div class="form-group">
+                  <label>{$messages.clinic_profile_bmi|default:'Chỉ số BMI'}</label>
+                  <input type="text" id="bmiDisplay" class="form-control" readonly placeholder="{$messages.clinic_profile_bmi_auto|default:'Tự động tính BMI'}">
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>{$messages.clinic_profile_medical_history_personal|default:'Tiền sử bệnh lý cá nhân'}</label>
+                <textarea name="medical_history" class="form-control" placeholder="{$messages.clinic_profile_medical_history_placeholder|default:'VD: Tiểu đường type 2, tăng huyết áp, hen suyễn, từng phẫu thuật ruột thừa...'}">{$patient.medical_history|default:''}</textarea>
+              </div>
+              
+              <div class="form-group">
+                <label>{$messages.clinic_profile_regular_meds|default:'Thuốc đang sử dụng thường xuyên'}</label>
+                <textarea name="current_medications" class="form-control" placeholder="{$messages.clinic_profile_medications_placeholder|default:'VD: Metformin 500mg 2 lần/ngày, Amlodipine 5mg 1 lần/ngày...'}">{$patient.current_medications|default:''}</textarea>
+              </div>
+              
+              <div style="text-align: right; margin-top: 1.5rem;">
+                <button type="submit" class="btn-primary">
+                  <i class="fa-solid fa-floppy-disk"></i> {$messages.clinic_profile_save_health|default:'Lưu hồ sơ sức khỏe'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="settings-pane" id="tab-allergy">
+        <form action="/ajax.php?op=clinic_profile" method="POST" class="js-clinic-profile-form">
+          <input type="hidden" name="action" value="allergy">
+          <div class="dashboard-card">
+            <div class="dashboard-card__header">
+              <h3><i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i> {$messages.clinic_profile_allergy_info|default:'Thông tin dị ứng'}</h3>
+            </div>
+            <div class="dashboard-card__body">
+              
+              <div class="alert alert--warning" style="margin-bottom: 2rem;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <div>
+                  <strong>{$messages.clinic_profile_allergy_important|default:'Lưu ý quan trọng:'}</strong> {$messages.clinic_profile_allergy_warning_text|default:'Khai báo thông tin dị ứng đầy đủ sẽ giúp bác sĩ và dược sĩ phòng tránh việc kê đơn thuốc có thể gây sốc phản vệ hoặc nguy hiểm cho bạn.'}
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>{$messages.clinic_profile_drug_allergy|default:'Dị ứng thuốc'}</label>
+                <textarea name="drug_allergies" class="form-control" placeholder="{$messages.clinic_profile_drug_allergy_placeholder|default:'VD: Penicillin, Aspirin, Ibuprofen, thuốc cản quang Iod...'}">{$patient.drug_allergies|default:''}</textarea>
+              </div>
+              
+              <div class="form-group">
+                <label>{$messages.clinic_profile_food_allergy|default:'Dị ứng thực phẩm'}</label>
+                <textarea name="food_allergies" class="form-control" placeholder="{$messages.clinic_profile_food_allergy_placeholder|default:'VD: Hải sản, đậu phộng, sữa bò, trứng...'}">{$patient.food_allergies|default:''}</textarea>
+              </div>
+              
+              <div class="form-group">
+                <label>{$messages.clinic_profile_env_allergy|default:'Dị ứng môi trường / Khác'}</label>
+                <textarea name="other_allergies" class="form-control" rows="2" placeholder="{$messages.clinic_profile_env_allergy_placeholder|default:'VD: Phấn hoa, lông chó mèo, cao su latex, bụi nhà...'}">{$patient.other_allergies|default:''}</textarea>
+              </div>
+              
+              <div style="text-align: right; margin-top: 1.5rem;">
+                <button type="submit" class="btn-primary" style="background: #d97706;">
+                  <i class="fa-solid fa-floppy-disk"></i> {$messages.clinic_profile_update_allergy|default:'Cập nhật thông tin dị ứng'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="settings-pane" id="tab-security">
+        <form action="/ajax.php?op=clinic_profile" method="POST" id="pwForm" class="js-clinic-profile-form">
+          <input type="hidden" name="action" value="security">
+          <div class="dashboard-card">
+            <div class="dashboard-card__header">
+              <h3><i class="fa-solid fa-lock" style="color:#64748b;"></i> {$messages.clinic_profile_pass_security|default:'Đổi mật khẩu bảo mật'}</h3>
+            </div>
+            <div class="dashboard-card__body">
+              
+              <div class="form-group">
+                <label>{$messages.clinic_profile_current_pass|default:'Mật khẩu hiện tại'} <span class="required">*</span></label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-lock left-icon"></i>
+                  <input type="password" name="current_password" id="pw0" class="form-control" required placeholder="{$messages.clinic_profile_current_pass_using|default:'Nhập mật khẩu đang sử dụng'}">
+                  <button type="button" class="input-toggle-pw" onclick="togglePw('pw0',this)"><i class="fa-regular fa-eye"></i></button>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>{$messages.clinic_profile_new_pass|default:'Mật khẩu mới'} <span class="required">*</span></label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-key left-icon"></i>
+                  <input type="password" name="new_password" id="pw1" class="form-control" required minlength="8" placeholder="{$messages.clinic_profile_pass_min_8|default:'Tối thiểu 8 ký tự'}">
+                  <button type="button" class="input-toggle-pw" onclick="togglePw('pw1',this)"><i class="fa-regular fa-eye"></i></button>
+                </div>
+              </div>
+              
+              <div class="form-group" style="margin-bottom: 0.5rem;">
+                <label>{$messages.clinic_profile_confirm_new_pass|default:'Xác nhận mật khẩu mới'} <span class="required">*</span></label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-key left-icon"></i>
+                  <input type="password" name="confirm_password" id="pw2" class="form-control" required placeholder="{$messages.clinic_profile_pass_confirm_placeholder|default:'Nhập lại mật khẩu mới'}">
+                  <button type="button" class="input-toggle-pw" onclick="togglePw('pw2',this)"><i class="fa-regular fa-eye"></i></button>
+                </div>
+              </div>
+              
+              <div id="pwMatchMsg" style="font-size: 0.9rem; margin-bottom: 2rem; font-weight: 500; min-height: 20px;"></div>
+              
+              <div style="text-align: right;">
+                <button type="submit" class="btn-primary" style="background: #0f172a;">
+                  <i class="fa-solid fa-shield-halved"></i> {$messages.clinic_profile_update_pass|default:'Cập nhật mật khẩu'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+
+<script>
+{literal}
+// 1. Chuyển đổi giữa các Tabs
+function switchTab(name, btn) {
+  document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.settings-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// 2. Preview Ảnh đại diện khi chọn file
+function previewAvatar(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const av = document.getElementById('avatarPreview');
+      av.innerHTML = '<img src="' + e.target.result + '" style="width:100%; height:100%; object-fit:cover;">';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+// 3. Ẩn/Hiện Mật khẩu (Nút con mắt)
+function togglePw(id, btn) {
+  const input = document.getElementById(id);
+  const icon  = btn.querySelector('i');
+  if (input.type === 'password') {
+      input.type = 'text';
+      icon.className = 'fa-regular fa-eye-slash';
+  } else {
+      input.type = 'password';
+      icon.className = 'fa-regular fa-eye';
+  }
+}
+
+// 4. Tính toán chỉ số BMI tự động
+const hInput = document.getElementById('hInput');
+const wInput = document.getElementById('wInput');
+const bmiDisplay = document.getElementById('bmiDisplay');
+
+function calcBMI() {
+  const h = parseFloat(hInput?.value) / 100;
+  const w = parseFloat(wInput?.value);
+  
+  if (h > 0 && w > 0 && bmiDisplay) {
+    const bmi = (w / (h * h)).toFixed(1);
+    let label = '';
+    let color = '';
+    
+    if (bmi < 18.5) { label = '{/literal}{$messages.clinic_profile_bmi_underweight|default:'Thiếu cân'}{literal}'; color = '#d97706'; }
+    else if (bmi < 25) { label = '{/literal}{$messages.clinic_profile_bmi_normal|default:'✓ Bình thường'}{literal}'; color = '#16a34a'; }
+    else if (bmi < 30) { label = '{/literal}{$messages.clinic_profile_bmi_overweight|default:'Thừa cân'}{literal}'; color = '#ea580c'; }
+    else { label = '{/literal}{$messages.clinic_profile_bmi_obese|default:'Béo phì'}{literal}'; color = '#dc2626'; }
+    
+    bmiDisplay.value = bmi + ' — ' + label;
+    bmiDisplay.style.color = color;
+  } else if (bmiDisplay) {
+      bmiDisplay.value = '';
+  }
+}
+
+hInput?.addEventListener('input', calcBMI);
+wInput?.addEventListener('input', calcBMI);
+calcBMI();
+
+// 5. Kiểm tra Mật khẩu xác nhận khớp nhau
+const pw1 = document.getElementById('pw1');
+const pw2 = document.getElementById('pw2');
+const msg = document.getElementById('pwMatchMsg');
+
+pw2?.addEventListener('input', () => {
+  if (pw2.value && pw1.value !== pw2.value) {
+    msg.textContent = '{/literal}{$messages.clinic_profile_pw_mismatch|default:'✗ Mật khẩu xác nhận không khớp'}{literal}';
+    msg.style.color = '#ef4444';
+  } else if (pw2.value) {
+    msg.textContent = '{/literal}{$messages.clinic_profile_pw_match|default:'✓ Mật khẩu khớp hợp lệ'}{literal}';
+    msg.style.color = '#16a34a';
+  } else {
+  msg.textContent = '';
+  }
+});
+
+document.getElementById('pwForm')?.addEventListener('submit', e => {
+  if (pw1.value !== pw2.value) { 
+      e.preventDefault(); 
+      alert('{/literal}{$messages.clinic_profile_check_again|default:'Vui lòng kiểm tra lại! Mật khẩu xác nhận không khớp với mật khẩu mới.'}{literal}'); 
+  }
+});
+document.querySelectorAll('.js-clinic-profile-form').forEach(function (form) {
+  form.addEventListener('submit', function (e) {
+    if (e.defaultPrevented) return;
+
+    e.preventDefault();
+
+    const data = new FormData(form);
+
+    fetch(form.getAttribute('action') || '/ajax.php?op=clinic_profile', {
+      method: 'POST',
+      body: data,
+      credentials: 'same-origin'
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        try {
+          return JSON.parse(text);
+        } catch (err) {
+          throw new Error(text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() || err.message);
+        }
+      })
+      .then(function (json) {
+        if (json.success) {
+          alert(json.message || '{/literal}{$messages.clinic_profile_ajax_update_success|default:'Cập nhật thành công.'}{literal}');
+          window.location.reload();
+        } else {
+          alert(json.message || '{/literal}{$messages.clinic_profile_ajax_update_fail|default:'Cập nhật thất bại.'}{literal}');
+        }
+      })
+      .catch(function (err) {
+        alert('{/literal}{$messages.clinic_profile_ajax_connection_error|default:'Không thể kết nối máy chủ.'}{literal}' + err.message);
+      });
+  });
+});
+{/literal}
+</script>
+{else}
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_profile_title|default:'Hồ sơ cá nhân'
+active_page="profile"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-id-card"></i> {$messages.clinic_profile_title|default:'Hồ sơ cá nhân'}
+    </h2>
+    <p class="page-subtitle">{$messages.clinic_profile_staff_desc|default:'Quản lý thông tin tài khoản và bảo mật'}</p>
+  </div>
+</div>
+
+{if $success_message}
+<div class="alert alert--success">
+  <i class="fa-solid fa-circle-check"></i> {$success_message|escape:'html'}
+</div>
+{/if} {if $error_message}
+<div class="alert alert--danger">
+  <i class="fa-solid fa-circle-exclamation"></i> {$error_message|escape:'html'}
+</div>
+{/if}
+
+<div
+  style="
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 24px;
+    align-items: start;
+  "
+>
+  <!-- Sidebar avatar -->
+  <div class="admin-card">
+    <div
+      class="admin-card__body"
+      style="text-align: center; padding: 30px 20px"
+    >
+      <div
+        style="
+          width: 90px;
+          height: 90px;
+          border-radius: 50%;
+          background: #e0f2fe;
+          color: #0284c7;
+          font-size: 2rem;
+          font-weight: 700;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 0 auto 16px;
+        "
+      >
+        {$staff.full_name|default:'?'|truncate:1:''}
+      </div>
+      <h3 style="margin: 0 0 4px; font-size: 17px; color: #0f172a">
+        {$staff.full_name|default:'—'}
+      </h3>
+      <span
+        class="badge badge--blue"
+        style="margin-bottom: 16px; display: inline-block"
+      >
+        {$staff.role_label|default:$current_user_role}
+      </span>
+      <div
+        style="
+          border-top: 1px solid #f1f5f9;
+          padding-top: 16px;
+          text-align: left;
+          font-size: 14px;
+          color: #475569;
+          line-height: 2.2;
+        "
+      >
+        <div>
+          <i class="fa-solid fa-phone" style="width: 20px; color: #94a3b8"></i>
+          {$staff.phone|default:$messages.clinic_not_updated|default:'Chưa cập nhật'}
+        </div>
+        <div>
+          <i
+            class="fa-solid fa-envelope"
+            style="width: 20px; color: #94a3b8"
+          ></i>
+          {$staff.email|default:$messages.clinic_not_updated|default:'Chưa cập nhật'}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Forms -->
+  <div style="display: flex; flex-direction: column; gap: 24px">
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3><i class="fa-solid fa-user-pen"></i> {$messages.clinic_profile_edit_info|default:'Chỉnh sửa thông tin'}</h3>
+      </div>
+      <div class="admin-card__body">
+        <form action="/profile?action=update_info" method="POST">
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 20px;
+              margin-bottom: 16px;
+            "
+          >
+            <div class="form-group">
+              <label class="form-label"
+                >{$messages.clinic_full_name|default:'Họ và tên'} <span style="color: #ef4444">*</span></label
+              >
+              <input
+                type="text"
+                name="full_name"
+                class="form-control"
+                value="{$staff.full_name|default:''}"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">{$messages.clinic_phone|default:'Số điện thoại'}</label>
+              <input
+                type="text"
+                name="phone"
+                class="form-control"
+                value="{$staff.phone|default:''}"
+              />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label"
+              >{$messages.clinic_profile_cannot_change_email|default:'Email (đăng nhập — không thể thay đổi)'}</label
+            >
+            <input
+              type="email"
+              class="form-control"
+              value="{$staff.email|default:''}"
+              disabled
+              style="background: #f8fafc; cursor: not-allowed"
+            />
+          </div>
+          <div style="text-align: right; margin-top: 20px">
+            <button type="submit" class="btn-admin-primary">
+              <i class="fa-solid fa-floppy-disk"></i> {$messages.clinic_profile_save|default:'Lưu thông tin'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3><i class="fa-solid fa-shield-halved"></i> {$messages.clinic_profile_change_pass|default:'Đổi mật khẩu'}</h3>
+      </div>
+      <div class="admin-card__body">
+        <form action="/ajax.php?op=clinic_profile" method="POST" class="js-clinic-password-form">
+          <input type="hidden" name="action" value="change_password">
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 20px;
+              margin-bottom: 16px;
+            "
+          >
+            <div class="form-group" style="grid-column: span 2">
+              <label class="form-label"
+                >{$messages.clinic_profile_current_pass|default:'Mật khẩu hiện tại'} <span style="color: #ef4444">*</span></label
+              >
+              <input
+                type="password"
+                name="current_password"
+                class="form-control"
+                required
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label"
+                >{$messages.clinic_profile_new_pass|default:'Mật khẩu mới'} <span style="color: #ef4444">*</span></label
+              >
+              <input
+                type="password"
+                name="new_password"
+                class="form-control"
+                required
+                minlength="8"
+                placeholder="{$messages.clinic_profile_pass_min_hint|default:'Ít nhất 8 ký tự'}"
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label"
+                >{$messages.clinic_profile_confirm_new_pass|default:'Xác nhận mật khẩu mới'}
+                <span style="color: #ef4444">*</span></label
+              >
+              <input
+                type="password"
+                name="confirm_password"
+                class="form-control"
+                required
+              />
+            </div>
+          </div>
+          <div style="text-align: right">
+            <button type="submit" class="btn-admin-secondary">
+              <i class="fa-solid fa-key"></i> {$messages.clinic_profile_update_pass|default:'Cập nhật mật khẩu'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+
+{/if}
+
+<script>
+{literal}
+document.querySelectorAll('.js-clinic-password-form').forEach(function (form) {
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    var data = new FormData(form);
+
+    fetch(form.getAttribute('action') || '/ajax.php?op=clinic_profile', {
+      method: 'POST',
+      body: data,
+      credentials: 'same-origin'
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then(function (text) {
+        try {
+          return JSON.parse(text);
+        } catch (err) {
+          throw new Error(text.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim() || err.message);
+        }
+      })
+      .then(function (json) {
+        if (json.success) {
+          alert(json.message || '{/literal}{$messages.clinic_profile_ajax_pw_changed|default:'Đổi mật khẩu thành công.'}{literal}');
+          window.location.reload();
+        } else {
+          alert(json.message || '{/literal}{$messages.clinic_profile_ajax_pw_fail|default:'Đổi mật khẩu thất bại.'}{literal}');
+        }
+      })
+      .catch(function (err) {
+        alert('{/literal}{$messages.clinic_profile_ajax_connection_error|default:'Không thể kết nối máy chủ.'}{literal} ' + err.message);
+      });
+  });
+});
+{/literal}
+</script>

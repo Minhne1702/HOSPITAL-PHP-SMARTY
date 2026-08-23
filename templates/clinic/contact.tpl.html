@@ -1,0 +1,118 @@
+﻿{include file="layout/header.tpl.html" page_title="{$messages.clinic_nav_contact|default:'Liên hệ'} — MedicalCare" active_page="contact"}
+
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero__inner" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_nav_contact|default:'Liên hệ'}</p>
+      <h1 class="page-hero__title">{$messages.clinic_contact_hero_title|default:'Chúng tôi luôn <span class="text-accent">lắng nghe</span> bạn'}</h1>
+      <p class="page-hero__desc">{$messages.clinic_contact_hero_desc|default:'Có câu hỏi hoặc cần hỗ trợ? Đội ngũ của chúng tôi sẵn sàng giải đáp trong thời gian sớm nhất.'}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="contact-layout">
+
+      <!-- Contact Info -->
+      <div class="contact-info" data-animate="fade-right">
+        <div class="contact-info-card">
+          <div class="contact-info-item">
+            <div class="contact-info-icon" style="--icon-color:#0ea5e9"><i class="fa-solid fa-location-dot"></i></div>
+            <div>
+              <h4>{$messages.clinic_address|default:'Địa chỉ'}</h4>
+              <p>{$messages.clinic_contact_address|default:'123 Nguyễn Thị Minh Khai<br>Quận 1, TP. Hồ Chí Minh'}</p>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon" style="--icon-color:#10b981"><i class="fa-solid fa-phone"></i></div>
+            <div>
+              <h4>{$messages.clinic_phone|default:'Điện thoại'}</h4>
+              <p><a href="tel:1900xxxx">1900 xxxx</a> {$messages.clinic_hotline_label|default:'(Hotline)'}</p>
+              <p><a href="tel:02812345678">(028) 1234 5678</a></p>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon" style="--icon-color:#8b5cf6"><i class="fa-regular fa-envelope"></i></div>
+            <div>
+              <h4>{$messages.clinic_email|default:'Email'}</h4>
+              <p><a href="mailto:info@MedicalCare.vn">info@MedicalCare.vn</a></p>
+              <p><a href="mailto:support@MedicalCare.vn">support@MedicalCare.vn</a></p>
+            </div>
+          </div>
+          <div class="contact-info-item">
+            <div class="contact-info-icon" style="--icon-color:#f59e0b"><i class="fa-regular fa-clock"></i></div>
+            <div>
+              <h4>{$messages.clinic_working_hours|default:'Giờ làm việc'}</h4>
+              <p>{$messages.clinic_working_hours_weekday|default:'Thứ 2 – Thứ 6: 07:30 – 17:00'}</p>
+              <p>{$messages.clinic_working_hours_saturday|default:'Thứ 7: 07:30 – 12:00'}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="contact-map">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.4!2d106.6831!3d10.7769!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMTDCsDQ2JzM3LjAiTiAxMDbCsDQwJzU5LjIiRQ!5e0!3m2!1svi!2svn!4v1"
+            width="100%" height="220" style="border:0;border-radius:var(--radius-md)" allowfullscreen loading="lazy">
+          </iframe>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="contact-form-wrap" data-animate="fade-left">
+        <div class="form-card">
+          <div class="form-card__header">
+            <i class="fa-regular fa-paper-plane"></i>
+            <h2>{$messages.clinic_send_message|default:'Gửi tin nhắn'}</h2>
+          </div>
+
+          {if $success_message}
+          <div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message|escape:'html'}</div>
+          {/if}
+          {if $error_message}
+          <div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message|escape:'html'}</div>
+          {/if}
+
+          <form action="/contact" method="POST" class="appt-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contact_full_name">{$messages.clinic_full_name|default:'Họ và tên'} <span class="required">*</span></label>
+                <input type="text" id="contact_full_name" name="full_name" placeholder="{$messages.clinic_name_placeholder|default:'Nguyễn Văn A'}" required>
+              </div>
+              <div class="form-group">
+                <label for="contact_email">{$messages.clinic_email|default:'Email'} <span class="required">*</span></label>
+                <input type="email" id="contact_email" name="email" placeholder="{$messages.clinic_email_placeholder|default:'email@example.com'}" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="contact_phone">{$messages.clinic_phone|default:'Số điện thoại'}</label>
+              <input type="tel" id="contact_phone" name="phone" placeholder="{$messages.clinic_phone_placeholder|default:'0901 234 567'}">
+            </div>
+            <div class="form-group">
+              <label for="contact_subject">{$messages.clinic_subject|default:'Chủ đề'} <span class="required">*</span></label>
+              <select id="contact_subject" name="subject" required>
+                <option value="">{$messages.clinic_choose_subject|default:'-- Chọn chủ đề --'}</option>
+                <option value="dat-lich">{$messages.clinic_book_title|default:'Đặt lịch khám'}</option>
+                <option value="tu-van">{$messages.clinic_health_consult|default:'Tư vấn sức khỏe'}</option>
+                <option value="khieu-nai">{$messages.clinic_feedback_complaint|default:'Góp ý / Khiếu nại'}</option>
+                <option value="hop-tac">{$messages.clinic_cooperation|default:'Hợp tác'}</option>
+                <option value="khac">{$messages.clinic_other|default:'Khác'}</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="contact_message">{$messages.clinic_content|default:'Nội dung'} <span class="required">*</span></label>
+              <textarea id="contact_message" name="message" rows="5" placeholder="{$messages.clinic_message_placeholder|default:'Nhập nội dung tin nhắn...'}" required></textarea>
+            </div>
+            <button type="submit" class="btn-submit">
+              <i class="fa-regular fa-paper-plane"></i>
+              {$messages.clinic_send_message_btn|default:'Gửi tin nhắn'}
+            </button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{include file="layout/footer.tpl.html"}

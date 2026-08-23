@@ -1,0 +1,353 @@
+﻿{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_history|default:'Lịch sử thanh toán'}" active_page="history"}
+
+<style>
+  .history-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .history-filter__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .history-filter__row--bottom {
+    grid-template-columns: 1fr 1fr 1.2fr auto auto;
+    align-items: center;
+  }
+
+  .history-search-input {
+    position: relative;
+    width: 100%;
+  }
+
+  .history-search-input i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 14px;
+  }
+
+  .history-search-input input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 0 14px 0 40px;
+    outline: none;
+    font-size: 14px;
+    background: #fff;
+    color: #0f172a;
+    transition: all .15s ease;
+  }
+
+  .history-filter input[type="date"],
+  .history-filter select {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 0 12px;
+    outline: none;
+    font-size: 14px;
+    background: #f8fafc;
+    color: #0f172a;
+    transition: all .15s ease;
+  }
+
+  .history-search-input input:focus,
+  .history-filter input[type="date"]:focus,
+  .history-filter select:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, .08);
+    background: #fff;
+  }
+
+  .history-filter__actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .history-method-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .history-total {
+    color: var(--admin-success);
+    font-weight: 800;
+  }
+
+  @media (max-width: 992px) {
+    .history-filter__row--bottom {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .history-filter__actions {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .history-filter__row--bottom {
+      grid-template-columns: 1fr;
+    }
+
+    .history-filter__actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .history-filter__actions button,
+    .history-filter__actions a {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      {$messages.clinic_history|default:'Lịch sử thanh toán'}
+    </h2>
+
+    <p class="page-subtitle">
+      {$messages.clinic_history_all_tx|default:'Tất cả giao dịch đã hoàn thành'}
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    {if $can_export|default:1}
+    <a href="/history?action=export" class="btn-admin-secondary" target="_blank">
+      <i class="fa-solid fa-file-pdf"></i>
+      {$messages.clinic_export_pdf|default:'Xuất PDF'}
+    </a>
+    {/if}
+  </div>
+</div>
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/history" class="history-filter">
+
+      <div class="history-filter__row">
+        <div class="history-search-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="text"
+            name="q"
+            placeholder="{$messages.clinic_history_search_ph|default:'Tên bệnh nhân, mã hóa đơn...'}"
+            value="{$filter.q|default:''|escape}">
+        </div>
+      </div>
+
+      <div class="history-filter__row history-filter__row--bottom">
+        <input
+          type="date"
+          name="date_from"
+          value="{$filter.date_from|default:''|escape}">
+
+        <input
+          type="date"
+          name="date_to"
+          value="{$filter.date_to|default:''|escape}">
+
+        <select name="method">
+          <option value="">
+            {$messages.clinic_all_payment_methods|default:'Tất cả phương thức'}
+          </option>
+
+          <option value="cash" {if $filter.method|default:'' == 'cash'}selected{/if}>
+            {$messages.clinic_cash_cash|default:'Tiền mặt'}
+          </option>
+
+          <option value="transfer" {if $filter.method|default:'' == 'transfer'}selected{/if}>
+            {$messages.clinic_cash_transfer|default:'Chuyển khoản'}
+          </option>
+
+          <option value="qr" {if $filter.method|default:'' == 'qr'}selected{/if}>
+            {$messages.clinic_cash_qr_code|default:'QR Code'}
+          </option>
+        </select>
+
+        <div class="history-filter__actions">
+          <button type="submit" class="btn-admin-secondary">
+            <i class="fa-solid fa-filter"></i>
+            {$messages.clinic_apt_filter|default:'Lọc'}
+          </button>
+
+          <a href="/history" class="btn-admin-ghost">
+            Xóa lọc
+          </a>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_invoice_code|default:'Mã HĐ'}</th>
+          <th>{$messages.clinic_patients|default:'Bệnh nhân'}</th>
+          <th>{$messages.clinic_history_doctor|default:'Bác sĩ'}</th>
+          <th>{$messages.clinic_payment_date|default:'Ngày thanh toán'}</th>
+          <th>{$messages.clinic_payment_method|default:'Phương thức thanh toán'}</th>
+          <th>{$messages.clinic_cash_total|default:'Tổng tiền'}</th>
+          <th>{$messages.clinic_role_cashier|default:'Thu ngân'}</th>
+          <th>{$messages.clinic_actions|default:'Thao tác'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$history item=bill}
+          <tr>
+            <td>
+              <span class="code-tag">
+                {$bill.invoice_code|escape}
+              </span>
+            </td>
+
+            <td>
+              <strong>{$bill.patient_name|escape}</strong>
+              <br>
+              <small>{$bill.patient_code|default:'—'|escape}</small>
+            </td>
+
+            <td>
+              {$bill.doctor_name|default:'—'|escape}
+            </td>
+
+            <td>
+              {if $bill.paid_at|default:''}
+                {$bill.paid_at|date_format:"%d/%m/%Y %H:%M"}
+              {else}
+                —
+              {/if}
+            </td>
+
+            <td>
+              {if $bill.payment_method|default:'' == 'cash'}
+                <span class="badge badge--success history-method-badge">
+                  <i class="fa-solid fa-money-bill"></i>
+                  {$messages.clinic_cash_cash|default:'Tiền mặt'}
+                </span>
+
+              {elseif $bill.payment_method|default:'' == 'transfer'}
+                <span class="badge badge--blue history-method-badge">
+                  <i class="fa-solid fa-building-columns"></i>
+                  {$messages.clinic_cash_transfer|default:'Chuyển khoản'}
+                </span>
+
+              {elseif $bill.payment_method|default:'' == 'qr'}
+                <span class="badge badge--purple history-method-badge">
+                  <i class="fa-solid fa-qrcode"></i>
+                  {$messages.clinic_cash_qr_code|default:'QR Code'}
+                </span>
+
+              {else}
+                <span class="badge badge--neutral">
+                  —
+                </span>
+              {/if}
+            </td>
+
+            <td>
+              <strong class="history-total">
+                {$bill.total_amount|number_format:0:',':'.'}đ
+              </strong>
+            </td>
+
+            <td>
+              {$bill.cashier_name|default:'—'|escape}
+            </td>
+
+            <td>
+              <div class="table-actions">
+                {if $can_export|default:1}
+                <a href="/history?action=view&id={$bill.invoice_id}"
+                   class="action-btn"
+                   title="{$messages.clinic_view_details|default:'Xem'}">
+                  <i class="fa-solid fa-eye"></i>
+                </a>
+
+                <a href="/history?action=print&id={$bill.invoice_id}"
+                   class="action-btn"
+                   title="{$messages.clinic_view_print|default:'In'}">
+                  <i class="fa-solid fa-print"></i>
+                </a>
+                {/if}
+              </div>
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="8" class="table-empty">
+              {$messages.clinic_no_transactions|default:'Chưa có giao dịch nào'}
+            </td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script type="module">
+{literal}
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdEPzIbg4Tdo38onRXLBU1E2jAzFNacMU",
+    authDomain: "clinic-php.firebaseapp.com",
+    databaseURL: "https://clinic-php-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "clinic-php",
+    storageBucket: "clinic-php.firebasestorage.app",
+    messagingSenderId: "148145808371",
+    appId: "1:148145808371:web:977693dd2580e6a2bb2886",
+    measurementId: "G-MJKHSESBWQ"
+  };
+
+  const app = initializeApp(firebaseConfig, "clinic-history-cashier");
+  const db = getDatabase(app);
+  const clinicUserId = "{/literal}{$clinic_user_id|default:0}{literal}";
+
+  if (clinicUserId && Number(clinicUserId) > 0) {
+    const cashierRef = ref(db, "clinic_events/role_cashier/user_" + clinicUserId);
+    const pageLoadedAt = Date.now();
+    const lastEventKey = 'cashier_last_evt_' + clinicUserId;
+
+    onValue(cashierRef, function(snapshot) {
+      const data = snapshot.val();
+
+      if (data && data.event_type === 'payment_recorded') {
+        const eventTime = data.timestamp ? Date.parse(data.timestamp) : 0;
+        if (eventTime > 0 && eventTime < pageLoadedAt) {
+          return;
+        }
+        const curId = data.event_id || String(eventTime);
+        const lastId = sessionStorage.getItem(lastEventKey);
+        if (lastId && lastId === curId) {
+          return;
+        }
+        sessionStorage.setItem(lastEventKey, curId);
+        location.reload();
+      }
+    });
+  }
+{/literal}
+</script>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}

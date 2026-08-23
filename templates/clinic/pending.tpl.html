@@ -1,0 +1,138 @@
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_pending_page_title active_page="pending"}
+<script type="module">
+{literal}
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdEPzIbg4Tdo38onRXLBU1E2jAzFNacMU",
+    authDomain: "clinic-php.firebaseapp.com",
+    databaseURL: "https://clinic-php-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "clinic-php",
+    storageBucket: "clinic-php.firebasestorage.app",
+    messagingSenderId: "148145808371",
+    appId: "1:148145808371:web:977693dd2580e6a2bb2886",
+    measurementId: "G-MJKHSESBWQ"
+  };
+
+  const app = initializeApp(firebaseConfig, "clinic-pending-realtime");
+  const db = getDatabase(app);
+  const clinicUserId = "{/literal}{$clinic_user_id|default:0}{literal}";
+
+  if (clinicUserId && Number(clinicUserId) > 0) {
+    const pendingRef = ref(db, "clinic_events/role_cashier/user_" + clinicUserId);
+    const pageLoadedAt = Date.now();
+    const lastEventKey = 'cashier_last_evt_' + clinicUserId;
+
+    onValue(pendingRef, function(snapshot) {
+      const data = snapshot.val();
+      if (data && (data.event_type === 'pending_payment' || data.event_type === 'payment_recorded')) {
+        const eventTime = data.timestamp ? Date.parse(data.timestamp) : 0;
+        if (eventTime > 0 && eventTime < pageLoadedAt) {
+          return;
+        }
+        const curId = data.event_id || String(eventTime);
+        const lastId = sessionStorage.getItem(lastEventKey);
+        if (lastId && lastId === curId) {
+          return;
+        }
+        sessionStorage.setItem(lastEventKey, curId);
+
+        // Reload the page to show new pending payments or remove paid ones
+        const toast = document.getElementById('toast-container');
+        if (toast) {
+          const msg = data.event_type === 'pending_payment' 
+            ? '<i class="fa-solid fa-bell"></i> Có hóa đơn mới chờ thanh toán!'
+            : '<i class="fa-solid fa-check"></i> Hóa đơn đã được thanh toán!';
+          toast.innerHTML = '<div class="toast toast--success" style="position:fixed;top:20px;right:20px;z-index:9999;padding:12px 20px;background:#10b981;color:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:slideIn 0.3s ease;">' + msg + '</div>';
+          setTimeout(function() {
+            location.reload();
+          }, 1500);
+        } else {
+          location.reload();
+        }
+      }
+    });
+  }
+{/literal}
+</script>
+<style>
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+</style>
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-clock"></i> {$messages.clinic_pending_heading}</h2>
+     <p class="page-subtitle">{$messages.clinic_pending_subtitle_prefix} <strong>{$total_pending|default:0}</strong> {$messages.clinic_pending_subtitle_suffix}</p>
+  </div>
+  <div class="page-toolbar__right">
+    <form method="GET" action="/pending" style="display:flex;gap:8px;align-items:center">
+       <input type="text" name="q" value="{$filter.q|default:''}" placeholder="{$messages.clinic_pending_search_placeholder}"
+             style="padding:6px 10px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px;width:220px">
+      <input type="date" name="date" value="{$filter.date|default:''}"
+             style="padding:6px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:13px">
+      <button type="submit" class="btn-admin-secondary" style="padding:6px 12px">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+{if isset($success_message)}<div class="alert alert--success" style="margin-bottom:16px"><i class="fa-solid fa-circle-check"></i> {$success_message}</div>{/if}
+
+<div class="admin-card"><div class="admin-card__body p-0">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>{$messages.clinic_pending_th_patient}</th><th>{$messages.clinic_pending_th_doctor}</th><th>{$messages.clinic_pending_th_diagnosis}</th>
+        <th>{$messages.clinic_pending_th_service_fee}</th><th>{$messages.clinic_pending_th_drug_fee}</th><th>{$messages.clinic_pending_th_total}</th>
+        <th>{$messages.clinic_pending_th_status}</th><th>{$messages.clinic_pending_th_wait_time}</th><th>{$messages.clinic_pending_th_actions}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {foreach from=$pending_bills item=bill}
+      <tr>
+        <td>
+          <div class="table-user">
+            <div class="table-avatar">{$bill.patient_name|truncate:1:""}</div>
+            <div><strong>{$bill.patient_name}</strong><small>{$bill.patient_code}</small></div>
+          </div>
+        </td>
+        <td>{$bill.doctor_name|default:'—'}</td>
+        <td>{$bill.diagnosis|default:'—'|truncate:35:'...'}</td>
+        <td>{$bill.service_fee|number_format:0:',':'.'}đ</td>
+        <td>{$bill.drug_fee|number_format:0:',':'.'}đ</td>
+        <td><strong style="color:var(--admin-success)">{$bill.total_amount|number_format:0:',':'.'}đ</strong></td>
+        <td>
+          {if $bill.invoice_status == 'advance_paid'}
+            <span class="badge badge--green" title="{$messages.clinic_pending_advance_paid_title}">
+              <i class="fa-solid fa-hand-holding-dollar"></i> {$messages.clinic_pending_advance_paid}
+            </span>
+          {else}
+            <span class="badge badge--warning"><i class="fa-solid fa-clock"></i> {$messages.clinic_pending_waiting_payment}</span>
+          {/if}
+        </td>
+        <td><span class="text-muted" style="font-size:13px">{$bill.wait_time|default:'—'}</span></td>
+        <td>
+          {if $can_pay|default:1}
+          <a href="/billing?id={$bill._id}" class="btn-admin-primary"
+             style="font-size:12px;padding:.35rem .8rem{if $bill.invoice_status == 'advance_paid'};background:var(--admin-success){/if}">
+             <i class="fa-solid fa-cash-register"></i> {$messages.clinic_pending_pay_btn}
+          </a>
+          {/if}
+        </td>
+      </tr>
+      {foreachelse}
+      <tr>
+        <td colspan="9" class="table-empty" style="padding:3rem 0">
+          <i class="fa-solid fa-inbox" style="font-size:2rem;color:#cbd5e1;display:block;margin-bottom:8px"></i>
+          {$messages.clinic_pending_empty}
+        </td>
+      </tr>
+      {/foreach}
+    </tbody>
+  </table>
+</div></div>
+{include file="layout/footer.tpl.html"}

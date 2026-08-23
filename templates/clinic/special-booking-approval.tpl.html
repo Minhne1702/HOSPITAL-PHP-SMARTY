@@ -1,0 +1,59 @@
+{include file="layout/sidebar.tpl.html" page_title="Duyệt đặt lịch đặc biệt" active_page="special-booking-approval"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-clipboard-check"></i> Duyệt đặt lịch đặc biệt</h2>
+    <p class="page-subtitle">Danh sách lịch hẹn chờ duyệt đặc biệt</p>
+  </div>
+</div>
+
+{if $success_message|default:''}<div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message}</div>{/if}
+{if $error_message|default:''}<div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message}</div>{/if}
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Mã lịch</th>
+          <th>Bệnh nhân</th>
+          <th>Bác sĩ</th>
+          <th>Ngày giờ</th>
+          <th>Phí khám</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$pending_special item=row}
+          <tr>
+            <td><span class="code-tag code-tag--blue">{$row.booking_code|escape}</span></td>
+            <td>BN #{$row.patient_id}</td>
+            <td><strong>{$row.doctor_name|escape}</strong></td>
+            <td>{$row.appointment_time|date_format:"%d/%m/%Y %H:%M"}</td>
+            <td>{$row.consult_fee_vnd|number_format:0:',':'.'}đ</td>
+            <td>
+              <form method="POST" action="/ajax.php?op=clinic_special_booking_approval" style="display:inline;">
+                <input type="hidden" name="apt_id" value="{$row.id}">
+                <button type="submit" name="approve_special" class="btn-admin-secondary" style="padding:6px 12px;font-size:12px;">
+                  <i class="fa-solid fa-check"></i> Duyệt
+                </button>
+              </form>
+
+              <form method="POST" action="/ajax.php?op=clinic_special_booking_approval" style="display:inline; margin-left:4px;">
+                <input type="hidden" name="apt_id" value="{$row.id}">
+                <input type="text" name="reject_reason" placeholder="Lý do từ chối" style="padding:4px; width:140px;">
+                <button type="submit" name="reject_special" class="btn-admin-danger" style="padding:6px 12px;font-size:12px;">
+                  <i class="fa-solid fa-xmark"></i> Từ chối
+                </button>
+              </form>
+            </td>
+          </tr>
+        {foreachelse}
+          <tr><td colspan="6" class="table-empty">Không có lịch hẹn nào chờ duyệt đặc biệt</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}

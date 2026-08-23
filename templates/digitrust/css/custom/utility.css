@@ -1,0 +1,79 @@
+.bg-primary { background-color: var(--primary-color);}
+.bg-secondary { background-color: var(--secondary-color);}
+.bg-white { background-color: var(--white-color);}
+.bg-blue-white { background-color: var(--white-blue);}
+.bg-gray-color { background-color: var(--gray-color);}
+.bg-light-blue { background-color: var(--light-blue);}
+
+.text-color-white{ color: var(--white-color);}
+.text-color-primary{ color: var(--primary-color);}
+.auth-error{ color: var(--error-color);}
+
+.flex { display: flex; }
+.flex-col {flex-direction: column;}
+.flex-wrap{flex-wrap: wrap;}
+.flex-1{flex-grow: 1;}
+.center-hor{justify-content: center;}
+.center-ver{align-items: center;}
+.gap-20px{gap:20px;}
+.gap-30px{gap:30px;}
+.gap-10px{gap:10px;}
+.col-1 { width: 100%;}
+.col-2 { width: calc((100% - var(--gap)) / 2);}
+.col-3 { width: calc((100% - (var(--gap) * 2)) / 3);}
+.col-4 { width: calc((100% - (var(--gap) * 3)) / 4);}
+.col-5 { width: calc((100% - (var(--gap) * 4)) / 5);}
+@media (max-width: 1024px) {.col-4,.col-5 {width: calc((100% - (var(--gap) * 2)) / 3);}}
+@media (max-width: 768px) {.col-3,.col-4,.col-5 {width: calc((100% - var(--gap)) / 2);}}
+@media (max-width: 480px) {.col-2,.col-3,.col-4,.col-5 {width: 100%;}}
+
+.container-padding { padding: 60px 0px;}
+.cursor-pointer{ cursor: pointer;}
+.custom-image{ border-radius: 10px; }
+.jus-content { justify-content: space-between;}
+
+
+.uppercase { text-transform: uppercase; }
+.bold { font-weight: bold; }
+.italic { font-style: italic; }
+
+.text-center { text-align: center; }
+.text-header-size{ font-size: 38px;}
+.pos-rel { position: relative; }
+.pos-abs { position: absolute; }
+.pos-fixed { position: fixed; }
+.pos-stick { position: sticky; }
+
+.container-xxs,
+.container-xs,
+.container-m,
+.container-l,
+.container-s {
+  margin: 0 auto;
+  width: calc(100% - 20px);
+}
+
+.container-f{
+  max-width: 100%;
+  width: 100%;
+}
+
+.container-l{
+  max-width: 1414px;
+}
+
+.container-m {
+  max-width: 1199px;
+}
+
+.container-s {
+  max-width: 1098px;
+}
+
+.container-xs {
+  max-width: 920px;
+}
+
+.container-xxs{
+  max-width: 500px;
+}

@@ -1,0 +1,680 @@
+{assign var="role" value=$current_user_role|default:''}
+
+{if $role == 'doctor'}
+
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_reports_page_title|default:'Báo cáo'}" active_page="reports"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-chart-line"></i>
+      {$messages.clinic_reports_doctor_title|default:'Báo cáo bác sĩ'}
+    </h2>
+    <p class="page-subtitle">
+      {$messages.clinic_reports_doctor_subtitle|default:'Tổng quan hoạt động khám bệnh trong ngày'}
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="/queue" class="btn-admin-secondary">
+      <i class="fa-solid fa-list-ol"></i>
+      {$messages.clinic_reports_open_queue|default:'Mở hàng chờ'}
+    </a>
+  </div>
+</div>
+
+<div class="patient-stats">
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon patient-stat-icon--teal">
+      <i class="fa-solid fa-list-ol"></i>
+    </div>
+    <div>
+      <p>{$messages.clinic_reports_patients_waiting|default:'Đang chờ khám'}</p>
+      <strong>{$stats.today_queue|default:0}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon patient-stat-icon--green">
+      <i class="fa-solid fa-circle-check"></i>
+    </div>
+    <div>
+      <p>{$messages.clinic_reports_examined_today|default:'Đã khám hôm nay'}</p>
+      <strong>{$stats.done_today|default:0}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon patient-stat-icon--amber">
+      <i class="fa-solid fa-calendar-check"></i>
+    </div>
+    <div>
+      <p>{$messages.clinic_reports_appointments_today|default:'Lịch hẹn hôm nay'}</p>
+      <strong>{$stats.appointments_today|default:0}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon patient-stat-icon--violet">
+      <i class="fa-solid fa-prescription"></i>
+    </div>
+    <div>
+      <p>{$messages.clinic_reports_prescriptions_today|default:'Đơn thuốc hôm nay'}</p>
+      <strong>{$stats.prescriptions_today|default:0}</strong>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-list-check"></i>
+        {$messages.clinic_reports_queue_status_title|default:'Tình trạng hàng chờ'}
+      </h3>
+      <a href="/queue" class="btn-link">{$messages.clinic_reports_view_details|default:'Xem chi tiết'}</a>
+    </div>
+
+    <div class="admin-card__body p-0">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>{$messages.clinic_reports_queue_code|default:'Số thứ tự'}</th>
+            <th>{$messages.clinic_reports_patient|default:'Bệnh nhân'}</th>
+            <th>{$messages.clinic_reports_time|default:'Giờ'}</th>
+            <th>{$messages.clinic_reports_status|default:'Trạng thái'}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {foreach from=$queue item=q}
+            <tr>
+              <td><span class="code-tag">{$q.queue_no|default:'--'|escape}</span></td>
+
+              <td>
+                <div class="table-user">
+                  <div class="table-avatar">{$q.patient_name|default:'?'|truncate:1:""|escape}</div>
+                  <div>
+                    <strong>{$q.patient_name|default:$messages.clinic_reports_not_updated|escape}</strong>
+                    <small>{$q.patient_code|default:'--'|escape}</small>
+                  </div>
+                </div>
+              </td>
+
+              <td>{$q.time|default:'--:--'|escape}</td>
+
+              <td>
+                {if $q.status == 'waiting'}
+                  <span class="badge badge--warning">{$messages.clinic_reports_waiting|default:'Đang chờ'}</span>
+                {elseif $q.status == 'in_progress'}
+                  <span class="badge badge--blue">{$messages.clinic_reports_examining|default:'Đang khám'}</span>
+                {elseif $q.status == 'done'}
+                  <span class="badge badge--success">{$messages.clinic_reports_examined|default:'Đã khám'}</span>
+                {else}
+                  <span class="badge badge--neutral">{$q.status|default:$messages.clinic_reports_unknown|escape}</span>
+                {/if}
+              </td>
+            </tr>
+          {foreachelse}
+            <tr>
+              <td colspan="4" class="table-empty">
+                {$messages.clinic_reports_no_queue_data|default:'Chưa có dữ liệu hàng chờ'}
+              </td>
+            </tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-calendar-day"></i>
+        {$messages.clinic_reports_recent_appts|default:'Lịch hẹn hôm nay'}
+      </h3>
+    </div>
+
+    <div class="admin-card__body p-0">
+      {foreach from=$today_appointments item=apt}
+        <div class="appt-item">
+          <div class="appt-item__date">
+            <strong>{$apt.time|default:'--:--'|escape}</strong>
+            <span>{$apt.date|date_format:"%d/%m"}</span>
+          </div>
+
+          <div class="appt-item__info">
+            <strong>{$apt.patient_name|default:$messages.clinic_reports_patient|escape}</strong>
+            <p>
+              {$apt.specialty|default:$messages.clinic_reports_general|escape}
+              ·
+              {if $apt.type=='online'}
+                <i class="fa-solid fa-video"></i>
+                {$messages.clinic_reports_online|default:'Online'}
+              {else}
+                {$messages.clinic_reports_onsite|default:'Tại phòng khám'}
+              {/if}
+            </p>
+          </div>
+
+          <span class="badge badge--{if $apt.status=='confirmed'}blue{elseif $apt.status=='pending'}warning{elseif $apt.status=='completed'}success{else}neutral{/if}">
+            {if $apt.status=='confirmed'}
+              {$messages.clinic_reports_confirmed|default:'Đã xác nhận'}
+            {elseif $apt.status=='pending'}
+              {$messages.clinic_reports_pending|default:'Chờ xác nhận'}
+            {elseif $apt.status=='completed'}
+              {$messages.clinic_reports_completed|default:'Hoàn tất'}
+            {else}
+              {$apt.status|default:$messages.clinic_reports_unknown|escape}
+            {/if}
+          </span>
+        </div>
+      {foreachelse}
+        <div class="empty-state empty-state--compact">
+          <i class="fa-regular fa-calendar"></i>
+          <p>{$messages.clinic_reports_no_appts_today|default:'Không có lịch hẹn hôm nay'}</p>
+        </div>
+      {/foreach}
+    </div>
+  </div>
+</div>
+
+{elseif $role == 'receptionist'}
+
+{include file="layout/sidebar.tpl.html" page_title="Báo cáo lễ tân" active_page="reports"}
+
+<style>
+  .reports-filter { display: flex; flex-direction: column; gap: 10px; }
+  .reports-filter__row { display: grid; grid-template-columns: 180px 1fr 1fr auto; gap: 10px; align-items: center; }
+  .reports-filter select, .reports-filter input[type="date"] { width: 100%; height: 42px; border: 1px solid #dbeafe; border-radius: 10px; padding: 0 12px; font-size: 14px; background: #f8fafc; color: #0f172a; outline: none; }
+  .reports-filter select:focus, .reports-filter input[type="date"]:focus { border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(14,165,233,.08); background: #fff; }
+  .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 16px; }
+  .stat-card__icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .stat-card__icon--blue { background: #dbeafe; color: #2563eb; }
+  .stat-card__icon--green { background: #dcfce7; color: #16a34a; }
+  .stat-card__icon--amber { background: #fef3c7; color: #d97706; }
+  .stat-card__icon--red { background: #fee2e2; color: #dc2626; }
+  .stat-card__icon--purple { background: #f3e8ff; color: #9333ea; }
+  .stat-card__label { font-size: 13px; color: #64748b; margin: 0; }
+  .stat-card__value { font-size: 28px; font-weight: 800; color: #0f172a; margin: 4px 0 0; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-chart-line"></i> Báo cáo lễ tân</h2>
+    <p class="page-subtitle">Tổng quan hoạt động tiếp nhận bệnh nhân</p>
+  </div>
+</div>
+
+<form method="GET" action="/reports" class="reports-filter" style="margin-bottom:20px;">
+  <div class="reports-filter__row">
+    <select name="period">
+      <option value="1" {if $filter.period|default:'' == '1'}selected{/if}>Hôm nay</option>
+      <option value="7" {if $filter.period|default:'' == '7'}selected{/if}>7 ngày</option>
+      <option value="30" {if $filter.period|default:'' == '30'}selected{/if}>30 ngày</option>
+      <option value="90" {if $filter.period|default:'' == '90'}selected{/if}>90 ngày</option>
+    </select>
+    <input type="date" name="date_from" value="{$filter.date_from|default:''|escape}">
+    <input type="date" name="date_to" value="{$filter.date_to|default:''|escape}">
+    <button type="submit" class="btn-admin-secondary"><i class="fa-solid fa-filter"></i> Lọc</button>
+  </div>
+</form>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-card__icon stat-card__icon--blue"><i class="fa-solid fa-calendar-check"></i></div>
+    <div><p class="stat-card__label">Tổng lịch hẹn</p><strong class="stat-card__value">{$report.total_appointments|default:0}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__icon stat-card__icon--green"><i class="fa-solid fa-circle-check"></i></div>
+    <div><p class="stat-card__label">Đã hoàn thành</p><strong class="stat-card__value">{$report.completed|default:0}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__icon stat-card__icon--amber"><i class="fa-solid fa-clock"></i></div>
+    <div><p class="stat-card__label">Chờ xác nhận</p><strong class="stat-card__value">{$report.pending|default:0}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__icon stat-card__icon--red"><i class="fa-solid fa-ban"></i></div>
+    <div><p class="stat-card__label">Đã hủy</p><strong class="stat-card__value">{$report.cancelled|default:0}</strong></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-card__icon stat-card__icon--purple"><i class="fa-solid fa-user-plus"></i></div>
+    <div><p class="stat-card__label">BN mới</p><strong class="stat-card__value">{$report.new_patients|default:0}</strong></div>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+
+{elseif $role == 'cashier'}
+
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_reports_revenue_title|default:'Báo cáo doanh thu'}" active_page="reports"}
+
+<style>
+  .reports-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .reports-filter__row {
+    display: grid;
+    grid-template-columns: 180px 1fr 1fr auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .reports-filter select,
+  .reports-filter input[type="date"] {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 0 12px;
+    outline: none;
+    font-size: 14px;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+
+  .reports-filter select:focus,
+  .reports-filter input[type="date"]:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, .08);
+    background: #fff;
+  }
+
+  .reports-filter input:disabled {
+    opacity: .75;
+    cursor: not-allowed;
+    background: #f1f5f9;
+  }
+
+  @media (max-width: 768px) {
+    .reports-filter__row {
+      grid-template-columns: 1fr;
+    }
+
+    .reports-filter button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-chart-line"></i>
+      {$messages.clinic_reports_revenue_title|default:'Báo cáo doanh thu'}
+    </h2>
+
+    <p class="page-subtitle">
+      {if $filter.period|default:'1' == '1'}
+        Doanh thu thanh toán trong hôm nay
+      {else}
+        {$messages.clinic_reports_revenue_subtitle|default:'Thống kê thanh toán theo khoảng thời gian'}
+      {/if}
+    </p>
+  </div>
+</div>
+
+{if isset($error_message)}
+  <div class="alert alert--warning">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    {$error_message}
+  </div>
+{/if}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/reports" class="reports-filter" id="cashier-report-filter">
+      <div class="reports-filter__row">
+
+        <select name="period" id="report_period">
+          <option value="1" {if $filter.period|default:'1' == '1'}selected{/if}>
+            Hôm nay
+          </option>
+
+          <option value="7" {if $filter.period|default:'1' == '7'}selected{/if}>
+            {$messages.clinic_reports_7_days|default:'7 ngày'}
+          </option>
+
+          <option value="30" {if $filter.period|default:'1' == '30'}selected{/if}>
+            {$messages.clinic_reports_30_days|default:'30 ngày'}
+          </option>
+
+          <option value="90" {if $filter.period|default:'1' == '90'}selected{/if}>
+            {$messages.clinic_reports_90_days|default:'90 ngày'}
+          </option>
+
+          <option value="0" {if $filter.period|default:'1' == '0'}selected{/if}>
+            {$messages.clinic_reports_custom|default:'Tùy chọn'}
+          </option>
+        </select>
+
+        <input
+          type="date"
+          name="date_from"
+          id="report_date_from"
+          value="{$filter.date_from|default:''|escape}">
+
+        <input
+          type="date"
+          name="date_to"
+          id="report_date_to"
+          value="{$filter.date_to|default:''|escape}">
+
+        <button type="submit" class="btn-admin-secondary">
+          <i class="fa-solid fa-filter"></i>
+          {$messages.clinic_reports_view_report|default:'Xem báo cáo'}
+        </button>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="patient-stats">
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#f59e0b">
+      <i class="fa-solid fa-sack-dollar"></i>
+    </div>
+
+    <div>
+      <p>
+        {if $filter.period|default:'1' == '1'}
+          Doanh thu hôm nay
+        {else}
+          {$messages.clinic_reports_total_revenue|default:'Tổng doanh thu'}
+        {/if}
+      </p>
+      <strong>{$report.total_revenue|default:"0đ"}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#10b981">
+      <i class="fa-solid fa-receipt"></i>
+    </div>
+
+    <div>
+      <p>{$messages.clinic_reports_total_invoices|default:'Số hóa đơn'}</p>
+      <strong>{$report.total_invoices|default:0}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#3b82f6">
+      <i class="fa-solid fa-money-bill-wave"></i>
+    </div>
+
+    <div>
+      <p>{$messages.clinic_reports_cash|default:'Tiền mặt'}</p>
+      <strong>{$report.cash_total|default:"0đ"}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#8b5cf6">
+      <i class="fa-solid fa-building-columns"></i>
+    </div>
+
+    <div>
+      <p>{$messages.clinic_reports_transfer|default:'Chuyển khoản'}</p>
+      <strong>{$report.transfer_total|default:"0đ"}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#ec4899">
+      <i class="fa-solid fa-qrcode"></i>
+    </div>
+
+    <div>
+      <p>{$messages.clinic_reports_qr_code|default:'QR Code'}</p>
+      <strong>{$report.qr_total|default:"0đ"}</strong>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header">
+    <h3>
+      <i class="fa-solid fa-chart-bar"></i>
+      {$messages.clinic_reports_payment_analysis|default:'Phân tích thanh toán'}
+    </h3>
+  </div>
+
+  <div class="admin-card__body">
+    <div class="quick-stats">
+      <div class="quick-stat">
+        <span>
+          <i class="fa-solid fa-money-bill-wave" style="color:#3b82f6"></i>
+          {$messages.clinic_reports_cash|default:'Tiền mặt'}
+        </span>
+        <strong>{$report.cash_total|default:"0đ"}</strong>
+      </div>
+
+      <div class="quick-stat">
+        <span>
+          <i class="fa-solid fa-building-columns" style="color:#8b5cf6"></i>
+          {$messages.clinic_reports_transfer|default:'Chuyển khoản'}
+        </span>
+        <strong>{$report.transfer_total|default:"0đ"}</strong>
+      </div>
+
+      <div class="quick-stat">
+        <span>
+          <i class="fa-solid fa-qrcode" style="color:#ec4899"></i>
+          {$messages.clinic_reports_qr_code|default:'QR Code'}
+        </span>
+        <strong>{$report.qr_total|default:"0đ"}</strong>
+      </div>
+
+      <div class="quick-stat">
+        <span>
+          <i class="fa-solid fa-calendar-range" style="color:#6b7280"></i>
+          {$messages.clinic_reports_period|default:'Khoảng thời gian'}
+        </span>
+
+        <strong>
+          {if $filter.period|default:'1' == '1'}
+            Hôm nay: {$filter.date_to|escape}
+          {else}
+            {$filter.date_from|escape} → {$filter.date_to|escape}
+          {/if}
+        </strong>
+      </div>
+
+      <div class="quick-stat">
+        <span>
+          {if $filter.period|default:'1' == '1'}
+            Doanh thu hôm nay
+          {else}
+            {$messages.clinic_reports_total_revenue|default:'Tổng doanh thu'}
+          {/if}
+        </span>
+        <strong class="text-success">{$report.total_revenue|default:"0đ"}</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var form = document.getElementById('cashier-report-filter');
+  var period = document.getElementById('report_period');
+  var dateFrom = document.getElementById('report_date_from');
+  var dateTo = document.getElementById('report_date_to');
+
+  if (!form || !period || !dateFrom || !dateTo) return;
+
+  function syncDateInputs() {
+    if (period.value === '0') {
+      dateFrom.disabled = false;
+      dateTo.disabled = false;
+    } else {
+      dateFrom.disabled = true;
+      dateTo.disabled = true;
+    }
+  }
+
+  syncDateInputs();
+
+  period.addEventListener('change', function () {
+    syncDateInputs();
+    form.submit();
+  });
+
+  form.addEventListener('submit', function () {
+    syncDateInputs();
+  });
+})();
+</script>
+
+{elseif $role == 'pharmacist'}
+
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_reports_pharmacy_title|default:'Báo cáo dược sĩ'}" active_page="reports"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-chart-bar"></i>
+      {$messages.clinic_reports_pharmacy_title|default:'Báo cáo dược sĩ'}
+    </h2>
+    <p class="page-subtitle">
+      {$messages.clinic_reports_pharmacy_subtitle|default:'Thống kê cấp phát thuốc và tồn kho'}
+    </p>
+  </div>
+</div>
+
+{if isset($error_message)}
+  <div class="alert alert--warning">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    {$error_message}
+  </div>
+{/if}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/reports" class="filter-bar">
+      <div class="filter-bar__group">
+        <input type="date" name="date_from" value="{$filter.date_from|default:''|escape}">
+        <input type="date" name="date_to" value="{$filter.date_to|default:''|escape}">
+
+        <select name="period">
+          <option value="7" {if $filter.period|default:'30' == '7'}selected{/if}>{$messages.clinic_reports_7d_short|default:'7 ngày'}</option>
+          <option value="30" {if $filter.period|default:'30' == '30'}selected{/if}>{$messages.clinic_reports_30d_short|default:'30 ngày'}</option>
+          <option value="90" {if $filter.period|default:'30' == '90'}selected{/if}>{$messages.clinic_reports_3m_short|default:'3 tháng'}</option>
+        </select>
+
+        <button type="submit" class="btn-admin-secondary">
+          <i class="fa-solid fa-rotate"></i>
+          {$messages.clinic_reports_update|default:'Cập nhật'}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="patient-stats">
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#8b5cf6">
+      <i class="fa-solid fa-prescription"></i>
+    </div>
+    <div>
+      <p>{$messages.clinic_reports_rx_dispensed|default:'Đơn đã phát'}</p>
+      <strong>{$report.total_dispensed|default:0}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#10b981">
+      <i class="fa-solid fa-pills"></i>
+    </div>
+    <div>
+      <p>{$messages.clinic_reports_qty_out|default:'SL thuốc xuất'}</p>
+      <strong>{$report.total_qty_out|default:0}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#0891b2">
+      <i class="fa-solid fa-truck-ramp-box"></i>
+    </div>
+    <div>
+      <p>{$messages.clinic_reports_qty_in|default:'SL thuốc nhập'}</p>
+      <strong>{$report.total_qty_in|default:0}</strong>
+    </div>
+  </div>
+
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#f59e0b">
+      <i class="fa-solid fa-boxes-stacking"></i>
+    </div>
+    <div>
+      <p>{$messages.clinic_reports_total_stock|default:'Tổng tồn kho'}</p>
+      <strong>{$report.total_stock|default:0}</strong>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header">
+    <h3>
+      <i class="fa-solid fa-trophy"></i>
+      {$messages.clinic_reports_top_drugs|default:'Thuốc cấp phát nhiều nhất'}
+    </h3>
+  </div>
+
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_reports_drug_name|default:'Tên thuốc'}</th>
+          <th>{$messages.clinic_reports_category|default:'Nhóm thuốc'}</th>
+          <th>{$messages.clinic_reports_qty_dispensed|default:'SL đã phát'}</th>
+          <th>{$messages.clinic_reports_rx_count|default:'Số đơn'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$top_drugs item=drug}
+          <tr>
+            <td><strong>{$drug.name|escape}</strong></td>
+            <td>{$drug.category_name|default:'—'|escape}</td>
+            <td>
+              <span class="badge badge--blue">
+                {$drug.total_qty|default:0} {$drug.unit|default:''|escape}
+              </span>
+            </td>
+            <td>
+              {$drug.prescription_count|default:0}
+              {$messages.clinic_reports_rx_unit|default:'đơn'}
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="4" class="table-empty">
+              {$messages.clinic_reports_no_data|default:'Chưa có dữ liệu'}
+            </td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{else}
+
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_reports_page_title|default:'Báo cáo'}" active_page="reports"}
+
+<div class="empty-state">
+  <i class="fa-solid fa-chart-line"></i>
+  <p>Không có dữ liệu báo cáo cho vai trò hiện tại.</p>
+</div>
+
+{/if}
+
+{include file="layout/footer.tpl.html"}

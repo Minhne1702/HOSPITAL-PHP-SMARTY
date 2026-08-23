@@ -1,0 +1,284 @@
+<style>
+.ts-trash-page {
+  padding: 24px;
+}
+
+.ts-trash-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.ts-trash-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ts-trash-subtitle {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.ts-trash-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ts-trash-table thead th {
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #64748b;
+  font-weight: 600;
+  padding: 12px 14px;
+  background: #f8fafc;
+  border-bottom: 2px solid #e2e8f0;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.ts-trash-table tbody td {
+  padding: 12px 14px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: .85rem;
+  color: #0f172a;
+}
+
+.ts-trash-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.ts-trash-table tbody tr:hover td {
+  background: #fafcff;
+}
+
+.ts-trash-col-name {
+  width: 36%;
+  text-align: left;
+}
+
+.ts-trash-col-time {
+  width: 18%;
+  text-align: center;
+}
+
+.ts-trash-col-status {
+  width: 16%;
+  text-align: center;
+}
+
+.ts-trash-col-actions {
+  width: 150px;
+  text-align: center;
+}
+
+.ts-trash-time {
+  font-family: monospace;
+  font-size: .82rem;
+  color: #475569;
+  text-align: center;
+}
+
+.ts-trash-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.ts-trash-actions form {
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+}
+
+.ts-btn-restore,
+.ts-btn-delete {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .85rem;
+  cursor: pointer;
+  transition: all .15s;
+  background: #fff;
+  line-height: 1;
+}
+
+.ts-btn-restore {
+  border: 1px solid #bbf7d0;
+  color: #16a34a;
+}
+
+.ts-btn-restore:hover {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.ts-btn-delete {
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.ts-btn-delete:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.ts-trash-empty {
+  text-align: center;
+  color: #94a3b8;
+  padding: 2rem !important;
+  font-size: .85rem;
+}
+
+@media (max-width: 768px) {
+  .ts-trash-page {
+    padding: 14px;
+  }
+
+  .ts-trash-toolbar {
+    flex-direction: column;
+  }
+
+  .admin-card__body.p-0 {
+    overflow-x: auto;
+  }
+
+  .ts-trash-table {
+    min-width: 720px;
+  }
+}
+</style>
+
+<div class="ts-trash-page">
+
+  <div class="ts-trash-toolbar">
+    <div>
+      <h2 class="ts-trash-title">
+        <i class="fa-solid fa-trash-can"></i>
+        Dọn rác khung giờ khám
+      </h2>
+
+      <p class="ts-trash-subtitle">
+        Quản lý các khung giờ đã xóa mềm. Có thể khôi phục hoặc xóa vĩnh viễn.
+      </p>
+    </div>
+
+    <a href="{$timeslot_back_url|default:'/admin.php?op=clinic_admin&act=timeslots&mod=list'}" class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại danh sách
+    </a>
+  </div>
+
+  {if $success_message|default:''}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i>
+      {$success_message}
+    </div>
+  {/if}
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-list-ul"></i>
+        Danh sách trong thùng rác
+      </h3>
+    </div>
+
+    <div class="admin-card__body p-0">
+      <table class="ts-trash-table">
+        <thead>
+          <tr>
+            <th class="ts-trash-col-name">Tên / khoảng giờ</th>
+            <th class="ts-trash-col-time">Bắt đầu</th>
+            <th class="ts-trash-col-time">Kết thúc</th>
+            <th class="ts-trash-col-status">Trạng thái</th>
+            <th class="ts-trash-col-actions">Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {foreach from=$trash_items item=t name=trash}
+            <tr>
+              <td class="ts-trash-col-name">
+                <strong>{$t.label|escape}</strong>
+              </td>
+
+              <td class="ts-trash-col-time ts-trash-time">
+                {$t.start_time|escape}
+              </td>
+
+              <td class="ts-trash-col-time ts-trash-time">
+                {$t.end_time|escape}
+              </td>
+
+              <td class="ts-trash-col-status">
+                <span class="badge badge--danger">Đã xóa</span>
+              </td>
+
+              <td class="ts-trash-col-actions">
+                <div class="ts-trash-actions">
+
+                  <form method="POST"
+                        action="{$timeslot_cleantrash_url|default:'/admin.php?op=clinic_admin&act=timeslots&mod=cleantrash'}">
+                    <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+                    <input type="hidden" name="id" value="{$t.id}">
+                    <input type="hidden" name="do" value="restore">
+
+                    <button type="submit"
+                            class="ts-btn-restore"
+                            title="Khôi phục"
+                             onclick="">
+                      <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                  </form>
+
+                  <form method="POST"
+                        action="{$timeslot_cleantrash_url|default:'/admin.php?op=clinic_admin&act=timeslots&mod=cleantrash'}">
+                    <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+                    <input type="hidden" name="id" value="{$t.id}">
+                    <input type="hidden" name="do" value="delete_forever">
+
+                    <button type="submit"
+                            class="ts-btn-delete"
+                            title="Xóa vĩnh viễn"
+                             onclick="">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+
+                </div>
+              </td>
+            </tr>
+          {foreachelse}
+            <tr>
+              <td colspan="5" class="ts-trash-empty">
+                Thùng rác đang trống.
+              </td>
+            </tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,258 @@
+<style>
+  .trash-page-wrap {
+    max-width: 1156px;
+    margin: 48px auto 0 auto;
+  }
+
+  .trash-hero {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .06);
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+
+  .trash-hero__title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 10px;
+  }
+
+  .trash-hero__title i {
+    color: #0891b2;
+  }
+
+  .trash-hero__desc {
+    color: #64748b;
+    font-size: 15px;
+    margin: 0 0 20px;
+    line-height: 1.6;
+  }
+
+  .trash-table-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .05);
+  }
+
+  .trash-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .trash-table thead th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    padding: 16px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .trash-table tbody td {
+    padding: 18px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #0f172a;
+    vertical-align: middle;
+  }
+
+  .trash-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .trash-table tbody tr:hover td {
+    background: #f8fafc;
+  }
+
+  .trash-date {
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .trash-title {
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .trash-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .trash-actions form {
+    margin: 0;
+    display: inline-flex;
+  }
+
+  .trash-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all .15s ease;
+    background: #fff;
+    font-size: 15px;
+  }
+
+  .trash-icon-btn--restore {
+    border: 1px solid #bae6fd;
+    color: #0284c7;
+  }
+
+  .trash-icon-btn--restore:hover {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+  }
+
+  .trash-icon-btn--delete {
+    border: 1px solid #fecaca;
+    color: #ef4444;
+  }
+
+  .trash-icon-btn--delete:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+  }
+
+  .trash-empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 40px 16px !important;
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .trash-page-wrap {
+      margin-top: 24px;
+    }
+
+    .trash-hero {
+      padding: 20px;
+    }
+
+    .trash-table-card {
+      overflow-x: auto;
+    }
+
+    .trash-table {
+      min-width: 700px;
+    }
+  }
+</style>
+
+<div class="trash-page-wrap">
+
+  <div class="trash-hero">
+    <h2 class="trash-hero__title">
+      <i class="fa-solid fa-trash-can"></i>
+      Dọn rác ngày lễ
+    </h2>
+
+    <p class="trash-hero__desc">
+      Danh sách ngày lễ đã bị ẩn. Bạn có thể khôi phục hoặc xóa vĩnh viễn khỏi cơ sở dữ liệu.
+    </p>
+
+    <a href="{$public_holiday_back_url|default:'/admin.php?op=clinic_admin&act=public-holidays&mod=list'}"
+       class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại danh sách
+    </a>
+  </div>
+
+  {if $success_message|default:''}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i>
+      {$success_message}
+    </div>
+  {/if}
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  <div class="trash-table-card">
+    <table class="trash-table">
+      <thead>
+        <tr>
+          <th style="width:180px;">Ngày / tháng</th>
+          <th>Mô tả</th>
+          <th style="width:160px;text-align:right;">Thao tác</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$trash_rows item=h}
+          <tr>
+            <td>
+              <span class="trash-date">{$h.date|escape}</span>
+            </td>
+
+            <td>
+              <span class="trash-title">{$h.title|escape}</span>
+            </td>
+
+            <td>
+              <div class="trash-actions">
+
+                <form method="post"
+                      action="{$public_holiday_cleantrash_url|default:'/admin.php?op=clinic_admin&act=public-holidays&mod=cleantrash'}">
+                  <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+                  <input type="hidden" name="id" value="{$h.id}">
+                  <input type="hidden" name="trash_action" value="restore">
+
+                  <button type="submit"
+                          class="trash-icon-btn trash-icon-btn--restore"
+                          title="Khôi phục"
+                           onclick="">
+                    <i class="fa-solid fa-rotate-left"></i>
+                  </button>
+                </form>
+
+                <form method="post"
+                      action="{$public_holiday_cleantrash_url|default:'/admin.php?op=clinic_admin&act=public-holidays&mod=cleantrash'}">
+                  <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+                  <input type="hidden" name="id" value="{$h.id}">
+                  <input type="hidden" name="trash_action" value="delete_forever">
+
+                  <button type="submit"
+                          class="trash-icon-btn trash-icon-btn--delete"
+                          title="Xóa vĩnh viễn"
+                           onclick="">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </form>
+
+              </div>
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="3" class="trash-empty">
+              <i class="fa-solid fa-circle-info"></i>
+              Thùng rác trống.
+            </td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+
+</div>

@@ -1,0 +1,62 @@
+﻿
+<div class="page-toolbar">
+  <div class="page-toolbar__left"><h2 class="page-title"><i class="fa-solid fa-user-plus"></i> {$amessages.add_patient_title|default:'Thêm bệnh nhân mới'}</h2></div>
+  <div class="page-toolbar__right"><a href="{$patients_base_url}" class="btn-admin-ghost"><i class="fa-solid fa-arrow-left"></i> {$amessages.go_back|default:'Quay lại'}</a></div>
+</div>
+
+{if $error_message}<div class="alert alert--danger"><i class="fa-solid fa-triangle-exclamation"></i> {$error_message}</div>{/if}
+
+<style>
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .pa-grid .form-group:last-child { grid-column: 1 / -1; }
+  .pa-two-col { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group label { display: block; font-size: .84rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+  .form-group .text-danger { color: #ef4444; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 8px 12px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: .87rem; font-family: inherit; color: #0f172a; outline: none; transition: all .2s; }
+  .form-group select { height: 42px; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(14,165,233,.08); }
+  .form-group textarea { resize: vertical; min-height: 80px; }
+  .form-actions { margin-top: 1.5rem; display: flex; gap: 10px; align-items: center; }
+  @media (max-width: 640px) { .form-grid, .pa-two-col { grid-template-columns: 1fr; } }
+</style>
+
+<form action="{$patients_base_url}?action=create" method="POST" autocomplete="off">
+  <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+  <input type="hidden" name="is_active" value="1">
+  <div class="admin-card" style="margin-bottom:1rem">
+    <div class="admin-card__header"><h3>{$amessages.basic_info|default:'Thông tin cơ bản'}</h3></div>
+    <div class="admin-card__body">
+      <div class="form-grid pa-grid">
+        <div class="form-group"><label>{$amessages.full_name|default:'Họ và tên'} <span class="text-danger">*</span></label><input type="text" name="full_name" required placeholder="{$amessages.full_name_placeholder|default:'Nguyễn Văn A'}"></div>
+        <div class="form-group"><label>Slug (URL)</label><input type="text" name="slug" id="slug"></div>
+        <div class="form-group"><label>{$amessages.phone|default:'Số điện thoại'}</label><input type="tel" name="phone" maxlength="10" placeholder="0901234567" inputmode="numeric"></div>
+        <div class="form-group"><label>{$amessages.email|default:'Email'}</label><input type="email" name="email" placeholder="email@example.com" autocomplete="username"></div>
+        <div class="form-group"><label>{$amessages.birthday|default:'Ngày sinh'}</label><input type="date" name="birth_date"></div>
+        <div class="form-group"><label>{$amessages.gender|default:'Giới tính'}</label><select name="gender"><option value="other">Khác</option><option value="male">Nam</option><option value="female">Nữ</option></select></div>
+        <div class="form-group"><label>{$amessages.cccd|default:'CCCD / CMND'}</label><input type="text" name="cccd" placeholder="012345678901"></div>
+        <div class="form-group"><label>{$amessages.bhyt_code|default:'Mã BHYT'}</label><input type="text" name="bhyt_code" placeholder="DN4100123456789"></div>
+        <div class="form-group"><label>{$amessages.address|default:'Địa chỉ'}</label><input type="text" name="address" placeholder="Số nhà, đường, phường, quận, tỉnh..."></div>
+        <div class="pa-two-col">
+          <div class="form-group"><label>{$amessages.medical_history|default:'Tiền sử bệnh lý'}</label><textarea name="medical_history" rows="2" placeholder="Tiểu đường, cao huyết áp..."></textarea></div>
+          <div class="form-group"><label>{$amessages.drug_allergies|default:'Dị ứng thuốc'}</label><textarea name="drug_allergies" rows="2" placeholder="Penicillin, Aspirin..."></textarea></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card" style="margin-bottom:1rem">
+    <div class="admin-card__header"><h3><i class="fa-solid fa-key"></i> {$amessages.patient_portal_account|default:'Tài khoản cổng bệnh nhân'}</h3></div>
+    <div class="admin-card__body">
+      <p style="margin:0 0 1rem;font-size:14px;color:#64748b">{$amessages.patient_portal_login_hint|default:'Bệnh nhân đăng nhập tại <strong>/dang-nhap</strong> bằng <strong>email hoặc số điện thoại</strong> và mật khẩu.'}</p>
+      <div class="form-grid">
+        <div class="form-group"><label>{$amessages.password|default:'Mật khẩu'} <span class="text-danger">*</span></label><input type="password" name="password" required minlength="6" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự"></div>
+        <div class="form-group"><label>{$amessages.confirm_password|default:'Nhập lại mật khẩu'} <span class="text-danger">*</span></label><input type="password" name="confirm_password" required minlength="6" autocomplete="new-password" placeholder="Trùng khớp với mật khẩu"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <a href="{$patients_base_url}" class="btn-admin-ghost">{$amessages.cancel|default:'Hủy'}</a>
+    <button type="submit" name="save_patient" value="1" class="btn-admin-primary"><i class="fa-solid fa-save"></i> {$amessages.save_patient|default:'Lưu bệnh nhân'}</button>
+  </div>
+</form>

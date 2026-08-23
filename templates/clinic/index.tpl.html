@@ -1,0 +1,416 @@
+{include file="layout/header.tpl.html" page_title=$messages.clinic_site_title|default:'MedicalCare — Hệ thống đặt lịch khám bệnh' active_page="home"}
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__bg-shapes">
+    <div class="shape shape--1"></div>
+    <div class="shape shape--2"></div>
+    <div class="shape shape--3"></div>
+  </div>
+  <div class="container hero__inner">
+    <div class="hero__content" data-animate="fade-up">
+      <div class="hero__badge">
+        <i class="fa-solid fa-shield-heart"></i>
+        <span>{$messages.clinic_hero_patients_trust|default:'Hơn 10.000 bệnh nhân tin tưởng'}</span>
+      </div>
+      <h1 class="hero__title" id="hero-title">
+        {$messages.clinic_hero_title|default:'Đặt lịch khám nhanh chóng & tiện lợi'|escape}
+      </h1>
+      <p class="hero__desc">
+        {$messages.clinic_hero_desc|default:'Kết nối bạn với đội ngũ bác sĩ chuyên gia giàu kinh nghiệm. Đặt lịch trực tuyến 24/7, nhận xác nhận và số thứ tự ngay lập tức.'}
+      </p>
+
+      <form class="hero__search" action="/doctors" method="GET" role="search">
+        <div class="search-group">
+          <div class="search-field">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input
+              type="search"
+              name="q"
+              placeholder="{$messages.clinic_hero_search_placeholder|default:'Tìm bác sĩ, chuyên khoa, triệu chứng...'}"
+              autocomplete="off"
+              aria-label="{$messages.clinic_hero_search_placeholder|default:'Tìm bác sĩ, chuyên khoa, triệu chứng...'}"
+            />
+          </div>
+          <div class="search-field search-field--location">
+            <i class="fa-solid fa-location-dot"></i>
+            <label for="location-select" class="sr-only">Khu vực</label>
+            <select
+              id="location-select"
+              name="location"
+              aria-label="{$messages.clinic_hero_all_area|default:'Tất cả khu vực'}"
+            >
+              <option value="">{$messages.clinic_hero_all_area|default:'Tất cả khu vực'}</option>
+              <option value="hcm">{$messages.clinic_hero_hcm|default:'TP. Hồ Chí Minh'}</option>
+              <option value="hn">{$messages.clinic_hero_hn|default:'Hà Nội'}</option>
+              <option value="dn">{$messages.clinic_hero_dn|default:'Đà Nẵng'}</option>
+            </select>
+          </div>
+          <button type="submit" class="search-btn">
+            <i class="fa-solid fa-search"></i>
+            <span>{$messages.clinic_hero_search_btn|default:'Tìm kiếm'}</span>
+          </button>
+        </div>
+      </form>
+
+      <div class="hero__chips">
+        <span>{$messages.clinic_hero_quick_search|default:'Tìm nhanh:'}</span>
+        {if isset($hero_specialties) && $hero_specialties|@count > 0} {foreach
+        from=$hero_specialties item=spec}
+        {* Public booking: dùng /appointments để khách đi flow cũ, không bị middleware đẩy login sớm. *}
+        <a href="/appointments?spec_id={$spec._id}" class="chip" aria-label="{$spec.name}">{$spec.name}</a>
+        {/foreach} {/if}
+      </div>
+    </div>
+
+    <div class="hero__visual" data-animate="fade-left">
+      <div class="hero__card hero__card--main">
+        <div class="doctor-avatar">
+          <div class="doctor-avatar__fallback">
+            <i class="fa-solid fa-user-doctor"></i>
+          </div>
+        </div>
+        <div class="hero__stats-float">
+          <div class="stat-bubble stat-bubble--green">
+            <strong>98%</strong><span>{$messages.clinic_hero_satisfaction|default:'Hài lòng'}</span>
+          </div>
+          <div class="stat-bubble stat-bubble--blue">
+            <strong>200+</strong><span>{$messages.clinic_hero_doctors_count|default:'Bác sĩ'}</span>
+          </div>
+          <div class="stat-bubble stat-bubble--orange">
+            <strong>24/7</strong><span>{$messages.clinic_hero_support|default:'Hỗ trợ'}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero__statsbar">
+    <div class="container">
+      <div class="statsbar__grid">
+        <div class="statsbar__item">
+          <strong>50+</strong><span>{$messages.clinic_stats_specialties|default:'Chuyên khoa'}</span>
+        </div>
+        <div class="statsbar__divider"></div>
+        <div class="statsbar__item">
+          <strong>200+</strong><span>{$messages.clinic_stats_expert_doctors|default:'Bác sĩ chuyên gia'}</span>
+        </div>
+        <div class="statsbar__divider"></div>
+        <div class="statsbar__item">
+          <strong>10.000+</strong><span>{$messages.clinic_stats_monthly_apts|default:'Lịch khám mỗi tháng'}</span>
+        </div>
+        <div class="statsbar__divider"></div>
+        <div class="statsbar__item">
+          <strong>4.9 ★</strong><span>{$messages.clinic_stats_avg_rating|default:'Đánh giá trung bình'}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--light services" id="services">
+  <div class="container">
+    <div class="section-header" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_services_title|default:'Dịch vụ của chúng tôi'}</p>
+      <h2 class="section-title">
+        {$messages.clinic_services_subtitle|default:'Chăm sóc sức khỏe toàn diện'}
+      </h2>
+      <p class="section-desc">
+        {$messages.clinic_services_desc|default:'Giải pháp y tế hiện đại giúp bạn kết nối với bác sĩ nhanh nhất'}
+      </p>
+    </div>
+    <div class="services__grid" data-animate="stagger">
+      {if isset($services) && $services|@count > 0} {foreach from=$services
+      item=svc}
+      {* Public booking default giữ ở /appointments thay vì /book cho khách chưa đăng nhập. *}
+      <a href="{$svc.url|default:'/appointments'|escape:'html'}" class="service-card">
+        <div class="service-card__icon" style="--icon-color: {$svc.color|default:'#0284c7'|escape:'html'};">
+          <i class="{$svc.icon|default:'fa-solid fa-heart-pulse'|escape:'html'}"></i>
+        </div>
+        <h3 class="service-card__name">{$svc.name}</h3>
+        <p class="service-card__desc">{$svc.description}</p>
+        <span class="service-card__link"
+          >{$messages.clinic_view_details|default:'Xem chi tiết'} <i class="fa-solid fa-arrow-right"></i
+        ></span>
+      </a>
+      {/foreach} {else}
+      <div class="service-card">
+        <div class="service-card__icon" style="--icon-color: #0284c7">
+          <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <h3 class="service-card__name">{$messages.clinic_book_now|default:'Đặt lịch khám'}</h3>
+        <p class="service-card__desc">
+          {$messages.clinic_book_appointment|default:'Đặt lịch hẹn trực tiếp hoặc từ xa với bác sĩ chuyên khoa.'}
+        </p>
+      </div>
+      {/if}
+    </div>
+  </div>
+</section>
+<section class="section specialties">
+  <div class="container">
+    <div class="section-header" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_featured_specialties|default:'Chuyên khoa nổi bật'}</p>
+      <h2 class="section-title">
+        {$messages.clinic_featured_specialties_sub|default:'Tìm đúng chuyên khoa'}
+      </h2>
+    </div>
+    <div class="specialties-carousel" data-animate="stagger">
+      <div class="specialties-carousel__viewport">
+        <div class="specialties__grid">
+          {if isset($specialties) && $specialties|@count > 0} {foreach
+          from=$specialties item=spec}
+          {* Public booking: chuyên khoa ngoài trang chủ đi qua /appointments. *}
+          <a href="/appointments?spec_id={$spec._id}" class="spec-chip">
+            <span>{$spec.name}</span>
+          </a>
+          {/foreach} {/if}
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-3" data-animate="fade-up">
+      {* Public booking CTA cho khách dùng flow /appointments. *}
+      <a href="/appointments" class="btn-outline"
+        >{$messages.clinic_view_all_specialties|default:'Xem tất cả chuyên khoa'} <i class="fa-solid fa-arrow-right"></i
+      ></a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--light doctors">
+  <div class="container">
+    <div class="section-header" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_featured_doctors|default:'Đội ngũ bác sĩ'}</p>
+      <h2 class="section-title">
+        {$messages.clinic_featured_doctors_sub|default:'Bác sĩ nổi bật'}
+      </h2>
+      <p class="section-desc">
+        {$messages.clinic_featured_doctors_desc|default:'Được lựa chọn và kiểm duyệt kỹ lưỡng từ các bệnh viện uy tín'}
+      </p>
+    </div>
+    <div class="doctors__grid" data-animate="stagger">
+      {if isset($featured_doctors) && $featured_doctors|@count > 0} {foreach
+      from=$featured_doctors item=doc}
+      {* Public booking: chọn bác sĩ ngoài trang chủ đi qua /appointments. *}
+      <a href="/appointments?doctor_id={$doc._id}" class="doctor-card">
+        <div class="doctor-card__img">
+          {if isset($doc.avatar) && $doc.avatar}
+          <img src="{$doc.avatar}" alt="{$doc.full_name}" loading="lazy" />
+          {else}
+          <div class="doctor-avatar__fallback">
+            <i class="fa-solid fa-user-doctor"></i>
+          </div>
+          {/if} {if isset($doc.is_featured) && $doc.is_featured}
+          <span class="doctor-card__badge">{$messages.clinic_featured_badge|default:'Nổi bật'}</span>
+          {/if}
+        </div>
+        <div class="doctor-card__body">
+          <p class="doctor-card__degree">{$doc.degree|default:$messages.clinic_doctor_default|default:'Bác sĩ'}</p>
+          <h3 class="doctor-card__name">{$doc.full_name}</h3>
+          <p class="doctor-card__specialty">
+            <i class="fa-solid fa-circle-dot"></i> {$doc.specialty}
+          </p>
+          <p class="doctor-card__bio">
+            {if isset($doc.bio) && $doc.bio} {$doc.bio|truncate:110:"..."}
+            {else} {$messages.clinic_doctor_bio_placeholder|default:'Đang cập nhật giới thiệu cá nhân.'} {/if}
+          </p>
+        </div>
+        <div class="doctor-card__footer">
+          <span class="btn-book-sm doctor-card__book">{$messages.clinic_book_now|default:'Đặt lịch khám'}</span>
+        </div>
+      </a>
+      {/foreach} {/if}
+    </div>
+    <div class="text-center mt-3" data-animate="fade-up">
+      <a href="/doctors" class="btn-outline"
+        >{$messages.clinic_view_all_doctors|default:'Xem tất cả bác sĩ'} <i class="fa-solid fa-arrow-right"></i
+      ></a>
+    </div>
+  </div>
+</section>
+
+<section class="section how-it-works">
+  <div class="container">
+    <div class="section-header" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_steps_title|default:'Quy trình'}</p>
+      <h2 class="section-title">
+        {$messages.clinic_steps_subtitle|default:'Đặt lịch chỉ 3 bước'}
+      </h2>
+    </div>
+    <div class="steps" data-animate="stagger">
+      <div class="step-card">
+        <div class="step-card__num">01</div>
+        <div class="step-card__icon">
+          <i class="fa-solid fa-magnifying-glass-plus"></i>
+        </div>
+        <h3>{$messages.clinic_step1_title|default:'Tìm dịch vụ'}</h3>
+        <p>{$messages.clinic_step1_desc|default:'Chọn hình thức khám và chuyên khoa phù hợp với tình trạng của bạn'}</p>
+      </div>
+      <div class="step-connector"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="step-card">
+        <div class="step-card__num">02</div>
+        <div class="step-card__icon">
+          <i class="fa-regular fa-calendar-check"></i>
+        </div>
+        <h3>{$messages.clinic_step2_title|default:'Chọn lịch hẹn'}</h3>
+        <p>{$messages.clinic_step2_desc|default:'Xem danh sách bác sĩ chuyên khoa và bấm chọn khung giờ khám trống'}</p>
+      </div>
+      <div class="step-connector"><i class="fa-solid fa-arrow-right"></i></div>
+      <div class="step-card">
+        <div class="step-card__num">03</div>
+        <div class="step-card__icon">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h3>{$messages.clinic_step3_title|default:'Xác nhận'}</h3>
+        <p>{$messages.clinic_step3_desc|default:'Kiểm tra thông tin, nhận mã QR check-in và đến khám đúng giờ hẹn'}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div class="container cta-banner__inner" data-animate="stagger">
+    <div class="cta-banner__text">
+      <h2 class="cta-banner__title">{$messages.clinic_cta_title|default:'Sẵn sàng chăm sóc sức khỏe của bạn?'}</h2>
+      <p class="cta-banner__desc">
+        {$messages.clinic_cta_desc|default:'Đặt lịch khám ngay hôm nay — nhanh chóng, dễ dàng, không phải chờ đợi lâu.'}
+      </p>
+    </div>
+    <div class="cta-banner__actions">
+      {* Public booking CTA cho khách dùng flow /appointments. *}
+      <a href="/appointments" class="btn-cta-primary">
+        <i class="fa-regular fa-calendar-check"></i> {$messages.clinic_cta_btn|default:'ĐẶT LỊCH NGAY'}
+      </a>
+    </div>
+  </div>
+</section>
+
+<div
+  id="clinic-specialties-data"
+  data-json="{$specialties_all_json|escape:'htmlall':'UTF-8'}"
+  style="display: none"
+></div>
+
+<script>
+  (function () {
+    var viewport = document.querySelector(".specialties-carousel__viewport");
+    var grid = document.querySelector(".specialties__grid");
+    var dataNode = document.getElementById("clinic-specialties-data");
+    var specialties = [];
+    if (dataNode) {
+      try {
+        specialties = JSON.parse(dataNode.getAttribute("data-json") || "[]");
+      } catch (e) {
+        specialties = [];
+      }
+    }
+    if (!viewport || !grid || !specialties.length) return;
+
+    var offset = 0;
+    var loopWidth = 0;
+    var isDragging = false;
+    var pointerId = null;
+    var startX = 0;
+    var startOffset = 0;
+    var lastFrame = 0;
+    var animationId = null;
+    var hoverPause = false;
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function buildTrack() {
+      var loopSpecialties = specialties;
+      if (!loopSpecialties.length) return;
+      var html = [];
+      for (var repeat = 0; repeat < 2; repeat++) {
+        for (var i = 0; i < loopSpecialties.length; i++) {
+          var spec = loopSpecialties[i];
+          html.push(
+            // Public booking: carousel chuyên khoa cũng đi /appointments để không yêu cầu login sớm.
+            '<a href="/appointments?spec_id=' +
+              encodeURIComponent(spec._id) +
+              '" class="spec-chip"><span>' +
+              escapeHtml(spec.name) +
+              "</span></a>",
+          );
+        }
+      }
+      grid.innerHTML = html.join("");
+      loopWidth = grid.scrollWidth / 2;
+      if (loopWidth > 0) {
+        offset = offset % loopWidth;
+      }
+    }
+
+    function clampOffset() {
+      if (!loopWidth) return;
+      while (offset < 0) offset += loopWidth;
+      while (offset >= loopWidth) offset -= loopWidth;
+    }
+
+    function paint() {
+      grid.style.transform = "translate3d(" + -offset + "px, 0, 0)";
+    }
+
+    function tick(timestamp) {
+      if (!lastFrame) lastFrame = timestamp;
+      var delta = timestamp - lastFrame;
+      lastFrame = timestamp;
+      if (!isDragging && !hoverPause && loopWidth > 0) {
+        offset += delta * 0.028;
+        clampOffset();
+        paint();
+      }
+      animationId = window.requestAnimationFrame(tick);
+    }
+
+    buildTrack();
+    paint();
+    animationId = window.requestAnimationFrame(tick);
+
+    viewport.addEventListener("pointerenter", function () {
+      hoverPause = true;
+    });
+
+    viewport.addEventListener("pointerleave", function () {
+      hoverPause = false;
+    });
+
+    viewport.addEventListener("pointerdown", function (event) {
+      if (!loopWidth) return;
+      isDragging = true;
+      pointerId = event.pointerId;
+      startX = event.clientX;
+      startOffset = offset;
+      viewport.classList.add("is-dragging");
+      viewport.setPointerCapture(pointerId);
+    });
+
+    viewport.addEventListener("pointermove", function (event) {
+      if (!isDragging) return;
+      var deltaX = event.clientX - startX;
+      offset = startOffset - deltaX;
+      clampOffset();
+      paint();
+    });
+
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      pointerId = null;
+      viewport.classList.remove("is-dragging");
+    }
+
+    viewport.addEventListener("pointerup", endDrag);
+    viewport.addEventListener("pointercancel", endDrag);
+    viewport.addEventListener("lostpointercapture", endDrag);
+  })();
+</script>
+
+{include file="layout/footer.tpl.html"}

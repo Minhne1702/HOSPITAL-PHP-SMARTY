@@ -1,0 +1,891 @@
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_debt_page_title|default:'Theo dõi công nợ'}" active_page="debt"}
+
+<style>
+  .debt-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .debt-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .debt-summary-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    text-align: center;
+  }
+
+  .debt-summary-card .label {
+    font-size: 12px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 6px;
+  }
+
+  .debt-summary-card .value {
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .debt-summary-card .value--danger { color: #ef4444; }
+  .debt-summary-card .value--success { color: #22c55e; }
+  .debt-summary-card .value--primary { color: #0ea5e9; }
+
+  .debt-form-grid {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr .8fr;
+    gap: 14px;
+    align-items: end;
+  }
+
+  .debt-form-grid--bottom {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .debt-form-grid .form-group,
+  .debt-form-grid--bottom .form-group {
+    margin-bottom: 0;
+  }
+
+  .debt-patient-field {
+    position: relative;
+  }
+
+  .debt-suggestions {
+    display: none;
+    position: absolute;
+    z-index: 999;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    width: 100%;
+    max-height: 220px;
+    overflow-y: auto;
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 4px 0;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .12);
+  }
+
+  .debt-suggestions li {
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #0f172a;
+  }
+
+  .debt-suggestions li:hover {
+    background: #f0f9ff;
+  }
+
+  .debt-filter {
+    display: grid;
+    grid-template-columns: 1fr 150px 150px auto auto;
+    gap: 10px;
+    align-items: center;
+    margin: 0;
+  }
+
+  .debt-search-input {
+    position: relative;
+    width: 100%;
+  }
+
+  .debt-search-input i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 14px;
+  }
+
+  .debt-search-input input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 0 14px 0 40px;
+    outline: none;
+    font-size: 14px;
+    background: #fff;
+    color: #0f172a;
+  }
+
+  .debt-filter input[type="date"],
+  .debt-filter select {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 0 12px;
+    outline: none;
+    font-size: 14px;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+
+  .debt-search-input input:focus,
+  .debt-filter input[type="date"]:focus,
+  .debt-filter select:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, .08);
+    background: #fff;
+  }
+
+  .debt-table-card {
+    overflow: hidden;
+  }
+
+  .debt-table-wrap {
+    width: 100%;
+    overflow-x: visible;
+  }
+
+  .debt-table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .debt-table th,
+  .debt-table td {
+    vertical-align: middle;
+  }
+
+  .debt-table th:nth-child(1),
+  .debt-table td:nth-child(1) { width: 20%; }
+  .debt-table th:nth-child(2),
+  .debt-table td:nth-child(2) { width: 10%; }
+  .debt-table th:nth-child(3),
+  .debt-table td:nth-child(3) { width: 14%; }
+  .debt-table th:nth-child(4),
+  .debt-table td:nth-child(4) { width: 14%; }
+  .debt-table th:nth-child(5),
+  .debt-table td:nth-child(5) { width: 14%; }
+  .debt-table th:nth-child(6),
+  .debt-table td:nth-child(6) { width: 12%; }
+  .debt-table th:nth-child(7),
+  .debt-table td:nth-child(7) { width: 16%; }
+
+  .debt-patient-name {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .debt-money {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .debt-money--remaining { color: #ef4444; }
+  .debt-money--paid { color: #22c55e; }
+  .debt-money--total { color: var(--admin-primary); }
+
+  .debt-total-footer {
+    padding: 12px 16px;
+    border-top: 1px solid #f1f5f9;
+    display: flex;
+    gap: 24px;
+    justify-content: flex-end;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+
+  .debt-total-footer strong {
+    font-size: 15px;
+  }
+
+  .debt-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .debt-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .debt-detail-item .label {
+    font-size: 12px;
+    color: #64748b;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .debt-detail-item .value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .debt-pay-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+
+  .debt-pay-form .form-group {
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 1200px) {
+    .debt-form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+    .debt-form-grid .form-group:first-child {
+      grid-column: 1 / -1;
+    }
+    .debt-form-grid--bottom {
+      grid-template-columns: 1fr;
+    }
+    .debt-form-grid--bottom button {
+      width: 100%;
+      justify-content: center;
+    }
+    .debt-filter {
+      grid-template-columns: 1fr 1fr auto;
+    }
+    .debt-filter .btn-admin-ghost,
+    .debt-filter .btn-admin-secondary {
+      width: fit-content;
+    }
+    .debt-summary-grid {
+      grid-template-columns: 1fr;
+    }
+    .debt-pay-form {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .debt-form-grid,
+    .debt-filter {
+      grid-template-columns: 1fr;
+    }
+    .debt-filter button,
+    .debt-filter a {
+      width: 100%;
+      justify-content: center;
+    }
+    .debt-table thead {
+      display: none;
+    }
+    .debt-table,
+    .debt-table tbody,
+    .debt-table tr,
+    .debt-table td {
+      display: block;
+      width: 100% !important;
+    }
+    .debt-table tr {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .debt-table td {
+      border: none !important;
+      padding: 6px 0 !important;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .debt-table td::before {
+      font-weight: 700;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+    .debt-table td:nth-child(1)::before { content: "Bệnh nhân"; }
+    .debt-table td:nth-child(2)::before { content: "Mã BN"; }
+    .debt-table td:nth-child(3)::before { content: "Tổng nợ"; }
+    .debt-table td:nth-child(4)::before { content: "Đã trả"; }
+    .debt-table td:nth-child(5)::before { content: "Còn lại"; }
+    .debt-table td:nth-child(6)::before { content: "Trạng thái"; }
+    .debt-table td:nth-child(7)::before { content: "Ngày"; }
+    .debt-pay-form {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="debt-page">
+
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        {$messages.clinic_debt_page_title|default:'Theo dõi công nợ'}
+      </h2>
+      <p class="page-subtitle">
+        {$messages.clinic_debt_page_subtitle|default:'Quản lý và theo dõi công nợ bệnh nhân'}
+      </p>
+    </div>
+    {if $view_mode|default:'list' == 'list'}
+    <div class="page-toolbar__right">
+      <a href="/debt" class="btn-admin-ghost">
+        <i class="fa-solid fa-arrow-left"></i>
+        {$messages.clinic_debt_back|default:'Danh sách'}
+      </a>
+    </div>
+    {/if}
+  </div>
+
+  {if isset($success_message)}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i>
+      {$success_message}
+    </div>
+  {/if}
+
+  {if isset($error_message)}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  {if $view_mode|default:'list' == 'detail' && isset($debt_detail)}
+    {* ===== DETAIL VIEW ===== *}
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <div class="debt-detail-header">
+          <h3>
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            {$messages.clinic_debt_detail_title|default:'Chi tiết công nợ'}
+          </h3>
+          <a href="/debt" class="btn-admin-ghost">
+            <i class="fa-solid fa-arrow-left"></i>
+            {$messages.clinic_debt_back|default:'Quay lại'}
+          </a>
+        </div>
+      </div>
+      <div class="admin-card__body">
+        <div class="debt-detail-grid">
+          <div class="debt-detail-item">
+            <span class="label">{$messages.clinic_debt_patient|default:'Bệnh nhân'}</span>
+            <span class="value">{$debt_detail.patient_name|escape}</span>
+          </div>
+          <div class="debt-detail-item">
+            <span class="label">{$messages.clinic_debt_patient_code|default:'Mã BN'}</span>
+            <span class="value">{$debt_detail.patient_code|default:'—'|escape}</span>
+          </div>
+          <div class="debt-detail-item">
+            <span class="label">{$messages.clinic_debt_total|default:'Tổng nợ'}</span>
+            <span class="value debt-money--total">{$debt_detail.total_amount|number_format:0:',':'.'}đ</span>
+          </div>
+          <div class="debt-detail-item">
+            <span class="label">{$messages.clinic_debt_paid|default:'Đã trả'}</span>
+            <span class="value debt-money--paid">{$debt_detail.paid_amount|number_format:0:',':'.'}đ</span>
+          </div>
+          <div class="debt-detail-item">
+            <span class="label">{$messages.clinic_debt_remaining|default:'Còn lại'}</span>
+            <span class="value debt-money--remaining">{$debt_detail.remaining|number_format:0:',':'.'}đ</span>
+          </div>
+          <div class="debt-detail-item">
+            <span class="label">{$messages.clinic_debt_status|default:'Trạng thái'}</span>
+            <span class="value">
+              {if $debt_detail.status == 'open'}
+                <span class="badge badge--danger"><i class="fa-solid fa-exclamation-circle"></i> {$messages.clinic_debt_status_open|default:'Mở'}</span>
+              {elseif $debt_detail.status == 'partial'}
+                <span class="badge badge--warning"><i class="fa-solid fa-hourglass-half"></i> {$messages.clinic_debt_status_partial|default:'Trả một phần'}</span>
+              {else}
+                <span class="badge badge--success"><i class="fa-solid fa-check-circle"></i> {$messages.clinic_debt_status_closed|default:'Đã thanh toán'}</span>
+              {/if}
+            </span>
+          </div>
+          <div class="debt-detail-item">
+            <span class="label">{$messages.clinic_debt_reason|default:'Lý do'}</span>
+            <span class="value">{$debt_detail.reason|default:'—'|escape}</span>
+          </div>
+          <div class="debt-detail-item">
+            <span class="label">{$messages.clinic_debt_created|default:'Ngày tạo'}</span>
+            <span class="value">{if $debt_detail.created_at}{$debt_detail.created_at|date_format:"%d/%m/%Y %H:%M"}{else}—{/if}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {if $can_pay|default:0 && $debt_detail.status != 'closed'}
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3>
+          <i class="fa-solid fa-money-bill-wave"></i>
+          {$messages.clinic_debt_pay_title|default:'Thanh toán công nợ'}
+        </h3>
+      </div>
+      <div class="admin-card__body">
+        <form id="debt-pay-form">
+          <input type="hidden" name="action" value="pay">
+          <input type="hidden" name="debt_id" value="{$debt_detail._id}">
+          <div class="debt-pay-form">
+            <div class="form-group">
+              <label>{$messages.clinic_debt_pay_amount|default:'Số tiền thanh toán'} <span class="required">*</span></label>
+              <input type="text" id="debt_pay_amount_display" inputmode="numeric" placeholder="0" autocomplete="off" required style="text-align:right">
+              <input type="hidden" name="pay_amount" id="debt_pay_amount_raw" value="0">
+            </div>
+            <div class="form-group">
+              <label>{$messages.clinic_debt_pay_method|default:'Phương thức'}</label>
+              <select name="payment_method">
+                <option value="cash">{$messages.clinic_debt_method_cash|default:'Tiền mặt'}</option>
+                <option value="transfer">{$messages.clinic_debt_method_transfer|default:'Chuyển khoản'}</option>
+                <option value="qr">QR Code</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>{$messages.clinic_debt_pay_note|default:'Ghi chú'}</label>
+              <input type="text" name="note" placeholder="{$messages.clinic_debt_pay_note_placeholder|default:'Nhập ghi chú...'}">
+            </div>
+            <button type="submit" class="btn-admin-primary">
+              <i class="fa-solid fa-check"></i>
+              {$messages.clinic_debt_pay_btn|default:'Thanh toán'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {/if}
+
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3>
+          <i class="fa-solid fa-list"></i>
+          {$messages.clinic_debt_payment_history|default:'Lịch sử thanh toán'}
+        </h3>
+      </div>
+      <div class="admin-card__body p-0">
+        <div class="debt-table-wrap">
+          <table class="admin-table debt-table">
+            <thead>
+              <tr>
+                <th style="width:30%">{$messages.clinic_debt_col_date|default:'Ngày'}</th>
+                <th style="width:20%">{$messages.clinic_debt_col_amount|default:'Số tiền'}</th>
+                <th style="width:15%">{$messages.clinic_debt_col_method|default:'Phương thức'}</th>
+                <th style="width:20%">{$messages.clinic_debt_col_cashier|default:'Thu ngân'}</th>
+                <th style="width:15%">{$messages.clinic_debt_col_note|default:'Ghi chú'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {foreach from=$debt_payments item=pay}
+                <tr>
+                  <td>{if $pay.created_at}{$pay.created_at|date_format:"%d/%m/%Y %H:%M"}{else}—{/if}</td>
+                  <td><strong class="debt-money debt-money--paid">{$pay.amount|number_format:0:',':'.'}đ</strong></td>
+                  <td>
+                    {if $pay.payment_method == 'cash'}
+                      <span class="badge badge--green">{$messages.clinic_debt_method_cash|default:'Tiền mặt'}</span>
+                    {elseif $pay.payment_method == 'transfer'}
+                      <span class="badge badge--blue">{$messages.clinic_debt_method_transfer|default:'Chuyển khoản'}</span>
+                    {else}
+                      <span class="badge badge--purple">QR Code</span>
+                    {/if}
+                  </td>
+                  <td>{$pay.cashier_name|default:'—'|escape}</td>
+                  <td>{$pay.note|default:'—'|escape}</td>
+                </tr>
+              {foreachelse}
+                <tr>
+                  <td colspan="5" class="table-empty">
+                    {$messages.clinic_debt_no_payments|default:'Chưa có lịch sử thanh toán'}
+                  </td>
+                </tr>
+              {/foreach}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  {else}
+    {* ===== LIST VIEW ===== *}
+    <div class="debt-summary-grid">
+      <div class="debt-summary-card">
+        <div class="label">{$messages.clinic_debt_summary_total|default:'Tổng công nợ'}</div>
+        <div class="value debt-money--total">{$total_debt|number_format:0:',':'.'}đ</div>
+      </div>
+      <div class="debt-summary-card">
+        <div class="label">{$messages.clinic_debt_summary_paid|default:'Đã thu'}</div>
+        <div class="value debt-money--success">{$total_paid|number_format:0:',':'.'}đ</div>
+      </div>
+      <div class="debt-summary-card">
+        <div class="label">{$messages.clinic_debt_summary_remaining|default:'Còn phải thu'}</div>
+        <div class="value debt-money--danger">{$total_remaining|number_format:0:',':'.'}đ</div>
+      </div>
+    </div>
+
+    <script>
+      var clinicPatients = {$patient_list|json_encode|default:'[]'};
+    </script>
+
+    {if $can_add|default:1}
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3>
+          <i class="fa-solid fa-plus"></i>
+          {$messages.clinic_debt_new_form_title|default:'Ghi nhận công nợ'}
+        </h3>
+      </div>
+      <div class="admin-card__body">
+        <form method="POST" action="/debt" class="appt-form" id="debt-form">
+          <input type="hidden" name="action" value="add_debt">
+          <input type="hidden" name="patient_id" id="debt_patient_id" value="0">
+
+          <div class="debt-form-grid">
+            <div class="form-group debt-patient-field">
+              <label>{$messages.clinic_debt_patient|default:'Bệnh nhân'} <span class="required">*</span></label>
+              <input type="text"
+                     id="debt_patient_name"
+                     name="patient_name"
+                     placeholder="{$messages.clinic_debt_search_placeholder|default:'Tìm bệnh nhân theo tên hoặc mã...'}"
+                     autocomplete="off"
+                     required>
+              <ul id="debt_patient_suggestions" class="debt-suggestions"></ul>
+            </div>
+
+            <div class="form-group">
+              <label>{$messages.clinic_debt_patient_code|default:'Mã bệnh nhân'}</label>
+              <input type="text"
+                     id="debt_patient_code"
+                     name="patient_code"
+                     placeholder="{$messages.clinic_debt_code_auto|default:'Tự động'}"
+                     readonly
+                     style="background:#f8fafc;cursor:not-allowed">
+            </div>
+
+            <div class="form-group">
+              <label>{$messages.clinic_debt_amount|default:'Số tiền nợ'} <span class="required">*</span></label>
+              <input type="text"
+                     id="debt_amount_display"
+                     inputmode="numeric"
+                     placeholder="0"
+                     autocomplete="off"
+                     required
+                     style="text-align:right">
+              <input type="hidden" name="total_amount" id="debt_amount_raw" value="0">
+            </div>
+          </div>
+
+          <div class="debt-form-grid debt-form-grid--bottom" style="margin-top:14px">
+            <div class="form-group">
+              <label>{$messages.clinic_debt_reason|default:'Lý do / Ghi chú'}</label>
+              <textarea name="reason"
+                        rows="2"
+                        placeholder="{$messages.clinic_debt_reason_placeholder|default:'Nhập lý do công nợ...'}"></textarea>
+            </div>
+
+            <button type="submit" class="btn-admin-primary">
+              <i class="fa-solid fa-floppy-disk"></i>
+              {$messages.clinic_debt_save|default:'Ghi nhận công nợ'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {/if}
+
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3>
+          <i class="fa-solid fa-list"></i>
+          {$messages.clinic_debt_list_title|default:'Danh sách công nợ'}
+        </h3>
+      </div>
+
+      <div class="admin-card__body">
+        <form method="GET" action="/debt" class="debt-filter">
+          <div class="debt-search-input">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text"
+                   name="q"
+                   value="{$filter.q|default:''|escape}"
+                   placeholder="{$messages.clinic_debt_list_search_placeholder|default:'Tìm theo tên bệnh nhân, mã BN...'}">
+          </div>
+
+          <select name="status">
+            <option value="">{$messages.clinic_debt_filter_all_status|default:'Tất cả trạng thái'}</option>
+            <option value="open" {if $filter.status|default:'' == 'open'}selected{/if}>{$messages.clinic_debt_status_open|default:'Mở'}</option>
+            <option value="partial" {if $filter.status|default:'' == 'partial'}selected{/if}>{$messages.clinic_debt_status_partial|default:'Trả một phần'}</option>
+            <option value="closed" {if $filter.status|default:'' == 'closed'}selected{/if}>{$messages.clinic_debt_status_closed|default:'Đã thanh toán'}</option>
+          </select>
+
+          <input type="date"
+                 name="date"
+                 value="{$filter.date|default:''|escape}">
+
+          <button type="submit" class="btn-admin-secondary">
+            <i class="fa-solid fa-filter"></i>
+            {$messages.clinic_debt_filter|default:'Lọc'}
+          </button>
+
+          <a href="/debt" class="btn-admin-ghost">
+            {$messages.clinic_debt_clear_filter|default:'Xóa lọc'}
+          </a>
+        </form>
+      </div>
+
+      <div class="admin-card__body p-0 debt-table-card">
+        <div class="debt-table-wrap">
+          <table class="admin-table debt-table">
+            <thead>
+              <tr>
+                <th>{$messages.clinic_debt_col_patient|default:'Bệnh nhân'}</th>
+                <th>{$messages.clinic_debt_col_code|default:'Mã BN'}</th>
+                <th>{$messages.clinic_debt_col_total|default:'Tổng nợ'}</th>
+                <th>{$messages.clinic_debt_col_paid|default:'Đã trả'}</th>
+                <th>{$messages.clinic_debt_col_remaining|default:'Còn lại'}</th>
+                <th>{$messages.clinic_debt_col_status|default:'Trạng thái'}</th>
+                <th>{$messages.clinic_debt_col_date|default:'Ngày tạo'}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {foreach from=$debts item=d}
+                <tr style="cursor:pointer" onclick="window.location='/debt?act=detail&id={$d._id}'">
+                  <td>
+                    <strong class="debt-patient-name">
+                      {$d.patient_name|default:'Bệnh nhân'|escape}
+                    </strong>
+                  </td>
+                  <td>
+                    <small class="code-tag">
+                      {$d.patient_code|default:'—'|escape}
+                    </small>
+                  </td>
+                  <td>
+                    <strong class="debt-money debt-money--total">
+                      {$d.total_amount|number_format:0:',':'.'}đ
+                    </strong>
+                  </td>
+                  <td>
+                    <span class="debt-money debt-money--paid">
+                      {$d.paid_amount|number_format:0:',':'.'}đ
+                    </span>
+                  </td>
+                  <td>
+                    <strong class="debt-money debt-money--remaining">
+                      {$d.remaining|number_format:0:',':'.'}đ
+                    </strong>
+                  </td>
+                  <td>
+                    {if $d.status == 'open'}
+                      <span class="badge badge--danger">
+                        <i class="fa-solid fa-exclamation-circle"></i>
+                        {$messages.clinic_debt_status_open|default:'Mở'}
+                      </span>
+                    {elseif $d.status == 'partial'}
+                      <span class="badge badge--warning">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                        {$messages.clinic_debt_status_partial|default:'Trả một phần'}
+                      </span>
+                    {else}
+                      <span class="badge badge--success">
+                        <i class="fa-solid fa-check-circle"></i>
+                        {$messages.clinic_debt_status_closed|default:'Đã thanh toán'}
+                      </span>
+                    {/if}
+                  </td>
+                  <td>
+                    {if $d.created_at}
+                      {$d.created_at|date_format:"%d/%m %H:%M"}
+                    {else}
+                      —
+                    {/if}
+                  </td>
+                </tr>
+              {foreachelse}
+                <tr>
+                  <td colspan="7" class="table-empty">
+                    {$messages.clinic_debt_empty|default:'Chưa có công nợ nào'}
+                  </td>
+                </tr>
+              {/foreach}
+            </tbody>
+          </table>
+        </div>
+
+        {if $total_remaining > 0 || $total_paid > 0}
+          <div class="debt-total-footer">
+            <span>{$messages.clinic_debt_summary_total|default:'Tổng:'} <strong class="debt-money--total">{$total_debt|number_format:0:',':'.'}đ</strong></span>
+            <span>{$messages.clinic_debt_summary_paid|default:'Đã thu:'} <strong class="debt-money--paid">{$total_paid|number_format:0:',':'.'}đ</strong></span>
+            <span>{$messages.clinic_debt_summary_remaining|default:'Còn phải thu:'} <strong class="debt-money--danger">{$total_remaining|number_format:0:',':'.'}đ</strong></span>
+          </div>
+        {/if}
+      </div>
+    </div>
+  {/if}
+
+</div>
+
+<script>
+(function () {
+  var nameInput  = document.getElementById('debt_patient_name');
+  var codeInput  = document.getElementById('debt_patient_code');
+  var idInput    = document.getElementById('debt_patient_id');
+  var suggestBox = document.getElementById('debt_patient_suggestions');
+  var amtDisplay = document.getElementById('debt_amount_display');
+  var amtRaw     = document.getElementById('debt_amount_raw');
+
+  function safeLower(v) {
+    return String(v || '').toLowerCase();
+  }
+
+  function showSuggestions(q) {
+    q = safeLower(q).trim();
+    if (!suggestBox) return;
+    suggestBox.innerHTML = '';
+    if (!q) { suggestBox.style.display = 'none'; return; }
+
+    var matches = clinicPatients.filter(function (p) {
+      return safeLower(p.full_name).indexOf(q) > -1 ||
+             safeLower(p.code).indexOf(q) > -1;
+    }).slice(0, 8);
+
+    if (!matches.length) { suggestBox.style.display = 'none'; return; }
+
+    matches.forEach(function (p) {
+      var li = document.createElement('li');
+      li.textContent = (p.full_name || '') + ' — ' + (p.code || '');
+      li.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        nameInput.value = p.full_name || '';
+        codeInput.value = p.code || '';
+        idInput.value   = p._id || 0;
+        suggestBox.style.display = 'none';
+      });
+      suggestBox.appendChild(li);
+    });
+    suggestBox.style.display = 'block';
+  }
+
+  if (nameInput) {
+    nameInput.addEventListener('input', function () {
+      idInput.value = '0';
+      codeInput.value = '';
+      showSuggestions(this.value);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (nameInput && suggestBox && !nameInput.contains(e.target) && !suggestBox.contains(e.target)) {
+      suggestBox.style.display = 'none';
+    }
+  });
+
+  function fmtVND(n) {
+    return n > 0 ? n.toLocaleString('vi-VN') : '';
+  }
+
+  function parseVND(s) {
+    return parseInt(String(s || '').replace(/\./g, '').replace(/,/g, '').replace(/[^\d]/g, ''), 10) || 0;
+  }
+
+  if (amtDisplay) {
+    amtDisplay.addEventListener('input', function () {
+      var raw = parseVND(this.value);
+      amtRaw.value = raw;
+      var cur = this.selectionStart || 0;
+      var old = this.value.length;
+      this.value = fmtVND(raw);
+      var diff = this.value.length - old;
+      try { this.setSelectionRange(cur + diff, cur + diff); } catch (e) {}
+    });
+  }
+
+  var debtForm = document.getElementById('debt-form');
+  if (debtForm) {
+    debtForm.addEventListener('submit', function (e) {
+      var amt = parseInt(amtRaw.value, 10) || 0;
+      if (amt <= 0) {
+        e.preventDefault();
+        alert('{$messages.clinic_debt_alert_invalid_amount|default:"Vui lòng nhập số tiền hợp lệ."}');
+        amtDisplay.focus();
+        return false;
+      }
+      if (!nameInput.value.trim()) {
+        e.preventDefault();
+        alert('{$messages.clinic_debt_alert_invalid_name|default:"Vui lòng chọn bệnh nhân."}');
+        nameInput.focus();
+        return false;
+      }
+    });
+  }
+
+  var payAmtDisplay = document.getElementById('debt_pay_amount_display');
+  var payAmtRaw     = document.getElementById('debt_pay_amount_raw');
+
+  if (payAmtDisplay) {
+    payAmtDisplay.addEventListener('input', function () {
+      var raw = parseVND(this.value);
+      payAmtRaw.value = raw;
+      var cur = this.selectionStart || 0;
+      var old = this.value.length;
+      this.value = fmtVND(raw);
+      var diff = this.value.length - old;
+      try { this.setSelectionRange(cur + diff, cur + diff); } catch (e) {}
+    });
+  }
+
+  var payForm = document.getElementById('debt-pay-form');
+  if (payForm) {
+    payForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var payAmt = parseInt(payAmtRaw.value, 10) || 0;
+      if (payAmt <= 0) {
+        alert('{$messages.clinic_debt_alert_invalid_amount|default:"Vui lòng nhập số tiền hợp lệ."}');
+        payAmtDisplay.focus();
+        return false;
+      }
+
+      var formData = new FormData(payForm);
+      if (window.csrfToken) {
+        formData.append('csrf_token', window.csrfToken);
+      }
+
+      var submitBtn = payForm.querySelector('button[type="submit"]');
+      var origText = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ...';
+      }
+
+      fetch('/ajax.php?op=clinic_debt', {
+        method: 'POST',
+        body: formData
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.success) {
+          location.reload();
+        } else {
+          alert(data.message || 'Lỗi không xác định.');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origText;
+          }
+        }
+      })
+      .catch(function () {
+        alert('{$messages.clinic_debt_ajax_error|default:"Lỗi kết nối. Vui lòng thử lại."}');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = origText;
+        }
+      });
+    });
+  }
+})();
+</script>
+
+{include file="layout/footer.tpl.html"}

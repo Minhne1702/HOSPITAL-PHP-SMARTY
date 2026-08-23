@@ -1,0 +1,175 @@
+{* Single item clean confirmation *}
+{if isset($item) && $item}
+<div class="dd-page">
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title">
+        <i class="fa-solid fa-trash-can"></i> {$amessages.clean_patient|default:'Xóa vĩnh viễn bệnh nhân'}
+      </h2>
+      <p class="page-subtitle">{$amessages.clean_patient_desc|default:'Dữ liệu bệnh nhân sẽ bị xóa hoàn toàn khỏi DB. Không thể khôi phục.'}</p>
+    </div>
+    <div class="page-toolbar__right">
+      <a href="{$patients_base_url}?action=cleantrash" class="btn-admin-secondary">
+        <i class="fa-solid fa-arrow-left"></i> {$amessages.back_to_list|default:'Quay lại danh sách'}
+      </a>
+    </div>
+  </div>
+
+  <div class="admin-card dd-card">
+    <div class="admin-card__body dd-body">
+      <i class="fa-solid fa-triangle-exclamation dd-icon" style="color:#7c3aed"></i>
+
+      <h3 class="dd-title">{$amessages.confirm_clean_patient|default:'Xác nhận xóa bệnh nhân này?'}</h3>
+
+      <p class="dd-desc">
+        <strong>{$item.full_name|default:''|escape:'html'}</strong><br>
+        <span>{$item.email|default:''|escape:'html'}</span><br><br>
+        {$amessages.clean_patient_warning|default:'Sau khi clean, bệnh nhân và tài khoản liên quan sẽ bị xóa hẳn khỏi DB và không thể khôi phục.'}
+      </p>
+
+      <form action="{$patients_base_url}?action=cleantrash&id={$id}" method="POST">
+        <input type="hidden" name="id" value="{$id|default:0}">
+        <input type="hidden" name="confirm_clean" value="1">
+        <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+        <div class="dd-actions">
+          <button type="submit" class="dd-btn-clean">
+            <i class="fa-solid fa-trash"></i>
+            {$amessages.confirm_clean|default:'Xác nhận xóa'}
+          </button>
+
+          <a href="{$patients_base_url}?action=cleantrash" class="btn-admin-secondary">
+            {$amessages.cancel|default:'Hủy'}
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{* Trash list *}
+{else}
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-trash-can"></i> {$amessages.clean_trash|default:'Dọn rác bệnh nhân'}
+    </h2>
+    <p class="page-subtitle">{$amessages.clean_trash_patients_desc|default:'Danh sách bệnh nhân đã ẩn khỏi hệ thống.'}</p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="{$patients_base_url}?status=active" class="btn-admin-secondary">
+      <i class="fa-solid fa-arrow-left"></i> {$amessages.back_to_list|default:'Quay lại danh sách'}
+    </a>
+  </div>
+</div>
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-triangle-exclamation"></i> {$error_message}
+  </div>
+{/if}
+
+{if $success_message|default:''}
+  <div class="alert alert--success">
+    <i class="fa-solid fa-circle-check"></i> {$success_message}
+  </div>
+{/if}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="{$patients_base_url}" class="filter-bar">
+      <input type="hidden" name="action" value="cleantrash">
+
+      <div class="filter-bar__group">
+        <div class="filter-input" style="flex:4;min-width:420px">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" name="q" placeholder="Tên, CCCD, SĐT..." value="{$kw|default:''|escape:'html'}">
+        </div>
+
+        <button type="submit" class="btn-admin-secondary">
+          <i class="fa-solid fa-filter"></i> Lọc
+        </button>
+
+        <a href="{$patients_base_url}?action=cleantrash" class="btn-admin-ghost">
+          Xóa lọc
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$amessages.patient_code|default:'Mã BN'}</th>
+          <th>{$amessages.patient|default:'Bệnh nhân'}</th>
+          <th>{$amessages.phone|default:'SĐT'}</th>
+          <th>{$amessages.gender|default:'Giới tính'}</th>
+          <th>{$amessages.status|default:'Trạng thái'}</th>
+          <th style="width:140px">{$amessages.actions|default:'Thao tác'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$patients item=p}
+          <tr>
+            <td><span class="code-tag">{$p.patient_code}</span></td>
+
+            <td>
+              <strong>{$p.full_name|escape:'html'}</strong>
+              {if $p.email|default:''}
+                <br><small>{$p.email|escape:'html'}</small>
+              {/if}
+            </td>
+
+            <td>{$p.phone|default:'—'|escape:'html'}</td>
+
+            <td>
+              {if $p.gender == 'male'}Nam
+              {elseif $p.gender == 'female'}Nữ
+              {else}Khác{/if}
+            </td>
+
+            <td>
+              <span class="badge badge--danger">
+                {$amessages.deleted|default:'Đã ẩn'}
+              </span>
+            </td>
+
+            <td>
+              <div class="table-actions">
+                <a href="{$patients_base_url}?action=cleantrash&do=restore&id={$p.id}"
+                   class="act-btn act-btn--cal"
+                   title="{$amessages.restore|default:'Khôi phục'}">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </a>
+
+                <a href="{$patients_base_url}?action=cleantrash&id={$p.id}"
+                   class="act-btn act-btn--del"
+                   title="{$amessages.clean_db|default:'Xóa vĩnh viễn'}">
+                  <i class="fa-solid fa-trash"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="6" class="table-empty">
+              {$amessages.no_patients_in_trash|default:'Chưa có bệnh nhân nào trong dọn rác'}
+            </td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+
+  {if $pagination|default:''}
+    <div class="admin-card__footer">
+      {$pagination}
+    </div>
+  {/if}
+</div>
+{/if}

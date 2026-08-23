@@ -1,0 +1,94 @@
+{include file="layout/sidebar.tpl.html" page_title="Chuyên khoa" active_page="specialties"}
+
+{if $admin_clinic_action == 'add'}
+  {include file="../clinic_admin/specialtiesadd.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'edit'}
+  {include file="../clinic_admin/specialtiesedit.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'delete'}
+  {include file="../clinic_admin/specialtiesdelete.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'cleantrash'}
+  {include file="../clinic_admin/specialtiescleantrash.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{else}
+
+<style>
+  .table-actions { display: flex; gap: 4px; }
+  .act-btn { width:33px;height:33px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem;border:1px solid #e2e8f0;background:#fff;color:#64748b;text-decoration:none;cursor:pointer;transition:all .15s; }
+  .act-btn:hover { background:#f1f5f9;border-color:#cbd5e1;color:#0f172a; }
+  .act-btn--edit:hover { background:#e0f2fe;border-color:#7dd3fc;color:#0284c7; }
+  .act-btn--view:hover { background:#d1fae5;border-color:#6ee7b7;color:#059669; }
+  .act-btn--del:hover { background:#fee2e2;border-color:#fecaca;color:#dc2626; }
+  .admin-table thead th { font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:#64748b;font-weight:600;padding:12px 16px; }
+  .admin-table tbody td { padding:10px 14px;vertical-align:middle; }
+  .admin-table tbody tr { transition:background .15s; }
+  .admin-table tbody tr:hover { background:#f8fafc; }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-stethoscope"></i> Chuyên khoa</h2>
+    <p class="page-subtitle">Danh sách chuyên khoa của phòng khám</p>
+  </div>
+  <div class="page-toolbar__right" style="display:flex;align-items:center;gap:10px;">
+  {if $can_clean|default:0}
+    <a href="/specialties?action=cleantrash" class="btn-admin-secondary">
+      <i class="fa-solid fa-trash-can"></i> Dọn rác
+    </a>
+  {/if}
+
+  {if $can_add|default:0}
+    <a href="/specialties?action=create" class="btn-admin-primary">
+      <i class="fa-solid fa-plus"></i> Thêm chuyên khoa
+    </a>
+  {/if}
+</div>
+</div>
+
+{if $success_message|default:''}<div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message}</div>{/if}
+{if $error_message|default:''}<div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message}</div>{/if}
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Tên chuyên khoa</th>
+          <th>Mô tả</th>
+          <th>Số BS</th>
+          <th style="width:155px">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$specialties item=spec}
+        <tr>
+          <td><strong>{$spec.name|escape}</strong></td>
+          <td><span style="font-size:13px;color:#64748b">{$spec.description|truncate:60:'...'|default:'—'|escape}</span></td>
+          <td><span class="badge badge--blue">{$spec.doctor_count|default:0} BS</span></td>
+          <td>
+            <div class="table-actions">
+              <a href="/doctors?spec={$spec.name|escape:'url'}" class="act-btn act-btn--view" title="Xem bác sĩ"><i class="fa-solid fa-user-doctor"></i></a>
+              {if $can_edit|default:0}<a href="/specialties?action=edit&id={$spec.id}" class="act-btn act-btn--edit" title="Sửa"><i class="fa-solid fa-pen"></i></a>{/if}
+              {if $can_delete|default:0}<a href="/specialties?action=delete&id={$spec.id}" class="act-btn act-btn--del" title="Xóa"><i class="fa-solid fa-trash"></i></a>{/if}
+              {if !$can_edit|default:0 && !$can_delete|default:0}
+              <span class="text-muted">—</span>
+              {/if}
+            </div>
+          </td>
+        </tr>
+        {foreachelse}
+        <tr><td colspan="4" class="table-empty">Chưa có chuyên khoa nào</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+{/if}

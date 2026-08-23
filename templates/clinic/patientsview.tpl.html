@@ -1,0 +1,63 @@
+﻿{assign var="pbu" value=$patients_base_url|default:'/patients'}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-folder-open"></i> {$messages.clinic_patients_view_patient_record}</h2>
+    <p class="page-subtitle"><span class="code-tag">{$item.patient_code|escape}</span> — {$item.full_name|escape}</p>
+  </div>
+  <div class="page-toolbar__right">
+    <a href="{$pbu}?action=history&amp;id={$id}" class="btn-admin-secondary"><i class="fa-solid fa-clock-rotate-left"></i> {$messages.clinic_patients_view_history}</a>
+    {if $can_edit|default:0}<a href="{$pbu}?action=edit&amp;id={$id}" class="btn-admin-secondary"><i class="fa-solid fa-pen"></i> {$messages.clinic_patients_view_edit}</a>{/if}
+    <a href="{$pbu}" class="btn-admin-secondary"><i class="fa-solid fa-arrow-left"></i> {$messages.clinic_patients_view_list}</a>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header"><h3>{$messages.clinic_patients_view_personal_info}</h3></div>
+  <div class="admin-card__body">
+    <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.25rem;">
+      <div class="form-group">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_full_name}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;">{$item.full_name|escape}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_phone}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;">{$item.phone|default:'—'|escape}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_email}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;">{$item.email|default:'—'|escape}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_birthday}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;">{$item.birth_date|date_format:"%d/%m/%Y"|default:'—'}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_gender}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;">
+          {if $item.gender == 'male'}{$messages.clinic_patients_view_gender_male}{elseif $item.gender == 'female'}{$messages.clinic_patients_view_gender_female}{else}{$messages.clinic_patients_view_gender_other}{/if}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_cccd}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;">{$item.cccd|default:'—'|escape}</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_bhyt}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;">{$item.bhyt_code|default:'—'|escape}</div>
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_address}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;min-height:2.5rem;">{$item.address|default:'—'|escape|nl2br}</div>
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_medical_history}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;min-height:3rem;">{$item.medical_history|default:'—'|escape|nl2br}</div>
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label text-muted" style="font-size:12px;">{$messages.clinic_patients_view_drug_allergies}</label>
+        <div class="form-control" style="background:#f8fafc;border:1px solid #e2e8f0;min-height:3rem;">{$item.drug_allergies|default:'—'|escape|nl2br}</div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,75 @@
+{include file="layout/sidebar.tpl.html" page_title="Permission Debug" active_page="permission-debug"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-bug"></i> Permission Debug</h2>
+    <p class="page-subtitle">Kiểm tra quyền của user hiện tại</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header">
+    <h3>Thông tin user</h3>
+  </div>
+  <div class="admin-card__body">
+    <table class="admin-table">
+      <tbody>
+        <tr>
+          <td style="width:200px;"><strong>User ID</strong></td>
+          <td>{$debug_data.user_id}</td>
+        </tr>
+        <tr>
+          <td><strong>Role</strong></td>
+          <td>{$debug_data.role}</td>
+        </tr>
+        <tr>
+          <td><strong>Is Admin</strong></td>
+          <td>{if $debug_data.is_admin}<span class="badge badge--success">Yes</span>{else}<span class="badge badge--danger">No</span>{/if}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="admin-card" style="margin-top:16px;">
+  <div class="admin-card__header">
+    <h3>Permissions Array</h3>
+  </div>
+  <div class="admin-card__body">
+    <pre style="background:#f8fafc;padding:16px;border-radius:8px;overflow-x:auto;font-size:13px;">{if $debug_data.permissions|@count > 0}{$debug_data.permissions|@print_r}{else}Empty{/if}</pre>
+  </div>
+</div>
+
+<div class="admin-card" style="margin-top:16px;">
+  <div class="admin-card__header">
+    <h3>Permission Tests</h3>
+  </div>
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Permission Key</th>
+          <th>Value</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$debug_data.permission_tests key=testKey item=testValue}
+          <tr>
+            <td><code>{$testKey}</code></td>
+            <td>{$testValue}</td>
+            <td>
+              {if $testValue == 1}
+                <span class="badge badge--success">Granted</span>
+              {else}
+                <span class="badge badge--danger">Denied</span>
+              {/if}
+            </td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}

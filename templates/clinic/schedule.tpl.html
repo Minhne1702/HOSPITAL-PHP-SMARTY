@@ -1,0 +1,161 @@
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_schedule_page_title active_page="schedule"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-regular fa-calendar"></i> {$messages.clinic_schedule_title}</h2>
+    <p class="page-subtitle">{$messages.clinic_schedule_subtitle}</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header">
+    <h3><i class="fa-solid fa-calendar-plus"></i> {$messages.clinic_schedule_register}</h3>
+  </div>
+  <div class="admin-card__body">
+    <form action="/schedule" method="POST" id="scheduleForm">
+      <input type="hidden" name="doo" value="submit">
+      <div class="schedule-grid">
+        {assign var="days" value=[$messages.clinic_schedule_day_mon,$messages.clinic_schedule_day_tue,$messages.clinic_schedule_day_wed,$messages.clinic_schedule_day_thu,$messages.clinic_schedule_day_fri,$messages.clinic_schedule_day_sat,$messages.clinic_schedule_day_sun]}
+        {assign var="ca_labels" value=[$messages.clinic_schedule_shift_morning,$messages.clinic_schedule_shift_afternoon,$messages.clinic_schedule_shift_evening]}
+        {foreach from=$days item=day key=d}
+        <div class="schedule-day">
+          <h4 class="schedule-day__title">{$day} ({$week_dates[$d]|date_format:"d/m"})</h4>
+          <div class="schedule-day__shifts">
+            <label class="shift-item">
+              <input type="checkbox" name="schedule[{$d}][morning]" value="1" {if !empty($schedule[$d].morning.checked)}checked{/if}>
+              <span class="shift-label success">{$ca_labels[0]}</span>
+              {if !empty($schedule[$d].morning.room)}<span class="badge badge--success ml-2">{$schedule[$d].morning.room}</span>{/if}
+            </label>
+            <label class="shift-item">
+              <input type="checkbox" name="schedule[{$d}][afternoon]" value="1" {if !empty($schedule[$d].afternoon.checked)}checked{/if}>
+              <span class="shift-label blue">{$ca_labels[1]}</span>
+              {if !empty($schedule[$d].afternoon.room)}<span class="badge badge--success ml-2">{$schedule[$d].afternoon.room}</span>{/if}
+            </label>
+            <label class="shift-item">
+              <input type="checkbox" name="schedule[{$d}][evening]" value="1" {if !empty($schedule[$d].evening.checked)}checked{/if}>
+              <span class="shift-label warning">{$ca_labels[2]}</span>
+              {if !empty($schedule[$d].evening.room)}<span class="badge badge--success ml-2">{$schedule[$d].evening.room}</span>{/if}
+            </label>
+          </div>
+        </div>
+        {/foreach}
+      </div>
+      <div class="form-actions mt-6 text-right">
+        <button type="submit" class="btn btn-primary px-8 py-3 font-semibold">
+          <i class="fa-solid fa-save mr-2"></i>{$messages.clinic_schedule_save}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card mt-8">
+  <div class="admin-card__header">
+    <h3><i class="fa-solid fa-calendar-check"></i> {$messages.clinic_schedule_approved_title}</h3>
+  </div>
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_schedule_col_date}</th>
+          <th>{$messages.clinic_schedule_col_morning}</th>
+          <th>{$messages.clinic_schedule_col_afternoon}</th>
+          <th>{$messages.clinic_schedule_col_evening}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {assign var="days" value=[$messages.clinic_schedule_day_mon,$messages.clinic_schedule_day_tue,$messages.clinic_schedule_day_wed,$messages.clinic_schedule_day_thu,$messages.clinic_schedule_day_fri,$messages.clinic_schedule_day_sat,$messages.clinic_schedule_day_sun]}
+        {foreach from=$days item=day key=d}
+        <tr>
+          <td><strong>{$day} ({$week_dates[$d]|date_format:"d/m"})</strong></td>
+          <td>
+            {if !empty($schedule[$d].morning)}
+              <div class="schedule-room">{$schedule[$d].morning.room|default:'—'}</div>
+            {else}
+              —
+            {/if}
+          </td>
+          <td>
+            {if !empty($schedule[$d].afternoon)}
+              <div class="schedule-room">{$schedule[$d].afternoon.room|default:'—'}</div>
+            {else}
+              —
+            {/if}
+          </td>
+          <td>
+            {if !empty($schedule[$d].evening)}
+              <div class="schedule-room">{$schedule[$d].evening.room|default:'—'}</div>
+            {else}
+              —
+            {/if}
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- STYLE GIỮ NGUYÊN + THÊM -->
+<style>
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.schedule-day {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+}
+.schedule-day__title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 1rem 0;
+  color: #1e293b;
+}
+.schedule-day__shifts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.shift-item {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  padding: 0.75rem;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+.shift-item:hover {
+  background: #f1f5f9;
+}
+.shift-item input:checked + .shift-label {
+  font-weight: 600;
+}
+.shift-label {
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+.shift-label.success { background: #dcfce7; color: #166534; }
+.shift-label.blue { background: #dbeafe; color: #1e40af; }
+.shift-label.warning { background: #fef3c7; color: #92400e; }
+.schedule-room {
+  font-weight: 600;
+  color: #0f172a;
+}
+</style>
+
+{if $post_done}
+<script>
+if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', '/schedule');
+}
+</script>
+{/if}
+
+{include file="layout/footer.tpl.html"}

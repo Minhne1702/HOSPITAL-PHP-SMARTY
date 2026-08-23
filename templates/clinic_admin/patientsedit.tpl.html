@@ -1,0 +1,83 @@
+﻿
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-user-pen"></i> Sửa hồ sơ bệnh nhân</h2>
+    <p class="page-subtitle">{$item.full_name|escape}</p>
+  </div>
+  <div class="page-toolbar__right">
+    <a href="{$patients_base_url}" class="btn-admin-secondary"><i class="fa-solid fa-arrow-left"></i> Quay lại</a>
+  </div>
+</div>
+
+{if $error_message}<div class="alert alert--danger"><i class="fa-solid fa-triangle-exclamation"></i> {$error_message}</div>{/if}
+
+<form action="{$patients_base_url}?action=edit&id={$id}" method="POST">
+  <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+  <input type="hidden" name="is_active" value="{$item.is_active|default:1}">
+  <div class="admin-card mb-1">
+    <div class="admin-card__header"><h3><i class="fa-solid fa-id-badge"></i> Thông tin bệnh nhân</h3></div>
+    <div class="admin-card__body">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Họ và tên <span class="required">*</span></label>
+          <input type="text" name="full_name" required value="{$item.full_name|escape}">
+        </div>
+        <div class="form-group">
+          <label>Số điện thoại</label>
+          <input type="tel" name="phone" value="{$item.phone|escape}">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" value="{$item.email|escape}">
+        </div>
+        <div class="form-group">
+          <label>Ngày sinh</label>
+          <input type="date" name="birth_date" value="{$item.birth_date|escape}">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Giới tính</label>
+          <select name="gender">
+            <option value="other"  {if $item.gender == 'other'}selected{/if}>Khác</option>
+            <option value="male"   {if $item.gender == 'male'}selected{/if}>Nam</option>
+            <option value="female" {if $item.gender == 'female'}selected{/if}>Nữ</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>CCCD / CMND</label>
+          <input type="text" name="cccd" value="{$item.cccd|escape}">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Mã BHYT</label>
+          <input type="text" name="bhyt_code" value="{$item.bhyt_code|escape}">
+        </div>
+        <div class="form-group">
+          <label>Địa chỉ</label>
+          <input type="text" name="address" value="{$item.address|escape}">
+        </div>
+      </div>
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Tiền sử bệnh lý</label>
+          <textarea name="medical_history" rows="3">{$item.medical_history|escape}</textarea>
+        </div>
+        <div class="form-group">
+          <label>Dị ứng thuốc</label>
+          <textarea name="drug_allergies" rows="3">{$item.drug_allergies|escape}</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1rem">
+    <a href="{$patients_base_url}" class="btn-admin-ghost">Hủy</a>
+    <button type="submit" name="save_patient" value="1" class="btn-admin-primary">
+      <i class="fa-solid fa-save"></i> Cập nhật
+    </button>
+  </div>
+</form>

@@ -1,0 +1,31 @@
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_expiring_page_title}" active_page="expiring"}
+<div class="page-toolbar">
+  <div class="page-toolbar__left"><h2 class="page-title"><i class="fa-regular fa-calendar-xmark"></i> {$messages.clinic_expiring_title}</h2><p class="page-subtitle">{$messages.clinic_expiring_subtitle}</p></div>
+</div>
+<div class="admin-card"><div class="admin-card__body p-0">
+  <table class="admin-table">
+    <thead><tr><th>{$messages.clinic_expiring_drug_name}</th><th>{$messages.clinic_expiring_lot_number}</th><th>{$messages.clinic_expiring_stock}</th><th>{$messages.clinic_expiring_expiry}</th><th>{$messages.clinic_expiring_remaining}</th><th>{$messages.clinic_expiring_warning}</th></tr></thead>
+    <tbody>
+      {foreach from=$expiring_drugs item=drug}
+      <tr>
+        <td><strong>{$drug.name}</strong><br><small class="text-muted">{$drug.active_ingredient|default:'—'}</small></td>
+        <td><span class="code-tag">{$drug.lot_number|default:'—'}</span></td>
+        <td>{$drug.stock_qty} {$drug.unit}</td>
+        <td><strong class="text-danger">{$drug.expiry_date|date_format:"%d/%m/%Y"}</strong></td>
+        <td>
+          {if $drug.days_left <= 7}<span class="badge badge--danger">{$drug.days_left} {$messages.clinic_expiring_days}</span>
+          {elseif $drug.days_left <= 15}<span class="badge badge--warning">{$drug.days_left} {$messages.clinic_expiring_days}</span>
+          {else}<span class="badge badge--orange">{$drug.days_left} {$messages.clinic_expiring_days}</span>{/if}
+        </td>
+        <td>
+          {if $drug.days_left <= 7}<span class="badge badge--danger"><i class="fa-solid fa-circle-exclamation"></i> {$messages.clinic_expiring_very_urgent}</span>
+          {elseif $drug.days_left <= 15}<span class="badge badge--warning">{$messages.clinic_expiring_urgent}</span>
+          {else}<span class="badge badge--orange">{$messages.clinic_expiring_attention}</span>{/if}
+        </td>
+      </tr>
+      {foreachelse}<tr><td colspan="6" class="table-empty">{$messages.clinic_expiring_none}</td></tr>
+      {/foreach}
+    </tbody>
+  </table>
+</div></div>
+{include file="layout/footer.tpl.html"}

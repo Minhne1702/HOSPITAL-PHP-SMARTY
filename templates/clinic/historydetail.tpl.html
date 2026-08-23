@@ -1,0 +1,218 @@
+{include file="layout/sidebar.tpl.html" page_title="Chi tiết thanh toán" active_page="history"}
+
+<style>
+  .history-detail-wrap {
+    max-width: 820px;
+    margin: 32px auto 0;
+  }
+
+  .history-detail-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .06);
+    overflow: hidden;
+  }
+
+  .history-detail-header {
+    padding: 24px 28px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .history-detail-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .history-detail-title i {
+    color: #0891b2;
+  }
+
+  .history-detail-subtitle {
+    margin-top: 6px;
+    color: #64748b;
+    font-size: 14px;
+  }
+
+  .history-detail-body {
+    padding: 24px 28px;
+  }
+
+  .history-detail-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .history-detail-row:last-child {
+    border-bottom: none;
+  }
+
+  .history-detail-label {
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .history-detail-value {
+    color: #0f172a;
+    font-weight: 700;
+  }
+
+  .history-detail-total {
+    color: #16a34a;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .history-detail-actions {
+    margin-top: 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .history-detail-wrap {
+      margin-top: 16px;
+    }
+
+    .history-detail-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+
+    .history-detail-header {
+      flex-direction: column;
+    }
+
+    .history-detail-actions {
+      flex-direction: column;
+    }
+
+    .history-detail-actions a {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="history-detail-wrap">
+
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <a href="/history" class="btn-admin-ghost">
+        <i class="fa-solid fa-arrow-left"></i>
+        Quay lại
+      </a>
+    </div>
+  </div>
+
+  <div class="history-detail-card">
+    <div class="history-detail-header">
+      <div>
+        <h2 class="history-detail-title">
+          <i class="fa-solid fa-receipt"></i>
+          Chi tiết thanh toán
+        </h2>
+
+        <div class="history-detail-subtitle">
+          {$detail.invoice_code|escape}
+        </div>
+      </div>
+
+      <a href="/history?action=print&id={$detail.invoice_id}"
+         class="btn-admin-secondary">
+        <i class="fa-solid fa-print"></i>
+        In hóa đơn
+      </a>
+    </div>
+
+    <div class="history-detail-body">
+
+      <div class="history-detail-row">
+        <div class="history-detail-label">Mã hóa đơn</div>
+        <div class="history-detail-value">{$detail.invoice_code|escape}</div>
+      </div>
+
+      <div class="history-detail-row">
+        <div class="history-detail-label">Bệnh nhân</div>
+        <div class="history-detail-value">{$detail.patient_name|escape}</div>
+      </div>
+
+      <div class="history-detail-row">
+        <div class="history-detail-label">Mã BN</div>
+        <div class="history-detail-value">{$detail.patient_code|default:'—'|escape}</div>
+      </div>
+
+      <div class="history-detail-row">
+        <div class="history-detail-label">Bác sĩ</div>
+        <div class="history-detail-value">{$detail.doctor_name|default:'—'|escape}</div>
+      </div>
+
+      <div class="history-detail-row">
+        <div class="history-detail-label">Ngày thanh toán</div>
+        <div class="history-detail-value">
+          {if $detail.paid_at|default:''}
+            {$detail.paid_at|date_format:"%d/%m/%Y %H:%M"}
+          {else}
+            —
+          {/if}
+        </div>
+      </div>
+
+      <div class="history-detail-row">
+        <div class="history-detail-label">Phương thức</div>
+        <div class="history-detail-value">
+          {if $detail.payment_method == 'cash'}
+            Tiền mặt
+          {elseif $detail.payment_method == 'transfer'}
+            Chuyển khoản
+          {elseif $detail.payment_method == 'qr'}
+            QR Code
+          {else}
+            —
+          {/if}
+        </div>
+      </div>
+
+      <div class="history-detail-row">
+        <div class="history-detail-label">Tổng tiền</div>
+        <div class="history-detail-total">
+          {$detail.total_amount|number_format:0:',':'.'}đ
+        </div>
+      </div>
+
+      <div class="history-detail-row">
+        <div class="history-detail-label">Thu ngân</div>
+        <div class="history-detail-value">{$detail.cashier_name|default:'—'|escape}</div>
+      </div>
+
+      <div class="history-detail-actions">
+        <a href="/history" class="btn-admin-ghost">
+          <i class="fa-solid fa-arrow-left"></i>
+          Quay lại lịch sử
+        </a>
+
+        <a href="/history?action=print&id={$detail.invoice_id}"
+           class="btn-admin-primary">
+          <i class="fa-solid fa-print"></i>
+          In hóa đơn
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}

@@ -1,0 +1,329 @@
+<style>
+.perm-page {
+  padding: 24px;
+}
+
+.perm-user-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  padding: 18px 22px;
+  margin-bottom: 18px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.perm-user-item span {
+  display: block;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin-bottom: 6px;
+}
+
+.perm-user-item strong {
+  font-size: 15px;
+  color: #0f172a;
+}
+
+.perm-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.perm-card-header {
+  padding: 20px 24px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.perm-card-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.perm-card-header p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.perm-grid {
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.perm-section {
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.perm-section h3 {
+  margin: 0;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.perm-section h3 i {
+  color: #0284c7;
+}
+
+.perm-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+}
+
+.perm-row:last-child {
+  border-bottom: 0;
+}
+
+.perm-row:hover {
+  background: #f8fafc;
+}
+
+.perm-row label.perm-label {
+  min-width: 160px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.perm-row label.lbl {
+  font-size: 12px;
+  color: #64748b;
+  cursor: pointer;
+  margin: 0;
+}
+
+.perm-row .lbl-all {
+  color: #0284c7;
+  font-weight: 700;
+}
+
+.perm-row input[type="checkbox"] {
+  accent-color: #0ea5e9;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  margin: 0;
+}
+
+.perm-actions-bar {
+  position: sticky;
+  bottom: 0;
+  margin-top: 18px;
+  padding: 16px 20px;
+  background: rgba(255,255,255,.92);
+  backdrop-filter: blur(10px);
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+@media (max-width: 1000px) {
+  .perm-grid,
+  .perm-user-card {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .perm-page {
+    padding: 14px;
+  }
+
+  .perm-row {
+    align-items: flex-start;
+  }
+
+  .perm-row label.perm-label {
+    width: 100%;
+  }
+
+  .perm-actions-bar {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+</style>
+
+<div class="perm-page">
+
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title">
+        <i class="fa-solid fa-user-shield"></i>
+        Phân quyền tài khoản
+      </h2>
+      <p class="page-subtitle">Thiết lập quyền truy cập theo từng chức năng trong hệ thống</p>
+    </div>
+
+    <div class="page-toolbar__right">
+      <a href="/admin/users/list" class="btn-admin-secondary">
+        <i class="fa-solid fa-arrow-left"></i>
+        Quay lại
+      </a>
+    </div>
+  </div>
+
+  {if $error_message}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  {if $result_code}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i>
+      Cập nhật phân quyền thành công.
+    </div>
+  {/if}
+
+  {if $validItem && $item}
+
+    <div class="perm-user-card">
+      <div class="perm-user-item">
+        <span>Họ tên</span>
+        <strong>{$item->getFullName()}</strong>
+      </div>
+
+      <div class="perm-user-item">
+        <span>Email</span>
+        <strong>{$item->getEmail()}</strong>
+      </div>
+
+      <div class="perm-user-item">
+        <span>Vai trò</span>
+        <strong><span class="badge badge--{$item->getRole()}">{$item->getRole()}</span></strong>
+      </div>
+    </div>
+
+    <form method="POST" action="/admin/users/permission?id={$item->getId()}" name="formPerm" id="formPerm">
+      <input type="hidden" name="doo" value="submit">
+      <input type="hidden" name="csrf_token" value="{$csrf_token|default:''}">
+
+      <div class="perm-card">
+        <div class="perm-card-header">
+          <h3>Danh sách quyền</h3>
+          <p>Tick chọn quyền cần cấp cho tài khoản này.</p>
+        </div>
+
+        <div class="perm-grid">
+
+          <div class="perm-section">
+            <h3><i class="fa-solid fa-hospital"></i> Quản lý phòng khám</h3>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="appointments" label="Lịch hẹn"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="patients" label="Bệnh nhân"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="patient-new" label="Thêm bệnh nhân"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="doctors" label="Bác sĩ"}</div>
+          </div>
+
+          <div class="perm-section">
+            <h3><i class="fa-solid fa-clipboard-check"></i> Tiếp nhận</h3>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="queue" label="Hàng chờ"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="checkin" label="Check-in"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="walk-in" label="Đăng ký tại chỗ"}</div>
+          </div>
+
+          <div class="perm-section">
+            <h3><i class="fa-solid fa-stethoscope"></i> Khám bệnh</h3>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="examination" label="Khám bệnh"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="prescriptions" label="Đơn thuốc"}</div>
+          </div>
+
+          <div class="perm-section">
+            <h3><i class="fa-solid fa-credit-card"></i> Thanh toán</h3>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="billing" label="Thanh toán"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="pending" label="Chờ thanh toán"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="history" label="Lịch sử thanh toán"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="advance" label="Tạm ứng"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="insurance" label="Bảo hiểm y tế"}</div>
+          </div>
+
+          <div class="perm-section">
+            <h3><i class="fa-solid fa-pills"></i> Nhà thuốc</h3>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="dispensing" label="Phát thuốc"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="inventory" label="Tồn kho"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="stock-in" label="Nhập kho"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="low-stock" label="Sắp hết hàng"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="expiring" label="Hết hạn"}</div>
+          </div>
+
+          <div class="perm-section">
+            <h3><i class="fa-solid fa-book-medical"></i> Danh mục y tế</h3>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="diseases" label="Bệnh (ICD-10)"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="drugs" label="Thuốc"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="drug-categories" label="Nhóm thuốc"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="specialties" label="Chuyên khoa"}</div>
+          </div>
+
+          <div class="perm-section">
+            <h3><i class="fa-solid fa-gears"></i> Vận hành</h3>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="timeslots" label="Khung giờ"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="doctor-weekdays" label="Ngày làm BS"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="doctor-slot-blocks" label="Chặn ca BS"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="degree-prices" label="Mức phí học vị"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="public-holidays" label="Ngày lễ"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="special-booking-approval" label="Duyệt đặc biệt"}</div>
+          </div>
+
+          <div class="perm-section">
+            <h3><i class="fa-solid fa-shield-halved"></i> Hệ thống</h3>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="reports" label="Báo cáo"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="settings" label="Cài đặt"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="audit-log" label="Audit Log"}</div>
+            <div class="perm-row">{include file="userspermission_row.tpl.html" module="drug-disease-map" label="Map thuốc-bệnh"}</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="perm-actions-bar">
+        <a href="/admin/users/list" class="btn-admin-ghost">Hủy</a>
+        <button type="submit" class="btn-admin-primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Lưu phân quyền
+        </button>
+      </div>
+    </form>
+
+  {else}
+    <div class="admin-card">
+      <div class="admin-card__body">
+        <div class="alert alert--danger">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          Tài khoản không tồn tại hoặc không thuộc nhóm nhân viên.
+        </div>
+      </div>
+    </div>
+  {/if}
+
+</div>

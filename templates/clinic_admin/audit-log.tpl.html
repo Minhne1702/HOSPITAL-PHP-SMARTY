@@ -1,0 +1,277 @@
+﻿{include file="layout/sidebar.tpl.html" page_title="Audit Log" active_page="audit-log"}
+
+<style>
+  .audit-filter-card .admin-card__body { padding: 1rem 1.25rem; }
+  .audit-filter-head { display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: #64748b; margin-bottom: 10px; }
+  .audit-filter-head i { color: #0ea5e9; }
+  .audit-filter-grid { display: flex; flex-direction: column; gap: 10px; }
+  .audit-filter-primary .filter-input { min-width: 260px; flex: 2; }
+  .audit-filter-selects { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .audit-filter-selects select { height: 38px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0 10px; font-size: .82rem; font-family: inherit; color: #334155; outline: none; background: #fff; cursor: pointer; }
+  .audit-filter-selects select:focus { border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(14,165,233,.08); }
+  .audit-filter-actions { display: flex; gap: 6px; margin-left: auto; }
+  .audit-date-box { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+  .audit-date-box__label { font-size: .78rem; font-weight: 600; color: #64748b; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .audit-date-range { display: flex; align-items: center; gap: 6px; }
+  .audit-date-range input[type="date"] { height: 34px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0 8px; font-size: .82rem; font-family: inherit; color: #334155; outline: none; background: #fff; }
+  .audit-date-range input:focus { border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(14,165,233,.08); }
+  .audit-date-txt { font-size: .78rem; color: #94a3b8; }
+  .audit-date-hint--tail { font-size: .72rem; color: #94a3b8; display: flex; align-items: center; gap: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+
+  .audit-meta { display: flex; align-items: center; gap: 8px; font-size: .78rem; color: #94a3b8; }
+
+  .audit-log-table { width: 100%; border-collapse: collapse; font-size: .82rem; }
+  .audit-log-table thead th { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 600; padding: 8px 12px; background: #f8fafc; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+  .audit-log-table tbody td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .audit-log-table tbody tr:last-child td { border-bottom: none; }
+  .audit-log-table tbody tr:hover td { background: #fafcff; }
+  .audit-col-time { width: 150px; white-space: nowrap; font-size: .78rem; color: #64748b; }
+  .audit-col-action { max-width: 200px; }
+  .audit-col-ua { max-width: 180px; font-size: .78rem; color: #94a3b8; }
+  .audit-empty { text-align: center; color: #94a3b8; padding: 2.5rem !important; }
+  .audit-empty i { font-size: 1.5rem; margin-bottom: 8px; display: block; color: #cbd5e1; }
+  .audit-alert--info { font-size: .82rem; color: #0c4a6e; padding: 10px 14px; background: #f0f9ff; border-radius: 8px; border: 1px solid #bae6fd; }
+
+  .btn-audit-ghost { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid #e2e8f0; background: #fff; color: #64748b; font-size: .82rem; font-weight: 500; cursor: pointer; border-radius: 8px; text-decoration: none; transition: all .15s; }
+  .btn-audit-ghost:hover { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.admin-pagination a,
+.admin-pagination span {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  background: #fff;
+  text-decoration: none;
+}
+
+.admin-pagination a:hover {
+  border-color: #0ea5e9;
+  color: #0284c7;
+}
+
+.admin-pagination .active {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+  color: #fff;
+}
+
+.admin-pagination__ellipsis {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+.btn-export-excel{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:10px 18px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#16a34a,#15803d);
+    color:#fff !important;
+    text-decoration:none;
+    font-size:.86rem;
+    font-weight:600;
+    border:none;
+    box-shadow:0 8px 18px rgba(22,163,74,.18);
+    transition:all .2s ease;
+}
+
+.btn-export-excel:hover{
+    background:linear-gradient(135deg,#15803d,#166534);
+    color:#fff;
+    transform:translateY(-2px);
+    box-shadow:0 12px 24px rgba(22,163,74,.28);
+}
+
+.btn-export-excel i{
+    font-size:16px;
+}
+
+.btn-export-excel small{
+    display:block;
+    font-size:11px;
+    font-weight:400;
+    opacity:.9;
+    line-height:1.2;
+}
+
+.btn-export-excel.disabled{
+    background:#94a3b8;
+    box-shadow:none;
+    cursor:not-allowed;
+    pointer-events:none;
+}
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-shield-halved"></i> Audit Log</h2>
+    <p class="page-subtitle">Theo dõi thao tác nội bộ: ai, làm gì, khi nào, từ IP nào</p>
+  </div>
+  <div class="page-toolbar__right">
+    {if $audit_log_export_url|default:''}
+<a href="{$audit_log_export_url}"
+   class="btn-export-excel"
+   title="Xuất dữ liệu theo khoảng thời gian đang lọc">
+    <i class="fa-solid fa-file-excel"></i>
+
+    <span>
+        Xuất Excel
+        <small>
+            {if $filter.date_from && $filter.date_to}
+                {$filter.date_from} → {$filter.date_to}
+            {else}
+                Chọn khoảng thời gian trước khi xuất
+            {/if}
+        </small>
+    </span>
+</a>
+{/if}
+  </div>
+</div>
+
+{if $filter.date_notice|default:''}
+<div class="admin-card mb-1">
+  <div class="admin-card__body audit-alert--info">{$filter.date_notice}</div>
+</div>
+{/if}
+
+<div class="admin-card mb-1 audit-filter-card">
+  <div class="admin-card__body">
+    <form method="GET" action="" id="audit-log-filter-form">
+      {if $audit_log_admin_form|default:1}
+      <input type="hidden" name="role" value="admin">
+      <input type="hidden" name="page" value="audit-log">
+      {/if}
+      <div class="audit-filter-head"><i class="fa-solid fa-filter"></i> Bộ lọc</div>
+      <div class="audit-filter-grid">
+        <div class="audit-filter-primary">
+          <div class="filter-input" style="flex:3;min-width:320px">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="search" name="q" autocomplete="off" placeholder="Tìm theo tên, email, IP, mã hành động…" value="{$filter.q|default:''}">
+          </div>
+        </div>
+        <div class="audit-filter-selects">
+          <select name="action_type" title="Lọc loại hành động">
+            <option value="">— Tất cả hành động —</option>
+            <option value="login"    {if $filter.action_type == 'login'}selected{/if}>Đăng nhập / MFA / OTP</option>
+            <option value="logout"   {if $filter.action_type == 'logout'}selected{/if}>Đăng xuất</option>
+            <option value="create"   {if $filter.action_type == 'create'}selected{/if}>Tạo mới</option>
+            <option value="update"   {if $filter.action_type == 'update'}selected{/if}>Cập nhật</option>
+            <option value="delete"   {if $filter.action_type == 'delete'}selected{/if}>Xóa / tắt</option>
+            <option value="view_emr" {if $filter.action_type == 'view_emr'}selected{/if}>Hồ sơ BN</option>
+            <option value="prescribe"{if $filter.action_type == 'prescribe'}selected{/if}>Đơn thuốc / cấp phát</option>
+          </select>
+          <select name="user_role" title="Lọc vai trò">
+            <option value="">— Tất cả vai trò —</option>
+            <option value="admin"       {if $filter.user_role == 'admin'}selected{/if}>Quản trị viên</option>
+            <option value="doctor"      {if $filter.user_role == 'doctor'}selected{/if}>Bác sĩ</option>
+            <option value="receptionist"{if $filter.user_role == 'receptionist'}selected{/if}>Lễ tân</option>
+            <option value="cashier"     {if $filter.user_role == 'cashier'}selected{/if}>Thu ngân</option>
+            <option value="pharmacist"  {if $filter.user_role == 'pharmacist'}selected{/if}>Dược sĩ</option>
+          </select>
+          <select name="outcome" title="Lọc kết quả">
+            <option value="">— Tất cả kết quả —</option>
+            <option value="ok"     {if $filter.outcome == 'ok'}selected{/if}>Thành công</option>
+            <option value="denied" {if $filter.outcome == 'denied'}selected{/if}>Từ chối</option>
+            <option value="failed" {if $filter.outcome == 'failed'}selected{/if}>Thất bại</option>
+          </select>
+          <div class="audit-filter-actions">
+            <button type="submit" class="btn-admin-secondary" style="height:38px"><i class="fa-solid fa-check"></i> Áp dụng</button>
+            {if $audit_log_clear_url|default:''}
+            <a class="btn-audit-ghost" href="/admin/audit-log/list"><i class="fa-solid fa-rotate-left"></i> Xóa lọc</a>
+            {/if}
+          </div>
+        </div>
+      </div>
+      <div class="audit-date-box" style="margin-top:10px">
+        <span class="audit-date-box__label"><i class="fa-regular fa-calendar"></i> Khoảng thời gian</span>
+        <div class="audit-date-range">
+          <span class="audit-date-txt">Từ</span>
+          <input type="date" name="date_from" value="{$filter.date_from|default:''}">
+          <span class="audit-date-txt">đến</span>
+          <input type="date" name="date_to" value="{$filter.date_to|default:''}">
+        </div>
+        <span class="audit-date-hint audit-date-hint--tail"><i class="fa-solid fa-circle-info"></i> Tối đa 30 ngày</span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card audit-table-card">
+  <div class="admin-card__header">
+    <h3><i class="fa-solid fa-clipboard-list"></i> Nhật ký hoạt động</h3>
+    <div class="audit-meta">
+      <span class="badge badge--neutral">{$audit_log_count|default:0} dòng</span>
+      {if isset($audit_log_row_cap) && isset($audit_log_count) && $audit_log_count >= $audit_log_row_cap}
+      <span>đã đạt giới hạn ({$audit_log_row_cap})</span>
+      {/if}
+    </div>
+  </div>
+  <div class="admin-card__body p-0">
+    <table class="audit-log-table">
+      <thead>
+        <tr>
+          <th class="audit-col-time">Thời gian</th>
+          <th>Người dùng</th>
+          <th>Vai trò</th>
+          <th>Hành động</th>
+          <th>IP</th>
+          <th>Thiết bị</th>
+          <th>Kết quả</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$logs item=log}
+        <tr>
+          <td class="audit-col-time"><time datetime="{$log.created_at}">{$log.created_at|date_format:"%d/%m/%Y %H:%M:%S"}</time></td>
+          <td>
+            <div class="table-user">
+              <div class="table-avatar" style="width:28px;height:28px;font-size:11px">{$log.user_name|truncate:1:''}</div>
+              <span style="font-size:13px;font-weight:500">{$log.user_name}</span>
+            </div>
+          </td>
+          <td>
+            {assign var="rb" value=$log.user_role|default:''}
+            <span class="badge {if $rb=='admin'}badge--admin{elseif $rb=='doctor'}badge--doctor{elseif $rb=='receptionist'}badge--receptionist{elseif $rb=='cashier'}badge--cashier{elseif $rb=='pharmacist'}badge--pharmacist{elseif $rb=='patient'}badge--patient{else}badge--neutral{/if}">{$log.user_role_vi|default:$log.user_role}</span>
+          </td>
+          <td class="audit-col-action" title="{$log.action_label_vi|default:$log.action_raw|escape:'html'}{if $log.action_raw|default:''} · {$log.action_raw|escape:'html'}{/if}">
+            <span class="badge badge--blue">{$log.action_label_vi|default:$log.action_raw}</span>
+          </td>
+          <td><span class="code-tag">{$log.ip|default:'—'}</span></td>
+          <td class="audit-col-ua">{if $log.device|default:''}<span title="{$log.device|escape:'html'}">{$log.device|truncate:36:'…'}</span>{else}<span class="text-muted">—</span>{/if}</td>
+          <td>
+            {if $log.outcome_code == 'ok'}
+              <span class="badge badge--success"><i class="fa-solid fa-check"></i> {$log.outcome_label_vi|default:'Thành công'}</span>
+            {elseif $log.outcome_code == 'denied'}
+              <span class="badge badge--orange"><i class="fa-solid fa-ban"></i> {$log.outcome_label_vi|default:'Từ chối'}</span>
+            {else}
+              <span class="badge badge--danger"><i class="fa-solid fa-xmark"></i> {$log.outcome_label_vi|default:'Thất bại'}</span>
+            {/if}
+          </td>
+        </tr>
+        {foreachelse}
+        <tr><td colspan="7" class="audit-empty"><i class="fa-solid fa-inbox"></i><p>Chưa có bản ghi nào khớp bộ lọc.<br><span style="font-size:13px">Thử bỏ bớt điều kiện hoặc mở rộng khoảng ngày.</span></p></td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+{include file="layout/pagination.tpl.html"}
+
+{include file="layout/footer.tpl.html"}

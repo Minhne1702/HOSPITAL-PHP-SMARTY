@@ -1,0 +1,511 @@
+﻿{include file="layout/sidebar.tpl.html" page_title="Mức phí học vị" active_page="degree-prices"}
+
+<style>
+  .dp-info-box {
+    background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 1rem;
+    font-size: .85rem;
+    color: #0c4a6e;
+    line-height: 1.6;
+  }
+
+  .dp-info-box a {
+    color: #0284c7;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .dp-info-box strong {
+    font-weight: 600;
+  }
+
+  .dp-pct-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .dp-pct-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 140px;
+    max-width: 220px;
+  }
+
+  .dp-pct-wrap input {
+    width: 100%;
+    height: 44px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0 40px 0 14px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-align: right;
+    color: #0f172a;
+    outline: none;
+    transition: all .15s;
+    box-sizing: border-box;
+  }
+
+  .dp-pct-wrap input:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14,165,233,.1);
+  }
+
+  .dp-pct-suffix {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: .9rem;
+    color: #64748b;
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  .dp-btn-preview {
+    height: 44px;
+    padding: 0 20px;
+    border: 2px solid #0ea5e9;
+    border-radius: 10px;
+    background: #f0f9ff;
+    color: #0284c7;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+  }
+
+  .dp-btn-preview:hover {
+    border-color: #0284c7;
+    color: #0369a1;
+    background: #e0f2fe;
+  }
+
+  .dp-preview-toast {
+    margin-top: 8px;
+    font-size: .78rem;
+    color: #0284c7;
+    min-height: 18px;
+  }
+
+  .dp-price-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  .dp-price-table thead th {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: #64748b;
+    font-weight: 600;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-bottom: 2px solid #e2e8f0;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .dp-price-table tbody td {
+    padding: 12px 16px;
+    vertical-align: middle;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .dp-price-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .dp-price-table tbody tr:hover td {
+    background: #fafcff;
+  }
+
+  .dp-price-table tbody td:nth-child(1) {
+    text-align: left;
+  }
+
+  .dp-price-table tbody td:nth-child(2),
+  .dp-price-table tbody td:nth-child(3) {
+    text-align: center;
+  }
+
+  .dp-th-sub {
+    display: block;
+    font-size: .65rem;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .dp-degree-name {
+    display: block;
+    font-size: .9rem;
+    color: #0f172a;
+    font-weight: 600;
+    word-break: break-word;
+  }
+
+  .dp-input-vnd {
+    width: 100%;
+    max-width: 220px;
+    height: 40px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: .9rem;
+    text-align: right;
+    font-weight: 500;
+    outline: none;
+    transition: all .15s;
+    display: inline-block;
+    box-sizing: border-box;
+  }
+
+  .dp-input-vnd:focus {
+    border-color: #0ea5e9;
+    box-shadow: 0 0 0 3px rgba(14,165,233,.08);
+  }
+
+  .dp-preview-cell {
+    font-family: monospace;
+    font-size: .9rem;
+    color: #475569;
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    display: inline-block;
+    width: 100%;
+    max-width: 220px;
+    text-align: right;
+    box-sizing: border-box;
+    min-height: 36px;
+    line-height: 20px;
+  }
+
+  .dp-save-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+    flex-wrap: wrap;
+  }
+
+  .dp-btn-save {
+    height: 42px;
+    padding: 0 28px;
+    border: none;
+    border-radius: 10px;
+    background: #0ea5e9;
+    color: #fff;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .15s;
+  }
+
+  .dp-btn-save:hover {
+    background: #0284c7;
+    transform: translateY(-1px);
+  }
+
+  .dp-foot-note {
+    font-size: .75rem;
+    color: #94a3b8;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .dp-price-table {
+      min-width: 680px;
+    }
+
+    .admin-card__body.p-0 {
+      overflow-x: auto;
+    }
+  }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-money-bill"></i>
+      Mức phí khám theo học vị
+    </h2>
+    <p class="page-subtitle">
+      Cấu trúc giá ngày thường và % tăng cho ngày lễ / ngoài khung giờ
+    </p>
+  </div>
+</div>
+
+<div class="dp-info-box">
+  Mỗi dòng là một <strong>học vị</strong> phải trùng với «Học vị» trên hồ sơ bác sĩ.
+  <strong>Giá ngày thường</strong> dùng cho lịch khám bình thường, trong khung
+  <strong>{$slot_day_start_h|default:8}h–{$slot_day_end_h|default:20}h</strong>.
+  <strong>% tăng giá</strong> áp thêm trên «Giá ngày thường» khi bệnh nhân chọn
+  <a href="/admin/public-holidays">ngày lễ</a>
+  hoặc giờ <strong>ngoài</strong> khung trên. Hệ thống tự làm tròn VNĐ.
+  Bấm <strong>Tính lại bảng</strong> để xem cột bên phải; bấm <strong>Lưu toàn bộ</strong> để ghi vào hệ thống.
+</div>
+
+{if $success|default:''}
+  <div class="alert alert--success">
+    <i class="fa-solid fa-circle-check"></i>
+    {$success}
+  </div>
+{/if}
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    {$error_message}
+  </div>
+{/if}
+
+{if $can_add}
+<form method="post" action="/admin/degree-prices/add" id="degree-prices-form" class="dp-wrap">
+  <input type="hidden" name="save_prices" value="1">
+
+  <div class="admin-card mb-1">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-percent"></i>
+        Tỷ lệ tăng giá khi lễ hoặc ngoài khung giờ
+      </h3>
+    </div>
+
+    <div class="admin-card__body">
+      <div class="dp-pct-row">
+        <div class="dp-pct-wrap">
+          <input
+            type="text"
+            name="surcharge_percent"
+            id="surcharge_percent"
+            value="{$surcharge_percent|default:0}"
+            inputmode="decimal"
+            maxlength="6"
+            placeholder="10"
+            autocomplete="off"
+          >
+          <span class="dp-pct-suffix">%</span>
+        </div>
+
+        <button type="button" class="dp-btn-preview" id="dp-btn-preview">
+          <i class="fa-solid fa-rotate"></i>
+          Tính lại bảng
+        </button>
+      </div>
+
+      <div class="dp-preview-toast" id="dp-preview-toast" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-table-list"></i>
+        Bảng giá theo học vị
+      </h3>
+    </div>
+
+    <div class="admin-card__body p-0">
+      <table class="dp-price-table">
+        <colgroup>
+          <col style="width:33.333%">
+          <col style="width:33.333%">
+          <col style="width:33.333%">
+        </colgroup>
+
+        <thead>
+          <tr>
+            <th>Học vị</th>
+            <th>
+              Giá ngày thường
+              <span class="dp-th-sub">VNĐ</span>
+            </th>
+            <th>
+              Giá ngày lễ / ngoài khung
+              <span class="dp-th-sub">Tự động từ %</span>
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {foreach from=$degree_rows item=d}
+            <tr>
+              <td>
+                <span class="dp-degree-name">{$d.name|escape}</span>
+              </td>
+
+              <td>
+                <input type="hidden" name="id[]" value="{$d.id|escape}">
+                <input
+                  type="text"
+                  name="price_regular[]"
+                  value="{$d.price_regular|default:0|number_format:0:",":"."}"
+                  class="dp-input-vnd js-vnd-input"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-label="Giá ngày thường — {$d.name|escape}"
+                  oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,'.');"
+                >
+              </td>
+
+              <td>
+                <span class="dp-preview-cell js-holiday-preview">
+                  {$d.price_holiday_display|default:0|number_format:0:",":"."}
+                </span>
+              </td>
+            </tr>
+          {foreachelse}
+            <tr>
+              <td colspan="3" style="text-align:center;color:#94a3b8;padding:2rem">
+                Chưa có danh mục học vị trong bảng clinic_doctor_degrees.
+              </td>
+            </tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
+
+    {if $degree_rows|@count > 0}
+      <div class="dp-save-bar">
+        <button type="submit" class="dp-btn-save">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Lưu toàn bộ
+        </button>
+
+        <p class="dp-foot-note">
+          Dấu chấm chỉ để hiển thị. Khi lưu hệ thống ghi số nguyên VNĐ.
+        </p>
+      </div>
+    {/if}
+  </div>
+</form>
+{/if}
+
+<script>
+(function () {
+  var form = document.getElementById('degree-prices-form');
+  var percentInput = document.getElementById('surcharge_percent');
+  var previewBtn = document.getElementById('dp-btn-preview');
+  var toast = document.getElementById('dp-preview-toast');
+
+  function cleanMoney(value) {
+    return String(value || '').replace(/[^0-9]/g, '');
+  }
+
+  function formatVnd(value) {
+    value = parseInt(value || 0, 10);
+
+    if (isNaN(value)) {
+      value = 0;
+    }
+
+    return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function getPercent() {
+    var value = String(percentInput.value || '0').replace(',', '.');
+    var number = parseFloat(value);
+
+    if (isNaN(number) || number < 0) {
+      number = 0;
+    }
+
+    return number;
+  }
+
+  function recalcPreview() {
+    var percent = getPercent();
+    var rows = document.querySelectorAll('.dp-price-table tbody tr');
+
+    rows.forEach(function (row) {
+      var input = row.querySelector('.js-vnd-input');
+      var preview = row.querySelector('.js-holiday-preview');
+
+      if (!input || !preview) {
+        return;
+      }
+
+      var regular = parseInt(cleanMoney(input.value), 10);
+
+      if (isNaN(regular)) {
+        regular = 0;
+      }
+
+      var holiday = Math.round(regular + (regular * percent / 100));
+      preview.textContent = formatVnd(holiday);
+    });
+
+    if (toast) {
+      toast.textContent = 'Đã tính lại bảng với mức tăng ' + percent + '%.';
+    }
+  }
+
+  function formatAllMoneyInputs() {
+    var inputs = document.querySelectorAll('.js-vnd-input');
+
+    inputs.forEach(function (input) {
+      var value = cleanMoney(input.value);
+      input.value = formatVnd(value);
+    });
+  }
+
+  document.querySelectorAll('.js-vnd-input').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var value = cleanMoney(input.value);
+      input.value = formatVnd(value);
+      recalcPreview();
+    });
+
+    input.addEventListener('blur', function () {
+      var value = cleanMoney(input.value);
+      input.value = formatVnd(value);
+    });
+  });
+
+  if (percentInput) {
+    percentInput.addEventListener('input', function () {
+      recalcPreview();
+    });
+  }
+
+  if (previewBtn) {
+    previewBtn.addEventListener('click', function () {
+      recalcPreview();
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', function () {
+      if (percentInput) {
+        percentInput.value = String(percentInput.value || '0').replace(',', '.');
+      }
+      document.querySelectorAll('.js-vnd-input').forEach(function (input) {
+        input.value = cleanMoney(input.value);
+      });
+    });
+  }
+
+  formatAllMoneyInputs();
+  recalcPreview();
+})();
+</script>
+
+{include file="layout/footer.tpl.html"}

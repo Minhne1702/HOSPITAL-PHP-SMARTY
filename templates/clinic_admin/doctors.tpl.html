@@ -1,0 +1,119 @@
+{include file="layout/sidebar.tpl.html" page_title="Quản lý bác sĩ" active_page="doctors"}
+
+{if $admin_clinic_action == 'add'}
+  {include file="doctorsadd.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'import'}
+  {include file="doctorsimport.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'edit'}
+  {include file="doctorsedit.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'delete'}
+  {include file="doctorsdelete.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'degrees'}
+  {include file="doctorsdegrees.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'cleantrash'}
+  {include file="doctorscleantrash.tpl.html"}{include file="layout/footer.tpl.html"}
+{else}
+<style>
+  .doc-filter-grid { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .doc-filter-grid select { height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 12px; font-size: .85rem; font-family: inherit; color: #334155; outline: none; }
+  .doc-filter-grid select:focus { border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(14,165,233,.08); }
+
+  .table-actions { display: flex; gap: 4px; }
+  .table-actions .act-btn {
+    width: 33px; height: 33px; border-radius: 8px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: .85rem;
+    border: 1px solid #e2e8f0; background: #fff; color: #64748b;
+    text-decoration: none; cursor: pointer; transition: all .15s;
+  }
+  .table-actions .act-btn:hover { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+  .table-actions .act-btn--edit:hover { background: #e0f2fe; border-color: #7dd3fc; color: #0284c7; }
+  .table-actions .act-btn--cal:hover { background: #d1fae5; border-color: #6ee7b7; color: #059669; }
+  .table-actions .act-btn--hide:hover { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+  .table-actions .act-btn--del:hover { background: #fee2e2; border-color: #fecaca; color: #dc2626; }
+
+  .admin-table thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 600; padding: 12px 16px; }
+  .admin-table tbody td { padding: 12px 16px; vertical-align: middle; }
+  .admin-table tbody tr { transition: background .15s; }
+  .admin-table tbody tr:hover { background: #f8fafc; }
+</style>
+
+<div class="page-toolbar" role="region" aria-label="Toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-user-doctor"></i> {$amessages.manage_doctors|default:'Danh sách bác sĩ'}</h2>
+    <p class="page-subtitle">{$amessages.manage_doctors_desc|default:'Quản lý hồ sơ bác sĩ trong hệ thống'}</p>
+  </div>
+  <div class="page-toolbar__right">
+    <a href="/admin.php?op=clinic_admin&act=degree-prices&mod=list" class="btn-admin-secondary" style="background:#f0f9ff;border-color:#7dd3fc;color:#0284c7"><i class="fa-solid fa-graduation-cap"></i> {$amessages.doctor_degrees|default:'Học hàm học vị'}</a>
+    <a href="/admin.php?op=clinic_admin&act=doctors&mod=export" class="btn-admin-secondary">
+  <i class="fa-solid fa-file-export"></i> Export tổng thể
+</a>
+    <a href="/admin.php?op=clinic_admin&act=doctors&mod=add" class="btn-admin-primary"><i class="fa-solid fa-plus"></i> {$amessages.add_new|default:'Thêm bác sĩ'}</a>
+  </div>
+</div>
+
+{if $success_message|default:''}
+<div class="alert alert--success">
+  <i class="fa-solid fa-circle-check"></i> {$success_message|default:''}
+</div>
+{/if}
+
+{if $error_message|default:''}
+<div class="alert alert--danger">
+  <i class="fa-solid fa-triangle-exclamation"></i> {$error_message|default:''}
+</div>
+{/if}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/admin.php" class="filter-bar" role="search">
+        <input type="hidden" name="op" value="clinic_admin">
+        <input type="hidden" name="act" value="doctors">
+        <input type="hidden" name="mod" value="list">
+      <div class="filter-bar__group doc-filter-grid">
+        <div class="filter-input" style="flex:4;min-width:420px"><i class="fa-solid fa-magnifying-glass"></i><input type="search" name="q" placeholder="{$amessages.doctor_search_placeholder|default:'Tên bác sĩ, mã BS...'}" value="{$filter.q|default:''}"></div>
+        <select name="specialty"><option value="">{$amessages.all_specialties|default:'Tất cả chuyên khoa'}</option>{foreach from=$specialties item=spec}<option value="{$spec._id}" {if $filter.specialty == $spec._id}selected{/if}>{$spec.name}</option>{/foreach}</select>
+        <select name="status"><option value="all" {if $filter.status == 'all'}selected{/if}>{$amessages.all|default:'Tất cả'}</option><option value="active" {if $filter.status == 'active'}selected{/if}>{$amessages.active|default:'Đang làm'}</option><option value="inactive" {if $filter.status == 'inactive'}selected{/if}>{$amessages.inactive|default:'Nghỉ việc'}</option></select>
+        <button type="submit" class="btn-admin-secondary"><i class="fa-solid fa-filter"></i> {$amessages.filter|default:'Lọc'}</button>
+        <a href="/admin.php?op=clinic_admin&act=doctors&mod=list" class="btn-admin-ghost">{$amessages.clear_filter|default:'Xóa lọc'}</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead><tr><th>{$amessages.doctor|default:'Bác sĩ'}</th><th>{$amessages.specialty|default:'Chuyên khoa'}</th><th>{$amessages.degree|default:'Bằng cấp'}</th><th>{$amessages.status|default:'Trạng thái'}</th><th style="width:150px">{$amessages.actions|default:'Thao tác'}</th></tr></thead>
+      <tbody>
+        {foreach from=$doctors item=doc}
+        <tr>
+          <td><div class="table-user"><div class="table-avatar">{$doc.full_name|truncate:1:""|escape:'html'}</div><div><strong>{$doc.full_name|escape:'html'}</strong><small>#{$doc.doctor_code|default:'—'}</small></div></div></td>
+          <td>{$doc.specialty|default:'—'}</td>
+          <td>{$doc.degree|default:'BS'}</td>
+          <td>{if $doc.is_active}<span class="badge badge--success">{$amessages.active|default:'Hoạt động'}</span>{else}<span class="badge badge--danger">{$amessages.inactive|default:'Nghỉ'}</span>{/if}</td>
+          <td>
+            <div class="table-actions">
+              <a href="/admin.php?op=clinic_admin&act=doctors&mod=edit&id={$doc._id}" class="act-btn act-btn--edit" title="{$amessages.edit|default:'Sửa'}">
+                <i class="fa-solid fa-pen"></i>
+              </a>
+
+              <a href="/admin.php?op=clinic_admin&act=doctor-weekdays&mod=list&doctor_id={$doc._id}" class="act-btn act-btn--cal" title="{$amessages.working_days|default:'Ngày làm'}">
+                <i class="fa-regular fa-calendar"></i>
+              </a>
+
+              <a href="/admin.php?op=clinic_admin&act=doctors&mod=delete&id={$doc._id}" class="act-btn act-btn--hide" title="{$amessages.hide|default:'Ẩn'}">
+                <i class="fa-solid fa-eye-slash"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {foreachelse}
+        <tr><td colspan="5" class="table-empty">{$amessages.no_doctors|default:'Chưa có bác sĩ nào'}</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+  {include file="layout/pagination.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+{/if}

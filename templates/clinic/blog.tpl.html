@@ -1,0 +1,122 @@
+{include file="layout/header.tpl.html" page_title=$messages.clinic_services_page_title active_page="services"}
+
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero__inner" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_services_hero_title}</p>
+      <h1 class="page-hero__title">{$messages.clinic_services_hero_title_full}</h1>
+      <p class="page-hero__desc">{$messages.clinic_services_hero_desc}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--light" style="padding-top:2rem;padding-bottom:2rem">
+  <div class="container">
+    <div class="service-tabs">
+      {assign var="cur_cat" value=$smarty.get.cat|default:''}
+      <a href="/services" class="service-tab {if $cur_cat == ''}active{/if}">{$messages.clinic_services_filter_all}</a>
+      <a href="/services?cat=kham" class="service-tab {if $cur_cat == 'kham'}active{/if}">{$messages.clinic_services_filter_exam}</a>
+      <a href="/services?cat=xet-nghiem" class="service-tab {if $cur_cat == 'xet-nghiem'}active{/if}">{$messages.clinic_services_filter_lab}</a>
+      <a href="/services?cat=phau-thuat" class="service-tab {if $cur_cat == 'phau-thuat'}active{/if}">{$messages.clinic_services_filter_surgery}</a>
+      <a href="/services?cat=nha-khoa" class="service-tab {if $cur_cat == 'nha-khoa'}active{/if}">{$messages.clinic_services_filter_dental}</a>
+      <a href="/services?cat=tu-xa" class="service-tab {if $cur_cat == 'tu-xa'}active{/if}">{$messages.clinic_services_filter_telemed}</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    {if $services}
+    <div class="services-full-grid" data-animate="stagger">
+      {foreach from=$services item=svc}
+      <div class="service-full-card">
+        <div class="service-full-card__icon" style="--icon-color:{$svc.color}">
+          <i class="{$svc.icon}"></i>
+        </div>
+        <div class="service-full-card__body">
+          <h3>{$svc.name}</h3>
+          <p>{$svc.description}</p>
+          {if $svc.price}
+          <p class="service-price">{$messages.clinic_service_from_price} <strong>{$svc.price}</strong></p>
+          {/if}
+        </div>
+        <a href="/appointments?service={$svc.id}" class="btn-book-sm" style="align-self:center;white-space:nowrap;padding:.6rem 1.2rem">
+          {$messages.clinic_book_now}
+        </a>
+      </div>
+      {/foreach}
+    </div>
+    {else}
+    <div class="services-full-grid" data-animate="stagger">
+      <div class="service-full-card">
+        <div class="service-full-card__icon" style="--icon-color:#0ea5e9"><i class="fa-solid fa-stethoscope"></i></div>
+        <div class="service-full-card__body">
+          <h3>{$messages.clinic_service_specialty_exam}</h3>
+          <p>{$messages.clinic_service_specialty_exam_desc}</p>
+          <p class="service-price">{$messages.clinic_service_from_price} <strong>200.000{$messages.clinic_service_price_vnd}</strong></p>
+        </div>
+        <a href="/appointments" class="btn-book-sm" style="align-self:center;white-space:nowrap;padding:.6rem 1.2rem">{$messages.clinic_book_now}</a>
+      </div>
+      <div class="service-full-card">
+        <div class="service-full-card__icon" style="--icon-color:#8b5cf6"><i class="fa-solid fa-video"></i></div>
+        <div class="service-full-card__body">
+          <h3>{$messages.clinic_service_telemed_title}</h3>
+          <p>{$messages.clinic_service_telemed_desc}</p>
+          <p class="service-price">{$messages.clinic_service_from_price} <strong>150.000{$messages.clinic_service_price_vnd}</strong></p>
+        </div>
+        <a href="/appointments" class="btn-book-sm" style="align-self:center;white-space:nowrap;padding:.6rem 1.2rem">{$messages.clinic_book_now}</a>
+      </div>
+      <div class="service-full-card">
+        <div class="service-full-card__icon" style="--icon-color:#10b981"><i class="fa-solid fa-clipboard-list"></i></div>
+        <div class="service-full-card__body">
+          <h3>{$messages.clinic_service_checkup_title}</h3>
+          <p>{$messages.clinic_service_checkup_desc_long}</p>
+          <p class="service-price">{$messages.clinic_service_from_price} <strong>500.000{$messages.clinic_service_price_vnd}</strong></p>
+        </div>
+        <a href="/appointments" class="btn-book-sm" style="align-self:center;white-space:nowrap;padding:.6rem 1.2rem">{$messages.clinic_book_now}</a>
+      </div>
+      <div class="service-full-card">
+        <div class="service-full-card__icon" style="--icon-color:#f59e0b"><i class="fa-solid fa-flask"></i></div>
+        <div class="service-full-card__body">
+          <h3>{$messages.clinic_service_lab_title}</h3>
+          <p>{$messages.clinic_service_lab_desc_long}</p>
+          <p class="service-price">{$messages.clinic_service_from_price} <strong>100.000{$messages.clinic_service_price_vnd}</strong></p>
+        </div>
+        <a href="/appointments" class="btn-book-sm" style="align-self:center;white-space:nowrap;padding:.6rem 1.2rem">{$messages.clinic_book_now}</a>
+      </div>
+      <div class="service-full-card">
+        <div class="service-full-card__icon" style="--icon-color:#ef4444"><i class="fa-solid fa-tooth"></i></div>
+        <div class="service-full-card__body">
+          <h3>{$messages.clinic_service_dental_title}</h3>
+          <p>{$messages.clinic_service_dental_desc_long}</p>
+          <p class="service-price">{$messages.clinic_service_from_price} <strong>200.000{$messages.clinic_service_price_vnd}</strong></p>
+        </div>
+        <a href="/appointments" class="btn-book-sm" style="align-self:center;white-space:nowrap;padding:.6rem 1.2rem">{$messages.clinic_book_now}</a>
+      </div>
+      <div class="service-full-card">
+        <div class="service-full-card__icon" style="--icon-color:#ec4899"><i class="fa-solid fa-brain"></i></div>
+        <div class="service-full-card__body">
+          <h3>{$messages.clinic_service_mental_title}</h3>
+          <p>{$messages.clinic_service_mental_desc}</p>
+          <p class="service-price">{$messages.clinic_service_from_price} <strong>300.000{$messages.clinic_service_price_vnd}</strong></p>
+        </div>
+        <a href="/appointments" class="btn-book-sm" style="align-self:center;white-space:nowrap;padding:.6rem 1.2rem">{$messages.clinic_book_now}</a>
+      </div>
+    </div>
+    {/if}
+  </div>
+</section>
+
+<section class="cta-banner">
+  <div class="container cta-banner__inner">
+    <div class="cta-banner__text">
+      <h2>{$messages.clinic_service_not_sure_title}</h2>
+      <p>{$messages.clinic_service_not_sure_desc}</p>
+    </div>
+    <div class="cta-banner__actions">
+      <a href="/contact" class="btn-cta-primary"><i class="fa-solid fa-phone"></i> {$messages.clinic_service_not_sure_btn}</a>
+    </div>
+  </div>
+</section>
+
+{include file="layout/footer.tpl.html"}

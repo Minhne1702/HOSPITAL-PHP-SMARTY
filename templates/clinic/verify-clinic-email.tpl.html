@@ -1,0 +1,55 @@
+{include file="layout/header.tpl.html" page_title=$messages.clinic_verify_title|default:'Xác nhận tài khoản'}
+
+<style>
+  .verify-container {
+    max-width: 560px;
+    margin: 60px auto;
+    padding: 40px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    text-align: center;
+  }
+  .verify-container h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    color: #0f172a;
+  }
+  .verify-container p {
+    color: #475569;
+    margin-bottom: 24px;
+    line-height: 1.6;
+  }
+  .verify-container .icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+  }
+  .verify-container.success .icon { color: #10b981; }
+  .verify-container.error .icon { color: #ef4444; }
+  .btn-login {
+    display: inline-block;
+    background: #0f172a;
+    color: #fff;
+    padding: 12px 28px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .btn-login:hover { background: #1e293b; }
+</style>
+
+<div class="verify-container {if $verify_result.success}success{else}error{/if}">
+  {if $verify_result.success}
+    <div class="icon"><i class="fa-solid fa-circle-check"></i></div>
+    <h2>{$messages.clinic_verify_success_title|default:'Kích hoạt thành công'}</h2>
+    <p>{$verify_result.message}</p>
+    <a href="/login" class="btn-login">{$messages.clinic_verify_login_now|default:'Đăng nhập ngay'}</a>
+  {else}
+    <div class="icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+    <h2>{$messages.clinic_verify_error_title|default:'Kích hoạt thất bại'}</h2>
+    <p>{$verify_result.message}</p>
+    <a href="/" class="btn-login">{$messages.clinic_verify_go_home|default:'Về trang chủ'}</a>
+  {/if}
+</div>
+
+{include file="layout/footer.tpl.html"}

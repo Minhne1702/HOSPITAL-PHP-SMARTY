@@ -1,0 +1,237 @@
+{include file="layout/sidebar.tpl.html" page_title="Danh mục bệnh" active_page="diseases"}
+
+{if $admin_clinic_action == 'add'}
+  {include file="../clinic_admin/diseasesadd.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'edit'}
+  {include file="../clinic_admin/diseasesedit.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'delete'}
+  {include file="../clinic_admin/diseasesdelete.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'cleantrash'}
+  {include file="../clinic_admin/diseasescleantrash.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{else}
+
+<style>
+.table-actions { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.act-btn { width:34px; height:34px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:.85rem; border:1px solid #e2e8f0; background:#fff; color:#64748b; text-decoration:none; transition:all .15s; }
+.act-btn:hover { background:#f1f5f9; border-color:#cbd5e1; color:#0f172a; }
+.act-btn--edit:hover { background:#e0f2fe; border-color:#7dd3fc; color:#0284c7; }
+.act-btn--del:hover { background:#fee2e2; border-color:#fecaca; color:#dc2626; }
+
+.admin-table thead th { font-size:.75rem; text-transform:uppercase; letter-spacing:.04em; color:#64748b; font-weight:600; padding:12px 16px; white-space:nowrap; }
+.admin-table tbody td { padding:10px 14px; vertical-align:middle; }
+.admin-table tbody tr:hover { background:#f8fafc; }
+
+.page-toolbar__right { display:flex; align-items:center; gap:10px; }
+
+.dis-filter-grid { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+
+.disease-search-input { position:relative; flex:1 1 100%; width:100%; }
+
+.disease-search-input i {
+  position:absolute;
+  left:18px;
+  top:50%;
+  transform:translateY(-50%);
+  color:#94a3b8;
+  font-size:15px;
+  pointer-events:none;
+  z-index:2;
+}
+
+.disease-search-input input {
+  width:100%;
+  height:52px;
+  border:1px solid #dbe3ef;
+  border-radius:14px;
+  background:#fff;
+  padding:0 18px 0 48px;
+  font-size:15px;
+  color:#0f172a;
+  outline:none;
+  box-sizing:border-box;
+  transition:all .2s ease;
+}
+
+.disease-search-input input::placeholder { color:#94a3b8; }
+
+.disease-search-input input:focus {
+  border-color:#06b6d4;
+  box-shadow:0 0 0 4px rgba(6,182,212,.12);
+}
+
+.dis-filter-grid select {
+  width:100%;
+  height:48px;
+  border:1px solid #dbe3ef;
+  border-radius:12px;
+  padding:0 14px;
+  background:#fff;
+  font-size:14px;
+  color:#334155;
+  outline:none;
+}
+
+.dis-filter-grid select:focus {
+  border-color:#06b6d4;
+  box-shadow:0 0 0 4px rgba(6,182,212,.12);
+}
+
+@media (max-width:768px) {
+  .dis-filter-grid button,
+  .dis-filter-grid a { width:100%; }
+}
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-virus"></i>
+      Danh mục bệnh (ICD-10)
+    </h2>
+    <p class="page-subtitle">Tra cứu danh sách bệnh, mã ICD và triệu chứng thường gặp.</p>
+  </div>
+
+  <div class="page-toolbar__right">
+    {if $can_clean|default:0}
+      <a href="/diseases?action=cleantrash" class="btn-admin-secondary">
+        <i class="fa-solid fa-trash-can"></i>
+        Dọn rác
+      </a>
+    {/if}
+
+    {if $can_add|default:0}
+      <a href="/diseases?action=create" class="btn-admin-primary">
+        <i class="fa-solid fa-plus"></i>
+        Thêm bệnh
+      </a>
+    {/if}
+  </div>
+</div>
+
+{if $success_message|default:''}
+  <div class="alert alert--success">
+    <i class="fa-solid fa-circle-check"></i>
+    {$success_message}
+  </div>
+{/if}
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    {$error_message}
+  </div>
+{/if}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/diseases" class="filter-bar">
+      <div class="filter-bar__group dis-filter-grid">
+
+        <div class="disease-search-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="text"
+            name="q"
+            placeholder="Mã ICD, tên bệnh..."
+            value="{$filter.q|default:''|escape}">
+        </div>
+
+        <select name="group">
+          <option value="">Tất cả nhóm bệnh</option>
+          {foreach from=$disease_groups item=g}
+            <option value="{$g.id}" {if $filter.group|default:'' == $g.id}selected{/if}>
+              {$g.name|escape}
+            </option>
+          {/foreach}
+        </select>
+
+        <button type="submit" class="btn-admin-secondary">
+          <i class="fa-solid fa-filter"></i>
+          Lọc
+        </button>
+
+        <a href="/diseases" class="btn-admin-ghost">
+          Xóa lọc
+        </a>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Mã ICD-10</th>
+          <th>Tên bệnh</th>
+          <th>Nhóm bệnh</th>
+          <th>Triệu chứng thường gặp</th>
+          <th style="width:130px">Thao tác</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$diseases item=d}
+          <tr>
+            <td>
+              <span class="code-tag code-tag--blue">
+                {$d.icd_code|default:'—'|escape}
+              </span>
+            </td>
+
+            <td>
+              <strong>{$d.name|default:'—'|escape}</strong>
+            </td>
+
+            <td>
+              {$d.group_name|default:'—'|escape}
+            </td>
+
+            <td>
+              <span style="font-size:12px;color:#64748b">
+                {$d.symptoms|truncate:50:'...'|default:'—'|escape}
+              </span>
+            </td>
+
+            <td>
+              <div class="table-actions">
+                {if $can_edit|default:0}
+                  <a href="/diseases?action=edit&id={$d.id}" class="act-btn act-btn--edit" title="Sửa">
+                    <i class="fa-solid fa-pen"></i>
+                  </a>
+                {/if}
+
+                {if $can_delete|default:0}
+                  <a href="/diseases?action=delete&id={$d.id}" class="act-btn act-btn--del" title="Xóa">
+                    <i class="fa-solid fa-trash"></i>
+                  </a>
+                {/if}
+
+                {if !$can_edit|default:0 && !$can_delete|default:0}
+                  <span class="text-muted">—</span>
+                {/if}
+              </div>
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="5" class="table-empty">Chưa có dữ liệu bệnh</td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}
+{/if}

@@ -1,0 +1,370 @@
+﻿{include file="layout/sidebar.tpl.html" page_title="Dashboard" active_page="dashboard"}
+
+<style>
+  .dash-stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    margin-bottom: 24px;
+  }
+  .dash-stat {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+    padding: 20px 24px; display: flex; align-items: center; gap: 16px;
+    transition: all .25s; cursor: default; position: relative; overflow: hidden;
+    box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .dash-stat:hover {
+    transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,.08);
+    border-color: #cbd5e1;
+  }
+  .dash-stat::after {
+    content: ''; position: absolute; top: 0; right: 0; width: 80px; height: 80px;
+    border-radius: 0 0 0 80px; opacity: .06; pointer-events: none;
+  }
+  .dash-stat--blue::after { background: #0ea5e9; }
+  .dash-stat--green::after { background: #10b981; }
+  .dash-stat--orange::after { background: #f59e0b; }
+  .dash-stat--purple::after { background: #8b5cf6; }
+
+  .dash-stat__icon {
+    width: 52px; height: 52px; border-radius: 14px; display: flex;
+    align-items: center; justify-content: center; font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .dash-stat--blue .dash-stat__icon { background: #e0f2fe; color: #0ea5e9; }
+  .dash-stat--green .dash-stat__icon { background: #d1fae5; color: #10b981; }
+  .dash-stat--orange .dash-stat__icon { background: #fef3c7; color: #f59e0b; }
+  .dash-stat--purple .dash-stat__icon { background: #ede9fe; color: #8b5cf6; }
+
+  .dash-stat__body { flex: 1; min-width: 0; }
+  .dash-stat__label { font-size: .8rem; color: #64748b; margin-bottom: 4px; font-weight: 500; }
+  .dash-stat__value { font-size: 1.8rem; font-weight: 700; color: #0f172a; line-height: 1.1; }
+  .dash-stat__change {
+    font-size: .75rem; margin-top: 4px; display: flex; align-items: center; gap: 4px;
+  }
+  .dash-stat__change.up { color: #10b981; }
+  .dash-stat__change.down { color: #ef4444; }
+  .dash-stat__change.neutral { color: #94a3b8; }
+
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+  .dash-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px;
+    overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+    display: flex; flex-direction: column;
+  }
+  .dash-card__header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid #f1f5f9;
+    background: #fafbfc;
+  }
+  .dash-card__header h3 {
+    font-size: .95rem; font-weight: 600; color: #0f172a;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dash-card__header h3 i { color: #0ea5e9; }
+  .dash-card__body { padding: 20px; flex: 1; }
+  .dash-card__body.p-0 { padding: 0; }
+
+  .quick-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  }
+  .quick-stat {
+    padding: 14px 16px; border-radius: 10px; transition: background .2s;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .quick-stat:hover { background: #f8fafc; }
+  .quick-stat__label { font-size: .82rem; color: #64748b; font-weight: 500; }
+  .quick-stat__value { font-size: 1.1rem; font-weight: 700; color: #0f172a; }
+  .quick-stat__value.text-success { color: #10b981; }
+  .quick-stat__value.text-danger { color: #ef4444; }
+
+  .btn-link { color: #0ea5e9; text-decoration: none; font-size: .82rem; font-weight: 500; transition: color .2s; }
+  .btn-link:hover { color: #0284c7; }
+
+  .select-sm {
+    font-size: .78rem; padding: 5px 10px; border-radius: 6px;
+    border: 1px solid #e2e8f0; background: #fff; color: #334155;
+    cursor: pointer; font-family: inherit;
+  }
+
+  .table-user { display: flex; align-items: center; gap: 10px; }
+  .table-avatar {
+    width: 35px; height: 35px; border-radius: 10px;
+    background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: .85rem; flex-shrink: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .dash-stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .dash-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .dash-stats-grid { grid-template-columns: 1fr; }
+    .quick-stats { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="dash-stats-grid">
+  <div class="dash-stat dash-stat--blue">
+    <div class="dash-stat__icon"><i class="fa-solid fa-hospital-user"></i></div>
+    <div class="dash-stat__body">
+      <p class="dash-stat__label">{$amessages.today_patients|default:'Bệnh nhân hôm nay'}</p>
+      <h3 class="dash-stat__value">{$stats.today_patients|default:0}</h3>
+      <p class="dash-stat__change {$stats.today_patients_change_class|default:'neutral'}">
+        <i class="fa-solid fa-{$stats.today_patients_change_icon|default:'minus'}"></i>
+        {$stats.today_patients_change_text|default:$amessages.no_change_vs_yesterday|default:'Không thay đổi'}
+      </p>
+    </div>
+  </div>
+  <div class="dash-stat dash-stat--green">
+    <div class="dash-stat__icon"><i class="fa-solid fa-calendar-check"></i></div>
+    <div class="dash-stat__body">
+      <p class="dash-stat__label">{$amessages.today_appointments|default:'Lịch hẹn hôm nay'}</p>
+      <h3 class="dash-stat__value">{$stats.today_appointments|default:0}</h3>
+      <p class="dash-stat__change {$stats.today_appointments_change_class|default:'neutral'}">
+        <i class="fa-solid fa-{$stats.today_appointments_change_icon|default:'minus'}"></i>
+        {$stats.today_appointments_change_text|default:$amessages.no_change_vs_yesterday|default:'Không thay đổi'}
+      </p>
+    </div>
+  </div>
+  <div class="dash-stat dash-stat--orange">
+    <div class="dash-stat__icon"><i class="fa-solid fa-sack-dollar"></i></div>
+    <div class="dash-stat__body">
+      <p class="dash-stat__label">{$amessages.today_revenue|default:'Doanh thu hôm nay'}</p>
+      <h3 class="dash-stat__value">{$stats.today_revenue|default:"0đ"}</h3>
+      <p class="dash-stat__change {$stats.today_revenue_change_class|default:'neutral'}">
+        <i class="fa-solid fa-{$stats.today_revenue_change_icon|default:'minus'}"></i>
+        {$stats.today_revenue_change_text|default:$amessages.no_change_vs_yesterday|default:'Không thay đổi'}
+      </p>
+    </div>
+  </div>
+  <div class="dash-stat dash-stat--purple">
+    <div class="dash-stat__icon"><i class="fa-solid fa-user-doctor"></i></div>
+    <div class="dash-stat__body">
+      <p class="dash-stat__label">{$amessages.doctors_on_duty|default:'Bác sĩ đang trực'}</p>
+      <h3 class="dash-stat__value">{$stats.doctors_on_duty|default:0}</h3>
+      <p class="dash-stat__change neutral">
+        <i class="fa-solid fa-minus"></i>
+        {$amessages.no_change|default:'Không thay đổi'}
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="dash-card">
+    <div class="dash-card__header">
+      <h3><i class="fa-solid fa-chart-line"></i> {$amessages.revenue_7_days|default:'Doanh thu 7 ngày'}</h3>
+      <select class="select-sm" id="revenueRange" aria-label="Khoảng thời gian">
+        <option value="7">7 ngày</option>
+        <option value="30">30 ngày</option>
+        <option value="90">3 tháng</option>
+      </select>
+    </div>
+    <div class="dash-card__body">
+      <div style="position:relative;height:260px;">
+        <canvas id="revenueChart" data-labels="{$chart_labels|default:'[]'|escape:'html'}" data-revenues="{$chart_revenues|default:'[]'|escape:'html'}"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="dash-card">
+    <div class="dash-card__header">
+      <h3><i class="fa-solid fa-chart-pie"></i> {$amessages.appointments_by_specialty|default:'Lượt khám theo chuyên khoa'}</h3>
+    </div>
+    <div class="dash-card__body">
+      <div style="position:relative;height:260px;">
+        <canvas id="specialtyChart" data-labels="{$specialty_labels|default:'[]'|escape:'html'}" data-values="{$specialty_data|default:'[0]'|escape:'html'}"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="dash-card">
+    <div class="dash-card__header">
+      <h3><i class="fa-solid fa-clock-rotate-left"></i> {$amessages.recent_appointments|default:'Lịch hẹn gần đây'}</h3>
+      <a href="/admin/appointments" class="btn-link">{$amessages.view_all|default:'Xem tất cả'} <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+    <div class="dash-card__body p-0">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>{$amessages.patient|default:'Bệnh nhân'}</th>
+            <th>{$amessages.doctor|default:'Bác sĩ'}</th>
+            <th>{$amessages.specialty|default:'Chuyên khoa'}</th>
+            <th>{$amessages.time|default:'Giờ'}</th>
+            <th>{$amessages.status|default:'Trạng thái'}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {foreach from=$recent_appointments item=apt}
+          <tr>
+            <td><div class="table-user"><div class="table-avatar">{$apt.patient_name|truncate:1:""|escape:'html'}</div>{$apt.patient_name|escape:'html'}</div></td>
+            <td>{$apt.doctor_name}</td>
+            <td>{$apt.specialty}</td>
+            <td>{$apt.time}</td>
+            <td><span class="badge badge--{$apt.status_class}">{$apt.status_label}</span></td>
+          </tr>
+          {foreachelse}
+          <tr><td colspan="5" class="table-empty">{$amessages.no_appointments_today|default:'Chưa có lịch hẹn nào'}</td></tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="dash-card">
+    <div class="dash-card__header">
+      <h3><i class="fa-solid fa-bolt"></i> {$amessages.quick_stats|default:'Thống kê nhanh'}</h3>
+    </div>
+    <div class="dash-card__body">
+      <div class="quick-stats">
+        <div class="quick-stat">
+          <span class="quick-stat__label">{$amessages.total_patients|default:'Tổng bệnh nhân'}</span>
+          <span class="quick-stat__value">{$stats.total_patients|default:0}</span>
+        </div>
+        <div class="quick-stat">
+          <span class="quick-stat__label">{$amessages.total_doctors|default:'Tổng bác sĩ'}</span>
+          <span class="quick-stat__value">{$stats.total_doctors|default:0}</span>
+        </div>
+        <div class="quick-stat">
+          <span class="quick-stat__label">{$amessages.month_appointments|default:'Lịch hẹn tháng'}</span>
+          <span class="quick-stat__value">{$stats.month_appointments|default:0}</span>
+        </div>
+        <div class="quick-stat">
+          <span class="quick-stat__label">{$amessages.month_revenue|default:'Doanh thu tháng'}</span>
+          <span class="quick-stat__value text-success">{$stats.month_revenue|default:"0đ"}</span>
+        </div>
+        <div class="quick-stat">
+          <span class="quick-stat__label">{$amessages.today_prescriptions|default:'Đơn thuốc hôm nay'}</span>
+          <span class="quick-stat__value">{$stats.today_prescriptions|default:0}</span>
+        </div>
+        <div class="quick-stat">
+          <span class="quick-stat__label">{$amessages.low_stock_drugs|default:'Thuốc sắp hết'}</span>
+          <span class="quick-stat__value text-danger">{$stats.low_stock_drugs|default:0}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+function drawRevenueChart() {
+  var el = document.getElementById('revenueChart');
+  if (!el) return;
+
+  var labels = [];
+  var revenues = [];
+  try {
+    labels = JSON.parse(el.dataset.labels || '[]');
+    revenues = JSON.parse(el.dataset.revenues || '[]');
+  } catch (e) {
+    console.error('[dashboard] revenue data parse error:', e, el.dataset);
+  }
+
+  if (!Array.isArray(labels) || !Array.isArray(revenues) || labels.length === 0 || revenues.length === 0) {
+    el.parentElement.innerHTML = '<p style="text-align:center;padding:3rem 0;color:#94a3b8;">Chưa có dữ liệu doanh thu</p>';
+    return;
+  }
+
+  var numericRevenues = revenues.map(function(v) { return parseFloat(v) || 0; });
+  var maxRevenue = Math.max.apply(null, numericRevenues);
+  var suggestedMax = maxRevenue > 0 ? maxRevenue * 1.2 : 1;
+
+  if (el.chart) {
+    el.chart.destroy();
+    delete el.chart;
+  }
+
+  el.chart = new Chart(el, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Doanh thu (VNĐ)',
+        data: numericRevenues,
+        borderColor: '#0ea5e9',
+        backgroundColor: 'rgba(14,165,233,.06)',
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.4,
+        pointBackgroundColor: '#0ea5e9',
+        pointRadius: 4,
+        pointHoverRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { intersect: false, mode: 'index' },
+      plugins: {
+        legend: { display: false },
+        tooltip: { backgroundColor: '#0f172a', titleFont: { size: 13 }, bodyFont: { size: 12 }, padding: 10, cornerRadius: 8 }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          suggestedMax: suggestedMax,
+          ticks: { callback: function(v) { return (v / 1000000).toFixed(1) + 'M'; } },
+          grid: { color: '#f1f5f9' }
+        },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+function drawSpecialtyChart() {
+  var el = document.getElementById('specialtyChart');
+  if (!el) return;
+
+  var labels = [];
+  var values = [];
+  try {
+    labels = JSON.parse(el.dataset.labels || '[]');
+    values = JSON.parse(el.dataset.values || '[]');
+  } catch (e) {
+    console.error('[dashboard] specialty data parse error:', e, el.dataset);
+  }
+
+  if (!Array.isArray(labels) || !Array.isArray(values) || labels.length === 0 || values.length === 0) {
+    el.parentElement.innerHTML = '<p style="text-align:center;padding:3rem 0;color:#94a3b8;">Chưa có dữ liệu chuyên khoa</p>';
+    return;
+  }
+
+  if (el.chart) {
+    el.chart.destroy();
+    delete el.chart;
+  }
+
+  el.chart = new Chart(el, {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: values,
+        backgroundColor: ['#0ea5e9','#10b981','#f59e0b','#ef4444','#8b5cf6','#94a3b8'],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { padding: 16, usePointStyle: true, pointStyleWidth: 10, font: { size: 12 } }
+        }
+      },
+      cutout: '65%'
+    }
+  });
+}
+
+drawRevenueChart();
+drawSpecialtyChart();
+</script>

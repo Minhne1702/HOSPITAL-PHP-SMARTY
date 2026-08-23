@@ -1,0 +1,49 @@
+
+<div class="dd-page">
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title"><i class="fa-solid fa-eye-slash"></i> {$amessages.hide_user_title|default:'Ẩn tài khoản (khỏi danh sách)'}</h2>
+      <p class="page-subtitle">{$amessages.hide_user_desc|default:'Ẩn chỉ chuyển trạng thái sang vô hiệu hóa. Dữ liệu vẫn được giữ lại.'}</p>
+    </div>
+    <div class="page-toolbar__right">
+      <a href="/admin/users/list" class="btn-admin-secondary"><i class="fa-solid fa-arrow-left"></i> {$amessages.back|default:'Quay lại'}</a>
+    </div>
+  </div>
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i> {$error_message}
+    </div>
+  {/if}
+
+  <div class="admin-card dd-card">
+    <div class="admin-card__body dd-body">
+      <i class="fa-solid fa-user-slash dd-icon"></i>
+
+      <h3 class="dd-title">{$amessages.confirm_hide_user|default:'Xác nhận ẩn tài khoản?'}</h3>
+
+      <p class="dd-desc">
+        <strong>{$item->getFullName()|default:''|escape}</strong><br>
+        <span>{$item->getEmail()|default:''|escape}</span><br><br>
+        {$amessages.hide_user_warning|default:'Sau khi xác nhận, tài khoản sẽ bị ẩn khỏi danh sách hoạt động nhưng dữ liệu vẫn còn trong DB.'}
+      </p>
+
+      <form action="/admin/users/delete?id={$id}" method="POST">
+        <input type="hidden" name="id" value="{$id|default:0}">
+        <input type="hidden" name="confirm_delete" value="1">
+        <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+        <div class="dd-actions">
+          <button type="submit" class="dd-btn-hide">
+            <i class="fa-solid fa-eye-slash"></i>
+            {$amessages.confirm_hide|default:'Xác nhận ẩn'}
+          </button>
+
+          <a href="/admin/users/list" class="btn-admin-secondary">
+            {$amessages.cancel|default:'Hủy'}
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

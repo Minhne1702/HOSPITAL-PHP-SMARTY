@@ -1,0 +1,77 @@
+{include file="layout/sidebar.tpl.html" page_title="Phân quyền portal" active_page="users"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-table-list"></i> Phân quyền </h2>
+  </div>
+  <div class="page-toolbar__right">
+    <a href="/users" class="btn-admin-ghost"><i class="fa-solid fa-arrow-left"></i> Danh sách tài khoản</a>
+  </div>
+</div>
+
+{if $result_code}
+<div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> Đã cập nhật quyền.</div>
+{/if}
+{if isset($permission_error) && $permission_error}
+<div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$permission_error}</div>
+{/if}
+
+{if !$valid_permission_user}
+
+
+{include file="layout/footer.tpl.html"}
+
+{elseif isset($permission_error) && $permission_error}
+
+{include file="layout/footer.tpl.html"}
+
+{else}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <p><strong>Vai trò:</strong> {$permission_user_role_label|escape:'html'}</p>
+    <p class="page-subtitle" style="margin-top:8px;margin-bottom:12px;">
+      <strong>Tất cả</strong> trong một chức năng hoặc từng thao tác (view / add / edit / delete / clean).
+    </p>
+    <form method="post" action="/admin/manage/permission?id={$permission_user_id|intval}">
+      <input type="hidden" name="id" value="{$permission_user_id|intval}" />
+      <input type="hidden" name="doo" value="submit" />
+
+      <div class="perm-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Chức năng</th>
+              <th>Tất cả</th>
+              <th>Xem</th>
+              <th>Thêm</th>
+              <th>Sửa</th>
+              <th>Xóa</th>
+              <th>Dọn</th>
+            </tr>
+          </thead>
+          <tbody>
+          {foreach from=$permission_rows item=row}
+          <tr>
+            <td>{$row.label|escape:'html'}</td>
+            <td><input type="checkbox" name="{$row.feature_key}[all]" value="1"{if $row.has_all} checked{/if} data-perm-row="{$row.feature_key}" onclick="_clPmAllRow(this);" /></td>
+            {foreach from=$permission_actions item=act}
+              {assign var=ck value=$row.cells[$act]|default:0}
+              <td><input type="checkbox" class="cl-pm-act-{$row.feature_key}" name="{$row.feature_key}[{$act}]" value="1"{if $ck} checked{/if}/></td>
+            {/foreach}
+          </tr>
+          {/foreach}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="perm-actions">
+        <button type="submit" class="btn-admin-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu permissions</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+
+{/if}

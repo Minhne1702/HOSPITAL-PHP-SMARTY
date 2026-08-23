@@ -1,0 +1,104 @@
+<header class="container-f">
+
+    <div class="container-l flex center-ver pos-rel header-top">
+        <a href="/" class="logo">
+            <img title="logo trang chủ" src="/{$templatePath}/{$userTemplate}/img/logo/LOGO.webp"
+                alt="Logo Digital Trust">
+        </a>
+        <div class="flex header-container header-bottom center-ver">
+            {if !empty($menuTree)}
+            {foreach from=$menuTree item=node}
+            {assign var=hasChild value=$node.children|count}
+            <div class="menu-container__item {if $hasChild > 0}drop-down{/if} flex center-ver">
+                <a {if $node.item->getUrl()} href="{$node.item->getUrl()}" {/if}>
+                    {$node.item->getName()}
+                    {if $hasChild > 0} ▾{/if}
+                </a>
+                {if $hasChild > 0}
+                <div class="menu-list flex flex-col">
+                    {foreach from=$node.children item=child}
+                    {assign var=hasSub value=$child.children|count}
+                    <div class="menu-leveltwo__container pos-rel">
+                        <a href="{$child.item->getUrl()}">
+                            {$child.item->getName()}
+                        </a>
+                        {if $hasSub > 0}
+                        <div class="menu-list__leveltwo flex flex-col">
+                            {foreach from=$child.children item=grandchild}
+                            <a href="{$grandchild.item->getUrl()}">
+                                {$grandchild.item->getName()}
+                            </a>
+                            {/foreach}
+                        </div>
+                        {/if}
+                    </div>
+                    {/foreach}
+                </div>
+                {/if}
+            </div>
+            {/foreach}
+            {/if}
+            <div class="cursor-pointer bg-white search-btn pos-rel flex center-hor center-ver ">
+                <img src="/{$templatePath}/{$userTemplate}/img/icon/search-icon.svg" alt="">
+                <form class="search-container pos-abs bg-white" action="/tim-kiem" method="get">
+                    <input type="text" name="keyword" placeholder="Tìm kiếm ......">
+                </form>
+            </div>
+            <a href="/gio-hang" class="flex center-ver center-hor gap-10px btn-bag__custom cursor-pointer pos-rel">
+                <img class="user-avatar__icon" src="/{$templatePath}/{$userTemplate}/img/icon/cart-shopping.svg" alt="">
+                <p class="btn-bag__number text-color-white pos-abs cart-count">{if $totalQuantityCart > 0}{$totalQuantityCart}{else}0{/if}</p>
+            </a>
+
+            {if $CustomerId}
+            <div class="menu-leveltwo__container pos-rel user-avatar__btn active">
+                <a href="#" class="flex center-ver gap-10px user-avatar__container cursor-pointer ">
+                    <img class="user-avatar__icon" src="/{$templatePath}/{$userTemplate}/img/icon/user.svg" alt="">
+                    <p>{$customerName}</p>
+                </a>
+                <div class="menu-list__leveltwo flex flex-col ">
+                    <a href="/quan-li-tai-khoan">Quản lý tài khoản</a>
+                    <a href="/dang-xuat">Đăng xuất</a>
+                </div>
+            </div>
+            {else}
+            <div class="menu-leveltwo__container pos-rel btn-res-login active flex center-ver center-hor">
+                <a href="#" class="flex center-ver gap-10px btn-res-login__container cursor-pointer ">
+                    <img class="user-avatar__icon" src="/{$templatePath}/{$userTemplate}/img/icon/user-white.svg"
+                        alt="">
+                </a>
+                <div class="menu-list__leveltwo flex flex-col ">
+                    <a href="/dang-nhap">Đăng nhập</a>
+                    <a href="/dang-ky">Đăng ký</a>
+                </div>
+            </div>
+            {/if}
+
+            <button class="menu-container__bar flex center-ver">
+                <img src="/{$templatePath}/{$userTemplate}/img/icon/bars.svg" alt="menu mobile">
+            </button>
+            <div class="m-menu flex flex-col">
+                <div class="gap-20px flex flex-col">
+                    {if !empty($menuTree)}
+                    {foreach from=$menuTree item=node}
+                    {assign var=hasChild value=$node.children|count}
+                    <a class="m-menu__f text-color-white" {if $node.item->getUrl()} href="{$node.item->getUrl()}"
+                        {/if}>{$node.item->getName()} {if $hasChild > 0} ▾{/if}</a>
+                    {if $hasChild > 0}
+                    {foreach from=$node.children item=child}
+                    {assign var=hasSub value=$child.children|count}
+                    <a class="m-menu__c text-color-white" href="{$child.item->getUrl()}">{$child.item->getName()}</a>
+                    {if $hasSub > 0}
+                    {foreach from=$child.children item=grandchild}
+                    <a class="m-menu__c text-color-white"
+                        href="{$grandchild.item->getUrl()}">{$grandchild.item->getName()}</a>
+                    {/foreach}
+                    {/if}
+                    {/foreach}
+                    {/if}
+                    {/foreach}
+                    {/if}
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

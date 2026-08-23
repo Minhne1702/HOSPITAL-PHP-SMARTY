@@ -1,0 +1,41 @@
+{include file="layout/sidebar.tpl.html" page_title="Mức phí học vị" active_page="degree-prices"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-graduation-cap"></i> Mức phí khám theo học vị</h2>
+    <p class="page-subtitle">Bảng giá khám bệnh phân theo học vị bác sĩ</p>
+  </div>
+</div>
+
+{if $surcharge_percent > 0}
+  <div class="alert alert--info" style="margin-bottom:16px;">
+    <i class="fa-solid fa-info-circle"></i> Phụ phí ngày lễ: <strong>{$surcharge_percent}%</strong>
+  </div>
+{/if}
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Học vị</th>
+          <th>Phí thường</th>
+          <th>Phí ngày lễ</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$degree_rows item=row}
+          <tr>
+            <td><strong>{$row.name|escape}</strong></td>
+            <td>{$row.price_regular|number_format:0:',':'.'}đ</td>
+            <td>{$row.price_holiday_display|number_format:0:',':'.'}đ</td>
+          </tr>
+        {foreachelse}
+          <tr><td colspan="3" class="table-empty">Chưa có dữ liệu học vị</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}

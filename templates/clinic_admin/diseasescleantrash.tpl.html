@@ -1,0 +1,184 @@
+{* diseasescleantrash.tpl.html *}
+
+<style>
+.disease-trash-page { padding: 24px 32px; width: 100%; box-sizing: border-box; }
+.disease-trash-header { width: 100%; margin-bottom: 20px; border-radius: 18px; background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05); }
+.disease-trash-header-body { padding: 24px 28px; }
+.disease-trash-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 24px; font-weight: 700; color: #0f172a; }
+.disease-trash-title i { color: #0891b2; }
+.disease-trash-desc { margin: 8px 0 20px; color: #64748b; font-size: 14px; }
+.disease-trash-table-card { width: 100%; border-radius: 18px; background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05); overflow: hidden; }
+.disease-trash-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.disease-trash-table th, .disease-trash-table td { padding: 14px 16px; vertical-align: middle; border-bottom: 1px solid #edf2f7; }
+.disease-trash-table th { background: #f8fafc; color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; }
+.disease-trash-table td { color: #0f172a; font-size: 14px; }
+.disease-trash-table .col-code { width: 16%; }
+.disease-trash-table .col-name { width: 28%; }
+.disease-trash-table .col-desc { width: 40%; }
+.disease-trash-table .col-actions { width: 16%; text-align: right; }
+.disease-name { font-weight: 700; color: #0f172a; word-break: break-word; }
+.disease-desc { color: #64748b; word-break: break-word; }
+.disease-trash-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.disease-restore-btn, .disease-delete-btn { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; background: #fff; }
+.disease-restore-btn { color: #0284c7; border: 1px solid #bae6fd; }
+.disease-restore-btn:hover { background: #e0f2fe; }
+.disease-delete-btn { color: #dc2626; border: 1px solid #fecaca; }
+.disease-delete-btn:hover { background: #fee2e2; }
+.disease-empty { padding: 36px; text-align: center; color: #64748b; }
+.disease-clean-card { max-width: 620px; margin: 28px auto 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08); }
+.disease-clean-body { text-align: center; padding: 42px 36px; }
+.disease-clean-icon { width: 76px; height: 76px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 18px; color: #dc2626; background: #fee2e2; }
+.disease-clean-title { margin: 0 0 12px; font-size: 22px; font-weight: 700; color: #0f172a; }
+.disease-clean-desc { color: #64748b; font-size: 15px; line-height: 1.7; margin: 0 0 26px; }
+.disease-clean-actions { display: flex; justify-content: center; gap: 12px; }
+.disease-btn-danger { min-height: 42px; padding: 0 18px; border-radius: 12px; border: 1px solid #ef4444; background: #ef4444; color: #fff; font-weight: 600; cursor: pointer; }
+.disease-btn-danger:hover { background: #dc2626; border-color: #dc2626; }
+
+@media (max-width: 900px) {
+  .disease-trash-page { padding: 14px; }
+  .disease-trash-table { table-layout: auto; }
+  .disease-trash-table th, .disease-trash-table td { padding: 12px; }
+}
+</style>
+
+<div class="disease-trash-page">
+
+  <div class="disease-trash-header">
+    <div class="disease-trash-header-body">
+      <h2 class="disease-trash-title">
+        <i class="fa-solid fa-trash-can"></i>
+        Dọn rác bệnh ICD-10
+      </h2>
+
+      <p class="disease-trash-desc">
+        Danh sách bệnh đã bị ẩn. Bạn có thể khôi phục hoặc xóa vĩnh viễn khỏi cơ sở dữ liệu.
+      </p>
+
+      <a href="{$disease_back_url|default:'/admin.php?op=clinic_admin&act=diseases&mod=list'}" class="btn-admin-secondary">
+        <i class="fa-solid fa-arrow-left"></i>
+        Quay lại danh sách
+      </a>
+    </div>
+  </div>
+
+  {if $success_message|default:''}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i>
+      {$success_message}
+    </div>
+  {/if}
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  {if $confirm_clean|default:0}
+
+    <div class="disease-clean-card">
+      <div class="disease-clean-body">
+        <i class="fa-solid fa-trash-can disease-clean-icon"></i>
+
+        <h3 class="disease-clean-title">Xác nhận xóa vĩnh viễn?</h3>
+
+        <p class="disease-clean-desc">
+          Bệnh <strong>{$item.disease_name|default:$item.name|default:''|escape}</strong> sẽ bị xóa hẳn khỏi hệ thống.<br>
+          <span class="code-tag code-tag--blue">{$item.icd_code|default:''|escape}</span>
+        </p>
+
+        <form action="{$disease_cleantrash_url|default:'/admin.php?op=clinic_admin&act=diseases&mod=cleantrash'}&id={$id}" method="POST">
+          <input type="hidden" name="id" value="{$id|default:0}">
+          <input type="hidden" name="action" value="cleantrash">
+          <input type="hidden" name="do" value="confirm_delete">
+          <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+          <div class="disease-clean-actions">
+            <button type="submit" class="disease-btn-danger">
+              <i class="fa-solid fa-trash-can"></i>
+              Xóa vĩnh viễn
+            </button>
+
+            <a href="{$disease_back_url|default:'/admin.php?op=clinic_admin&act=diseases&mod=list'}" class="btn-admin-secondary">
+              Hủy
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  {else}
+
+    <div class="disease-trash-table-card">
+      <table class="disease-trash-table">
+        <thead>
+          <tr>
+            <th class="col-code">Mã ICD-10</th>
+            <th class="col-name">Tên bệnh</th>
+            <th class="col-desc">Triệu chứng</th>
+            <th class="col-actions">Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {foreach from=$trash_items item=trash}
+            <tr>
+              <td>
+                <span class="code-tag code-tag--blue">
+                  {$trash.icd_code|default:'—'|escape}
+                </span>
+              </td>
+
+              <td>
+                <div class="disease-name">
+                  {$trash.disease_name|default:$trash.name|default:'—'|escape}
+                </div>
+              </td>
+
+              <td>
+                <div class="disease-desc">
+                  {$trash.symptoms|default:$trash.common_symptoms|default:'—'|truncate:90:'...'|escape}
+                </div>
+              </td>
+
+              <td>
+                <div class="disease-trash-actions">
+
+                  <form action="{$disease_cleantrash_url|default:'/admin.php?op=clinic_admin&act=diseases&mod=cleantrash'}" method="POST" style="display:inline;">
+                    <input type="hidden" name="id" value="{$trash.id}">
+                    <input type="hidden" name="action" value="cleantrash">
+                    <input type="hidden" name="do" value="restore">
+                    <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+                    <button type="submit"
+                            class="disease-restore-btn"
+                            title="Khôi phục">
+                      <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                  </form>
+
+                  <a href="{$disease_cleantrash_url|default:'/admin.php?op=clinic_admin&act=diseases&mod=cleantrash'}&id={$trash.id}"
+                     class="disease-delete-btn"
+                     title="Xóa vĩnh viễn">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </a>
+
+                </div>
+              </td>
+            </tr>
+          {foreachelse}
+            <tr>
+              <td colspan="4" class="disease-empty">
+                <i class="fa-solid fa-circle-check"></i>
+                Thùng rác bệnh đang trống.
+              </td>
+            </tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
+
+  {/if}
+
+</div>

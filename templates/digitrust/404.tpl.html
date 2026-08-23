@@ -1,0 +1,22 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+    {include file='header.tpl.html' title='header'}
+    <main class="container-f flex flex-col center-hor">
+        <section class="container-f container-padding bg-white">
+            <div class="flex center-ver flex-col pagenotfound-container container-xs">
+                <img src="/{$templatePath}/{$userTemplate}/img/404/404.webp" alt="">
+                <a href="/">Quay lại trang chủ</a>
+            </div>
+        </section>
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

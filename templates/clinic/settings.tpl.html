@@ -1,0 +1,100 @@
+{include file="layout/sidebar.tpl.html" page_title="Cài đặt" active_page="settings"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-gear"></i> Cài đặt phòng khám</h2>
+    <p class="page-subtitle">Cấu hình thông tin và hoạt động của phòng khám</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header"><h3><i class="fa-solid fa-building"></i> Thông tin chung</h3></div>
+  <div class="admin-card__body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="form-group">
+        <label>Tên phòng khám</label>
+        <input type="text" value="{$settings.clinic_name|escape}" readonly style="background:#f8fafc;">
+      </div>
+      <div class="form-group">
+        <label>Hotline</label>
+        <input type="text" value="{$settings.hotline|escape}" readonly style="background:#f8fafc;">
+      </div>
+      <div class="form-group">
+        <label>Địa chỉ</label>
+        <input type="text" value="{$settings.address|escape}" readonly style="background:#f8fafc;">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="text" value="{$settings.email|escape}" readonly style="background:#f8fafc;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card" style="margin-top:16px;">
+  <div class="admin-card__header"><h3><i class="fa-solid fa-clock"></i> Lịch làm việc</h3></div>
+  <div class="admin-card__body">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Thứ</th>
+          <th>Làm việc</th>
+          <th>Giờ mở cửa</th>
+          <th>Giờ đóng cửa</th>
+        </tr>
+      </thead>
+      <tbody>
+        {assign var="dayLabels" value="Thứ 2|Thứ 3|Thứ 4|Thứ 5|Thứ 6|Thứ 7|Chủ nhật"|explode:"|"}
+        {assign var="dayKeys" value="monday|tuesday|wednesday|thursday|friday|saturday|sunday"|explode:"|"}
+        {foreach from=$dayKeys key=i item=day}
+          <tr>
+            <td><strong>{$dayLabels[$i]}</strong></td>
+            <td>
+              {if $settings["open_`$day`"]}
+                <span class="badge badge--green">Mở cửa</span>
+              {else}
+                <span class="badge badge--neutral">Nghỉ</span>
+              {/if}
+            </td>
+            <td>{$settings["open_from_`$day`"]|escape}</td>
+            <td>{$settings["open_to_`$day`"]|escape}</td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="admin-card" style="margin-top:16px;">
+  <div class="admin-card__header"><h3><i class="fa-solid fa-sliders"></i> Cấu hình đặt lịch</h3></div>
+  <div class="admin-card__body">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+      <div class="form-group">
+        <label>Thời gian khám mặc định</label>
+        <input type="text" value="{$settings.default_duration} phút" readonly style="background:#f8fafc;">
+      </div>
+      <div class="form-group">
+        <label>Số BN tối đa/ngày</label>
+        <input type="text" value="{$settings.max_patients_per_day}" readonly style="background:#f8fafc;">
+      </div>
+      <div class="form-group">
+        <label>Đặt trước tối đa</label>
+        <input type="text" value="{$settings.advance_booking_days} ngày" readonly style="background:#f8fafc;">
+      </div>
+      <div class="form-group">
+        <label>Hủy trước giờ khám</label>
+        <input type="text" value="{$settings.cancel_before_hours} giờ" readonly style="background:#f8fafc;">
+      </div>
+      <div class="form-group">
+        <label>Tự động xác nhận</label>
+        <input type="text" value="{if $settings.auto_confirm}Có{else}Không{/if}" readonly style="background:#f8fafc;">
+      </div>
+      <div class="form-group">
+        <label>Timeout phiên</label>
+        <input type="text" value="{$settings.session_timeout} phút" readonly style="background:#f8fafc;">
+      </div>
+    </div>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}

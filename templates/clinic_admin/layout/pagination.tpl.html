@@ -1,0 +1,94 @@
+<style>
+.admin-pagination-old {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin-top: 14px;
+}
+
+.admin-pagination-old a {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #bfbfbf;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-pagination-old img {
+  width: 13px;
+  height: 13px;
+}
+
+.admin-pagination-old select {
+  width: auto !important;
+  min-width: 48px !important;
+  max-width: 70px !important;
+  height: 28px !important;
+  padding: 2px 6px !important;
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+}
+
+.admin-rows-page {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.admin-rows-page label {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.admin-rows-page select {
+  width: 70px !important;
+  min-width: 70px !important;
+  max-width: 70px !important;
+  height: 30px !important;
+  padding: 2px 6px !important;
+  display: inline-block !important;
+  flex: 0 0 auto !important;
+}
+</style>
+
+{if $pages|default:1 >= 1}
+<div class="admin-pagination-old">
+  <span>Trang</span>
+
+  <a href="{$pagerUrlFirst}">
+    <img src="/images/ico_first.png" alt="first">
+  </a>
+
+  <a href="{$pagerUrlPrev}">
+    <img src="/images/ico_prev.png" alt="prev">
+  </a>
+
+  <select onchange="window.location.href=this.value">
+    {$optionPager nofilter}
+  </select>
+
+  <a href="{$pagerUrlNext}">
+    <img src="/images/ico_next.png" alt="next">
+  </a>
+
+  <a href="{$pagerUrlLast}">
+    <img src="/images/ico_last.png" alt="last">
+  </a>
+
+  <span>Tổng cộng có {$rows|default:0} kết quả, hiển thị trong {$pages|default:1} trang.</span>
+</div>
+
+<div class="admin-rows-page">
+  <label>Số kết quả mỗi trang</label>
+
+  <select onchange="window.location.href='{$rowsPageUrl}' + this.value">
+    {$optionRowsPerPage nofilter}
+  </select>
+</div>
+{/if}

@@ -1,0 +1,29 @@
+{include file="layout/header.tpl.html" page_title=$messages.clinic_404_page_title}
+
+<section class="section section--light">
+  <div class="container">
+    <div class="empty-state empty-state--large">
+      <div class="empty-state__icon">
+        <i class="fa-solid fa-stethoscope"></i>
+      </div>
+      <p class="section-eyebrow">404</p>
+      <h1 class="section-title">{$messages.clinic_404_heading}</h1>
+      <p class="section-desc">
+        {$messages.clinic_404_desc}
+      </p>
+      <div class="empty-state__actions">
+        <a href="/" class="btn-primary">
+          <i class="fa-solid fa-house"></i> {$messages.clinic_404_back_home}
+        </a>
+        <a href="/doctors" class="btn-outline">
+          <i class="fa-solid fa-user-doctor"></i> {$messages.clinic_404_find_doctors}
+        </a>
+        <a href="/book" class="btn-outline">
+          <i class="fa-regular fa-calendar-check"></i> {$messages.clinic_404_book_appointment}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{include file="layout/footer.tpl.html"}

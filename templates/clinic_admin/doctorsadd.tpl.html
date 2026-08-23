@@ -1,0 +1,118 @@
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-user-plus"></i> {$amessages.add_doctor_title|default:'Thêm bác sĩ mới'}
+    </h2>
+    <p class="page-subtitle">
+      {$amessages.add_doctor_subtitle|default:'Tạo tài khoản và hồ sơ bác sĩ mới'}
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="/admin/doctors/list" class="btn-admin-secondary">
+      <i class="fa-solid fa-arrow-left"></i> {$amessages.go_back|default:'Quay lại'}
+    </a>
+  </div>
+</div>
+
+{if $error_message}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-triangle-exclamation"></i> {$error_message}
+  </div>
+{/if}
+
+<form action="/admin/doctors/add" method="POST">
+  <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+  <input type="hidden" name="debug_submit" value="1">
+
+  <div class="admin-card da-card">
+    <div class="admin-card__header">
+      <h3>{$amessages.doctor_info|default:'Thông tin bác sĩ'}</h3>
+    </div>
+
+    <div class="admin-card__body">
+      <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;">
+
+        <div class="form-group">
+          <label class="form-label">
+            {$amessages.full_name|default:'Họ và tên'} <span class="text-danger">*</span>
+          </label>
+          <input type="text" name="full_name" class="form-control" required placeholder="{$amessages.full_name_placeholder|default:'Nguyễn Văn A'}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            {$amessages.email|default:'Email'} <span class="text-danger">*</span>
+          </label>
+          <input type="email" name="email" class="form-control" required placeholder="{$amessages.email_placeholder|default:'bacsi@MedicalCare.vn'}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            {$amessages.password|default:'Mật khẩu'} <span class="text-danger">*</span>
+          </label>
+          <input type="password" name="password" class="form-control" required placeholder="{$amessages.password_min_hint|default:'Tối thiểu 8 ký tự'}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            {$amessages.phone|default:'Số điện thoại'} <span class="text-danger">*</span>
+          </label>
+          <input type="tel" name="phone" class="form-control" required placeholder="{$amessages.phone_placeholder|default:'0901234567'}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            {$amessages.specialty|default:'Chuyên khoa'} <span class="text-danger">*</span>
+          </label>
+          <select name="specialty_id" class="form-control" required>
+            <option value="">{$amessages.select_specialty|default:'-- Chọn chuyên khoa --'}</option>
+            {foreach from=$specialties item=spec}
+  <option value="{$spec.id|default:$spec._id}">{$spec.name}</option>
+{/foreach}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            {$amessages.degree|default:'Bằng cấp'} <span class="text-danger">*</span>
+          </label>
+          <select name="degree" class="form-control" required>
+            <option value="">{$amessages.select_degree|default:'-- Chọn bằng cấp --'}</option>
+            {foreach from=$degree_options item=dopt}
+              <option value="{$dopt.value|escape}">{$dopt.label|escape}</option>
+            {/foreach}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            {$amessages.slug|default:'Slug (URL)'}
+          </label>
+          <input type="text" name="slug" id="slug" class="form-control" value="">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            {$amessages.status|default:'Trạng thái'}
+          </label>
+          <select name="is_active" class="form-control">
+            <option value="1">{$amessages.status_active|default:'Đang làm việc'}</option>
+            <option value="0">{$amessages.status_inactive|default:'Nghỉ việc'}</option>
+          </select>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions da-actions">
+    <a href="/admin/doctors/list" class="btn-admin-secondary mr-3">
+      {$amessages.cancel|default:'Hủy'}
+    </a>
+
+    <button type="submit" name="save_doctor" value="1" class="btn-admin-primary">
+      <i class="fa-solid fa-save"></i> {$amessages.save_doctor|default:'Lưu bác sĩ'}
+    </button>
+  </div>
+</form>

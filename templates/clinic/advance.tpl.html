@@ -1,0 +1,688 @@
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_advance_page_title|default:'Tạm ứng'}" active_page="advance"}
+
+<style>
+  .advance-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .advance-form-grid {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr .8fr;
+    gap: 14px;
+    align-items: end;
+  }
+
+  .advance-form-grid--bottom {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+  }
+
+  .advance-form-grid .form-group,
+  .advance-form-grid--bottom .form-group {
+    margin-bottom: 0;
+  }
+
+  .advance-patient-field {
+    position: relative;
+  }
+
+  .advance-suggestions {
+    display: none;
+    position: absolute;
+    z-index: 999;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    width: 100%;
+    max-height: 220px;
+    overflow-y: auto;
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 4px 0;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .12);
+  }
+
+  .advance-suggestions li {
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #0f172a;
+  }
+
+  .advance-suggestions li:hover {
+    background: #f0f9ff;
+  }
+
+  .advance-filter {
+    display: grid;
+    grid-template-columns: 1fr 180px auto auto;
+    gap: 10px;
+    align-items: center;
+    margin: 0;
+  }
+
+  .advance-search-input {
+    position: relative;
+    width: 100%;
+  }
+
+  .advance-search-input i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 14px;
+  }
+
+  .advance-search-input input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 0 14px 0 40px;
+    outline: none;
+    font-size: 14px;
+    background: #fff;
+    color: #0f172a;
+  }
+
+  .advance-filter input[type="date"] {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 0 12px;
+    outline: none;
+    font-size: 14px;
+    background: #f8fafc;
+    color: #0f172a;
+  }
+
+  .advance-search-input input:focus,
+  .advance-filter input[type="date"]:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, .08);
+    background: #fff;
+  }
+
+  .advance-table-card {
+    overflow: hidden;
+  }
+
+  .advance-table-wrap {
+    width: 100%;
+    overflow-x: visible;
+  }
+
+  .advance-table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .advance-table th,
+  .advance-table td {
+    vertical-align: middle;
+  }
+
+  .advance-table th:nth-child(1),
+  .advance-table td:nth-child(1) {
+    width: 24%;
+  }
+
+  .advance-table th:nth-child(2),
+  .advance-table td:nth-child(2) {
+    width: 14%;
+  }
+
+  .advance-table th:nth-child(3),
+  .advance-table td:nth-child(3) {
+    width: 16%;
+  }
+
+  .advance-table th:nth-child(4),
+  .advance-table td:nth-child(4) {
+    width: 14%;
+  }
+
+  .advance-table th:nth-child(5),
+  .advance-table td:nth-child(5) {
+    width: 14%;
+  }
+
+  .advance-table th:nth-child(6),
+  .advance-table td:nth-child(6) {
+    width: 18%;
+  }
+
+  .advance-patient-name {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .advance-money {
+    color: var(--admin-success);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .advance-total-footer {
+    padding: 12px 16px;
+    border-top: 1px solid #f1f5f9;
+    text-align: right;
+    font-size: 14px;
+  }
+
+  .advance-total-footer strong {
+    color: var(--admin-primary);
+    font-size: 16px;
+  }
+
+  @media (max-width: 1200px) {
+    .advance-form-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .advance-form-grid .form-group:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .advance-form-grid--bottom {
+      grid-template-columns: 1fr;
+    }
+
+    .advance-form-grid--bottom button {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .advance-filter {
+      grid-template-columns: 1fr 180px auto;
+    }
+
+    .advance-filter .btn-admin-ghost {
+      grid-column: 1 / -1;
+      width: fit-content;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .advance-form-grid,
+    .advance-filter {
+      grid-template-columns: 1fr;
+    }
+
+    .advance-filter button,
+    .advance-filter a {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .advance-table thead {
+      display: none;
+    }
+
+    .advance-table,
+    .advance-table tbody,
+    .advance-table tr,
+    .advance-table td {
+      display: block;
+      width: 100% !important;
+    }
+
+    .advance-table tr {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .advance-table td {
+      border: none !important;
+      padding: 6px 0 !important;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .advance-table td::before {
+      font-weight: 700;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    .advance-table td:nth-child(1)::before { content: "Bệnh nhân"; }
+    .advance-table td:nth-child(2)::before { content: "Mã BN"; }
+    .advance-table td:nth-child(3)::before { content: "Số tiền"; }
+    .advance-table td:nth-child(4)::before { content: "Trạng thái"; }
+    .advance-table td:nth-child(5)::before { content: "Phương thức"; }
+    .advance-table td:nth-child(6)::before { content: "Ngày"; }
+  }
+</style>
+
+<div class="advance-page">
+
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title">
+        <i class="fa-solid fa-hand-holding-dollar"></i>
+        {$messages.clinic_advance_page_title|default:'Tạm ứng'}
+      </h2>
+
+      <p class="page-subtitle">
+        {$messages.clinic_advance_page_subtitle|default:'Quản lý tạm ứng của bệnh nhân'}
+      </p>
+    </div>
+  </div>
+
+  {if isset($success_message)}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i>
+      {$success_message}
+    </div>
+  {/if}
+
+  {if isset($error_message)}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  {* Dữ liệu bệnh nhân cho autocomplete *}
+  <script>
+    var clinicPatients = {$patient_list|json_encode|default:'[]'};
+  </script>
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-plus"></i>
+        {$messages.clinic_advance_new_form_title|default:'Tạo tạm ứng'}
+      </h3>
+    </div>
+
+    <div class="admin-card__body">
+      {if $can_add|default:1}
+      <form method="POST" action="/advance" class="appt-form" id="advance-form">
+        <input type="hidden" name="action" value="add">
+        <input type="hidden" name="patient_id" id="adv_patient_id" value="0">
+
+        <div class="advance-form-grid">
+          <div class="form-group advance-patient-field">
+            <label>
+              {$messages.clinic_advance_patient_name|default:'Bệnh nhân'}
+              <span class="required">*</span>
+            </label>
+
+            <input type="text"
+                   id="adv_patient_name"
+                   name="patient_name"
+                   placeholder="{$messages.clinic_advance_search_placeholder|default:'Tìm bệnh nhân theo tên hoặc mã...'}"
+                   autocomplete="off"
+                   required>
+
+            <ul id="adv_patient_suggestions" class="advance-suggestions"></ul>
+          </div>
+
+          <div class="form-group">
+            <label>{$messages.clinic_advance_patient_code|default:'Mã bệnh nhân'}</label>
+            <input type="text"
+                   id="adv_patient_code"
+                   name="patient_code"
+                   placeholder="{$messages.clinic_advance_code_auto|default:'Tự động'}"
+                   readonly
+                   style="background:#f8fafc;cursor:not-allowed">
+          </div>
+
+          <div class="form-group">
+            <label>
+              {$messages.clinic_advance_amount|default:'Số tiền'}
+              <span class="required">*</span>
+            </label>
+
+            <input type="text"
+                   id="adv_amount_display"
+                   inputmode="numeric"
+                   placeholder="0"
+                   autocomplete="off"
+                   required
+                   style="text-align:right">
+
+            <input type="hidden" name="amount" id="adv_amount_raw" value="0">
+          </div>
+        </div>
+
+        <div class="advance-form-grid advance-form-grid--bottom" style="margin-top:14px">
+          <div class="advance-form-grid">
+            <div class="form-group">
+              <label>{$messages.clinic_advance_method|default:'Phương thức'}</label>
+              <select name="payment_method">
+                <option value="cash">{$messages.clinic_advance_method_cash|default:'Tiền mặt'}</option>
+                <option value="transfer">{$messages.clinic_advance_method_transfer|default:'Chuyển khoản'}</option>
+                <option value="qr">QR Code</option>
+              </select>
+            </div>
+
+            <div class="form-group" style="grid-column: span 2;">
+              <label>{$messages.clinic_advance_note|default:'Ghi chú'}</label>
+              <textarea name="note"
+                        rows="2"
+                        placeholder="{$messages.clinic_advance_note_placeholder|default:'Nhập ghi chú nếu có...'}"></textarea>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-admin-primary">
+            <i class="fa-solid fa-floppy-disk"></i>
+            {$messages.clinic_advance_save|default:'Lưu tạm ứng'}
+          </button>
+        </div>
+      </form>
+      {/if}
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+        {$messages.clinic_advance_debt_summary_title|default:'Tổng quan công nợ bệnh nhân'}
+      </h3>
+    </div>
+
+    <div class="admin-card__body">
+      {if $total_debt_remaining|default:0 > 0}
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px;">
+          <div style="background:#fef3c7;border-radius:10px;padding:16px;text-align:center;">
+            <div style="font-size:13px;color:#92400e;">Tổng công nợ còn lại</div>
+            <div style="font-size:22px;font-weight:800;color:#b45309;">{$total_debt_remaining|number_format:0:',':'.'}đ</div>
+          </div>
+          <div style="background:#dbeafe;border-radius:10px;padding:16px;text-align:center;">
+            <div style="font-size:13px;color:#1e40af;">Số BN nợ</div>
+            <div style="font-size:22px;font-weight:800;color:#1d4ed8;">{$debt_summary|@count|default:0}</div>
+          </div>
+        </div>
+
+        <div class="advance-table-wrap">
+          <table class="admin-table advance-table">
+            <thead>
+              <tr>
+                <th>Bệnh nhân</th>
+                <th>Mã BN</th>
+                <th>Còn nợ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {foreach from=$debt_summary item=ds}
+                <tr>
+                  <td><strong class="advance-patient-name">{$ds.patient_name|escape}</strong></td>
+                  <td><small class="code-tag">{$ds.patient_code|escape}</small></td>
+                  <td><strong style="color:#dc2626;">{$ds.remaining|number_format:0:',':'.'}đ</strong></td>
+                </tr>
+              {/foreach}
+            </tbody>
+          </table>
+        </div>
+      {else}
+        <p style="color:#64748b;text-align:center;padding:20px;">
+          <i class="fa-solid fa-check-circle" style="color:#10b981;"></i>
+          {$messages.clinic_advance_no_debt|default:'Không có bệnh nhân nào còn công nợ.'}
+        </p>
+      {/if}
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-list"></i>
+        {$messages.clinic_advance_list_title|default:'Danh sách tạm ứng'}
+      </h3>
+    </div>
+
+    <div class="admin-card__body">
+      <form method="GET" action="/advance" class="advance-filter">
+        <div class="advance-search-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text"
+                 name="q"
+                 value="{$filter.q|default:''|escape}"
+                 placeholder="{$messages.clinic_advance_list_search_placeholder|default:'Tìm theo tên bệnh nhân, mã BN...'}">
+        </div>
+
+        <input type="date"
+               name="date"
+               value="{$filter.date|default:''|escape}">
+
+        <button type="submit" class="btn-admin-secondary">
+          <i class="fa-solid fa-filter"></i>
+          Lọc
+        </button>
+
+        <a href="/advance" class="btn-admin-ghost">
+          Xóa lọc
+        </a>
+      </form>
+    </div>
+
+    <div class="admin-card__body p-0 advance-table-card">
+      <div class="advance-table-wrap">
+        <table class="admin-table advance-table">
+          <thead>
+            <tr>
+              <th>{$messages.clinic_advance_col_patient|default:'Bệnh nhân'}</th>
+              <th>{$messages.clinic_advance_col_code|default:'Mã BN'}</th>
+              <th>{$messages.clinic_advance_col_amount|default:'Số tiền'}</th>
+              <th>{$messages.clinic_advance_col_status|default:'Trạng thái'}</th>
+              <th>Công nợ</th>
+              <th>{$messages.clinic_advance_method|default:'Phương thức'}</th>
+              <th>{$messages.clinic_advance_col_date|default:'Ngày tạo'}</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {foreach from=$advances item=adv}
+              <tr>
+                <td>
+                  <strong class="advance-patient-name">
+                    {$adv.patient_name|default:'Bệnh nhân'|escape}
+                  </strong>
+                </td>
+
+                <td>
+                  <small class="code-tag">
+                    {$adv.patient_code|default:'—'|escape}
+                  </small>
+                </td>
+
+                <td>
+                  <strong class="advance-money">
+                    {$adv.amount|default:0|number_format:0:',':'.'}đ
+                  </strong>
+                </td>
+
+                <td>
+                  {if $adv.is_used}
+                    <span class="badge badge--neutral">
+                      <i class="fa-solid fa-check"></i>
+                      {$messages.clinic_advance_status_used|default:'Đã sử dụng'}
+                    </span>
+                  {else}
+                    <span class="badge badge--warning">
+                      <i class="fa-solid fa-clock"></i>
+                      {$messages.clinic_advance_status_unused|default:'Chưa sử dụng'}
+                    </span>
+                  {/if}
+                </td>
+
+                <td>
+                  {if $adv.debt_remaining|default:0 > 0}
+                    <strong style="color:#dc2626;">{$adv.debt_remaining|number_format:0:',':'.'}đ</strong>
+                  {else}
+                    <span style="color:#10b981;">—</span>
+                  {/if}
+                </td>
+
+                <td>
+                  {if $adv.payment_method|default:'' == 'cash'}
+                    <span class="badge badge--green">
+                      {$messages.clinic_advance_method_cash|default:'Tiền mặt'}
+                    </span>
+                  {elseif $adv.payment_method|default:'' == 'transfer'}
+                    <span class="badge badge--blue">
+                      {$messages.clinic_advance_method_transfer|default:'Chuyển khoản'}
+                    </span>
+                  {else}
+                    <span class="badge badge--purple">
+                      QR Code
+                    </span>
+                  {/if}
+                </td>
+
+                <td>
+                  {if $adv.created_at|default:''}
+                    {$adv.created_at|date_format:"%d/%m %H:%M"}
+                  {else}
+                    —
+                  {/if}
+                </td>
+              </tr>
+            {foreachelse}
+              <tr>
+                <td colspan="7" class="table-empty">
+                  {$messages.clinic_advance_empty|default:'Chưa có tạm ứng nào'}
+                </td>
+              </tr>
+            {/foreach}
+          </tbody>
+        </table>
+      </div>
+
+      {if $total_today > 0}
+        <div class="advance-total-footer">
+          {$messages.clinic_advance_total_today|default:'Tổng tạm ứng hôm nay:'}
+          <strong>{$total_today|number_format:0:',':'.'}đ</strong>
+        </div>
+      {/if}
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var nameInput  = document.getElementById('adv_patient_name');
+  var codeInput  = document.getElementById('adv_patient_code');
+  var idInput    = document.getElementById('adv_patient_id');
+  var suggestBox = document.getElementById('adv_patient_suggestions');
+  var amtDisplay = document.getElementById('adv_amount_display');
+  var amtRaw     = document.getElementById('adv_amount_raw');
+
+  function safeLower(v) {
+    return String(v || '').toLowerCase();
+  }
+
+  function showSuggestions(q) {
+    q = safeLower(q).trim();
+    suggestBox.innerHTML = '';
+
+    if (!q) {
+      suggestBox.style.display = 'none';
+      return;
+    }
+
+    var matches = clinicPatients.filter(function (p) {
+      return safeLower(p.full_name).indexOf(q) > -1 ||
+             safeLower(p.code).indexOf(q) > -1;
+    }).slice(0, 8);
+
+    if (!matches.length) {
+      suggestBox.style.display = 'none';
+      return;
+    }
+
+    matches.forEach(function (p) {
+      var li = document.createElement('li');
+      li.textContent = (p.full_name || '') + ' — ' + (p.code || '');
+
+      li.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        nameInput.value = p.full_name || '';
+        codeInput.value = p.code || '';
+        idInput.value   = p._id || 0;
+        suggestBox.style.display = 'none';
+      });
+
+      suggestBox.appendChild(li);
+    });
+
+    suggestBox.style.display = 'block';
+  }
+
+  if (nameInput) {
+    nameInput.addEventListener('input', function () {
+      idInput.value = '0';
+      codeInput.value = '';
+      showSuggestions(this.value);
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    if (nameInput && !nameInput.contains(e.target) && suggestBox && !suggestBox.contains(e.target)) {
+      suggestBox.style.display = 'none';
+    }
+  });
+
+  function fmtVND(n) {
+    return n > 0 ? n.toLocaleString('vi-VN') : '';
+  }
+
+  function parseVND(s) {
+    return parseInt(String(s || '').replace(/\./g, '').replace(/,/g, '').replace(/[^\d]/g, ''), 10) || 0;
+  }
+
+  if (amtDisplay) {
+    amtDisplay.addEventListener('input', function () {
+      var raw = parseVND(this.value);
+      amtRaw.value = raw;
+
+      var cur = this.selectionStart || 0;
+      var old = this.value.length;
+
+      this.value = fmtVND(raw);
+
+      var diff = this.value.length - old;
+      try {
+        this.setSelectionRange(cur + diff, cur + diff);
+      } catch (e) {}
+    });
+  }
+
+  var form = document.getElementById('advance-form');
+
+  if (form) {
+    form.addEventListener('submit', function (e) {
+      var amt = parseInt(amtRaw.value, 10) || 0;
+
+      if (amt <= 0) {
+        e.preventDefault();
+        alert('{$messages.clinic_advance_alert_invalid_amount|default:"Vui lòng nhập số tiền hợp lệ."}');
+        amtDisplay.focus();
+        return false;
+      }
+
+      if (!nameInput.value.trim()) {
+        e.preventDefault();
+        alert('{$messages.clinic_advance_alert_invalid_name|default:"Vui lòng chọn bệnh nhân."}');
+        nameInput.focus();
+        return false;
+      }
+    });
+  }
+})();
+</script>
+
+{include file="layout/footer.tpl.html"}

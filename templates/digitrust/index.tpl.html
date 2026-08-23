@@ -1,0 +1,140 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        <section class="container-f slide-container">
+            {foreach from=$homeBanner item=banner}
+
+            {assign var=avatar value=$banner->getAvatarImage($uploads)}
+            {if $avatar}
+            <img src="{$avatar->getPath()}/{$avatar->getUrlO()}" alt="{$banner->getName()}">
+            {else}
+            <img src="/{$templatePath}/{$userTemplate}/img/404/no-image.webp" />
+            {/if}
+
+
+            {foreach from=$banner->getFileImages($uploads) item=img}
+            <img src="{$img->getPath()}/{$img->getUrlO()}" alt="{$banner->getName()}">
+            {/foreach}
+
+            {/foreach}
+        </section>
+        {if $homeProducts}
+        <section class="container-f container-padding">
+            <div class="container-m flex-col flex">
+                <h1 class="text-center text-header-size">Sản phẩm nổi bật</h1>
+                <div class="flex flex-wrap center-hor feature-product__container">
+                    {foreach from=$homeProducts item=product }
+                    <div
+                        class="feature-product__item flex flex-col jus-content center-ver {if $product@iteration == 2}feature-product__active {/if}">
+                        <div class="feature-product__title  ">
+                            <h2 class="text-center ">{$product->getCategoryName($product->getCategoryId())}</h2>
+                            <p class="text-center ">{$product->getName()}</p>
+                        </div>
+                        <div class="flex flex-col feature-product__content center-ver">
+                            <ul class="feature-product__list">
+                                {foreach from=$product->getHighlightFeatureNames() item=name}
+                                <li class="flex center-ver">
+                                    <img src="/{$templatePath}/{$userTemplate}/img/icon/Check-blue.png"
+                                        alt="Đặc điểm nổi bật">
+                                    <p>{$name}</p>
+                                </li>
+                                {/foreach}
+                            </ul>
+                            <div class="logo-brand flex center-ver">
+                                {assign var=avatar value=$product->getAvatarImage($uploads)}
+                                {if $avatar}
+                                <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" alt="{$product->getName()}">
+                                {else}
+                                <img src="/{$templatePath}/{$userTemplate}/img/404/no-image.webp"
+                                    alt="{$product->getName()}">
+                                {/if}
+                            </div>
+                            <div class="flex flex-col gap-20px feature-product__bottom center-ver">
+                                <p class="product-item__price flex flex-col"><em>Chỉ từ :</em>
+                                    <span>
+                                        <strong>{$product->getPrice()|number_format:0:",":"."}</strong>
+                                        VNĐ/{$product->getPeriod()}
+                                    </span>
+                                </p>
+                                <a href="{$product->getSlug()}" class="btn-get-a-quote flex center-ver">Xem chi tiết</a>
+                            </div>
+                        </div>
+                    </div>
+                    {/foreach}
+                </div>
+            </div>
+        </section>
+        {/if}
+        {if $staticCriteria}
+        <section class="container-f container-padding ">
+            {$staticCriteria->getDetail()}
+        </section>
+        {/if}
+        {if $staticInfrastructure}
+        {$staticInfrastructure->getDetail()}
+        {/if}
+        {if $staticWhyChooseUs}
+        <section class="container-f container-padding">
+            {$staticWhyChooseUs->getDetail()}
+        </section>
+        {/if}
+    </main>
+    <script type="application/ld+json">
+        {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "name": "{if !empty($pageTitle)}{$pageTitle|strip_tags|escape:'html'}{else}{$estore->getProperty('custom_meta_title')|strip_tags|escape:'html'}{/if}",
+        "description": "{if !empty($pageDescription)}{$pageDescription|strip_tags|escape:'html'}{else}{$estore->getProperty('custom_meta_description')|strip_tags|escape:'html'}{/if}",
+        "image": "{$defaultlogo}",
+        "url": "{$currentUrlx1}",
+        "telephone": "{$estore->getTel()}",
+        "priceRange": "$$",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "341A Lê Trọng Tấn",
+            "addressLocality": "Phường Tân Sơn Nhì",
+            "addressRegion": "TP Hồ Chí Minh",
+            "postalCode": "700000",
+            "addressCountry": "VN"
+        },
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 10.8078196,
+            "longitude": 106.6197932
+        },
+        "openingHoursSpecification": [{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday"
+            ],
+            "opens": "08:00",
+            "closes": "17:00"
+        },{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": "Saturday",
+            "opens": "08:00",
+            "closes": "12:00"
+        }],
+        "sameAs": "{$currentUrlx1}" 
+        }
+    </script>
+
+
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

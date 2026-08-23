@@ -1,0 +1,141 @@
+{if $userTemplate|default:'' == 'clinic'}
+  {assign var='specialty_back_url' value=$specialty_back_url|default:'/specialties'}
+  {assign var='specialty_cleantrash_url' value=$specialty_cleantrash_url|default:'/specialties?action=cleantrash'}
+{else}
+  {assign var='specialty_back_url' value=$specialty_back_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=list'}
+  {assign var='specialty_cleantrash_url' value=$specialty_cleantrash_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=cleantrash'}
+{/if}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-trash-can"></i>
+      Dọn rác chuyên khoa
+    </h2>
+
+    <p class="page-subtitle">
+      Danh sách chuyên khoa đã bị ẩn. Bạn có thể khôi phục hoặc xóa vĩnh viễn.
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="{$specialty_back_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=list'}" class="btn-admin-secondary">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại danh sách
+    </a>
+  </div>
+</div>
+
+{if $success_message|default:''}
+  <div class="alert alert--success">
+    <i class="fa-solid fa-circle-check"></i>
+    {$success_message}
+  </div>
+{/if}
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    {$error_message}
+  </div>
+{/if}
+
+{if $confirm_clean|default:0}
+
+  <div class="admin-card" style="max-width:620px;margin:24px auto 0;border-radius:18px;">
+    <div class="admin-card__body" style="text-align:center;padding:42px 36px;">
+      <i class="fa-solid fa-trash-can"
+         style="width:76px;height:76px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:18px;color:#dc2626;background:#fee2e2;"></i>
+
+      <h3 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 12px;">
+        Xác nhận xóa vĩnh viễn?
+      </h3>
+
+      <p style="color:#64748b;font-size:15px;line-height:1.7;margin:0 0 26px;">
+        Chuyên khoa <strong>{$item.name|default:''|escape:'html'}</strong> sẽ bị xóa hẳn khỏi hệ thống.<br>
+        Sau khi xóa, bạn không thể khôi phục dữ liệu này.
+      </p>
+
+      <form action="{$specialty_cleantrash_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=cleantrash'}&id={$id|default:$item.id|default:0}" method="POST">
+        <input type="hidden" name="id" value="{$id|default:$item.id|default:0}">
+        <input type="hidden" name="do" value="confirm_delete">
+        <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+        <div style="display:flex;justify-content:center;gap:12px;">
+          <button type="submit"
+                  style="min-height:42px;padding:0 18px;border-radius:12px;border:1px solid #ef4444;background:#ef4444;color:#fff;font-weight:600;cursor:pointer;">
+            <i class="fa-solid fa-trash-can"></i>
+            Xóa vĩnh viễn
+          </button>
+
+          <a href="{$specialty_cleantrash_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=cleantrash'}" class="btn-admin-secondary">
+            Hủy
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+{else}
+
+  <div class="admin-card">
+    <div class="admin-card__body p-0">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Tên chuyên khoa</th>
+            <th>Mô tả</th>
+            <th style="width:120px;text-align:right;">Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {foreach from=$trash_items item=trash}
+            <tr>
+              <td>
+                <strong>{$trash.name|default:'—'|escape:'html'}</strong>
+              </td>
+
+              <td>
+                <span style="font-size:13px;color:#64748b">
+                  {$trash.description|truncate:80:'...'|default:'—'|escape:'html'}
+                </span>
+              </td>
+
+              <td style="text-align:right;">
+                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                  <form action="{$specialty_cleantrash_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=cleantrash'}" method="POST" style="display:inline;">
+                    <input type="hidden" name="id" value="{$trash.id}">
+                    <input type="hidden" name="do" value="restore">
+                    <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+                    <button type="submit"
+                            title="Khôi phục"
+                            onclick="return confirm('Khôi phục chuyên khoa này?')"
+                            style="width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#0284c7;background:#fff;border:1px solid #bae6fd;cursor:pointer;">
+                      <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                  </form>
+
+                  <a href="{$specialty_cleantrash_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=cleantrash'}&id={$trash.id}"
+                     title="Xóa vĩnh viễn"
+                     style="width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#dc2626;background:#fff;border:1px solid #fecaca;text-decoration:none;">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {foreachelse}
+            <tr>
+              <td colspan="3" class="table-empty">
+                <i class="fa-solid fa-circle-check"></i>
+                Thùng rác chuyên khoa đang trống.
+              </td>
+            </tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+{/if}

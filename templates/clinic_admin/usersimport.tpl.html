@@ -1,0 +1,60 @@
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-file-import"></i> Import tài khoản Excel
+    </h2>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="/admin/users/list" class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i> Quay lại
+    </a>
+  </div>
+</div>
+
+{if $success_message|default:''}
+<div class="alert alert--success">{$success_message}</div>
+{/if} {if $error_message|default:''}
+<div class="alert alert--danger">{$error_message}</div>
+{/if}
+
+<div class="admin-card">
+  <div class="admin-card__body">
+    <form
+      method="POST"
+      action="/admin.php?op=clinic_admin&act=users&mod=import"
+      enctype="multipart/form-data"
+    >
+      <input type="hidden" name="doo" value="submit" />
+      <input
+        type="hidden"
+        name="csrf_token"
+        value="{$csrf_token|default:''|escape}"
+      />
+
+      <div class="form-group">
+        <label>
+          Chọn file Excel
+          <span class="required">*</span>
+        </label>
+
+        <input type="file" name="excel_file" accept=".xlsx,.xls" required />
+      </div>
+
+      <p style="color: #64748b; margin: 12px 0">
+        File Excel cần có các cột theo thứ tự:
+        <br />
+        <strong>full_name | email | phone | role | password</strong>
+      </p>
+
+      <div class="form-actions">
+        <a href="/admin/users/list" class="btn-admin-ghost"> Hủy </a>
+
+        <button type="submit" class="btn-admin-primary">
+          <i class="fa-solid fa-file-import"></i>
+          Import Excel
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

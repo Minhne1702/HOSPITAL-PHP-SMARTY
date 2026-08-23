@@ -1,0 +1,374 @@
+<style>
+.dd-page {
+  padding: 24px 32px;
+  width: 100%;
+  box-sizing: border-box;
+  max-width: none !important;
+}
+
+.dd-page .trash-header-card,
+.dd-page .trash-table-card {
+  max-width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.trash-header-card {
+  width: 100%;
+  max-width: none;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+.trash-header-body {
+  padding: 24px 28px;
+}
+
+.trash-header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.trash-header-title i {
+  color: #0891b2;
+}
+
+.trash-header-desc {
+  margin: 8px 0 20px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.trash-table-card {
+  width: 100%;
+  max-width: none;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.trash-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  min-width: 100%;
+}
+
+.trash-table th,
+.trash-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.trash-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-weight: 700;
+}
+
+.trash-table td {
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.trash-table .col-name {
+  width: 42%;
+}
+
+.trash-table .col-strength {
+  width: 16%;
+}
+
+.trash-table .col-form {
+  width: 18%;
+}
+
+.trash-table .col-unit {
+  width: 12%;
+}
+
+.trash-table .col-actions {
+  width: 12%;
+  text-align: right;
+}
+
+.trash-drug-name {
+  font-weight: 700;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.trash-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.trash-delete-btn,
+.trash-restore-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.trash-delete-btn {
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.trash-delete-btn:hover {
+  background: #fee2e2;
+}
+
+.trash-restore-btn {
+  color: #0284c7;
+  border: 1px solid #bae6fd;
+}
+
+.trash-restore-btn:hover {
+  background: #e0f2fe;
+}
+
+.trash-empty {
+  padding: 36px;
+  text-align: center;
+  color: #64748b;
+}
+
+.dd-card {
+  max-width: 620px;
+  margin: 24px auto 0;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+.dd-body {
+  text-align: center;
+  padding: 42px 36px;
+}
+
+.dd-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  margin-bottom: 18px;
+}
+
+.dd-icon--danger {
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.dd-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 12px;
+}
+
+.dd-desc {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 26px;
+}
+
+.dd-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.dd-btn-danger {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid #ef4444;
+  background: #ef4444;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dd-btn-danger:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+@media (max-width: 900px) {
+  .dd-page {
+    padding: 14px;
+  }
+
+  .trash-table {
+    table-layout: auto;
+  }
+
+  .trash-table th,
+  .trash-table td {
+    padding: 12px;
+  }
+}
+</style>
+
+<div class="dd-page">
+
+  <div class="trash-header-card">
+    <div class="trash-header-body">
+      <h2 class="trash-header-title">
+        <i class="fa-solid fa-trash-can"></i>
+        {$amessages.clean_trash|default:'Dọn rác thuốc'}
+      </h2>
+
+      <p class="trash-header-desc">
+        Danh sách thuốc đã bị ẩn. Bạn có thể khôi phục hoặc xóa vĩnh viễn khỏi cơ sở dữ liệu.
+      </p>
+
+      <a href="{$drug_back_url|default:'/admin.php?op=clinic_admin&act=drugs&mod=list'}" class="btn-admin-secondary">
+        <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+      </a>
+    </div>
+  </div>
+
+  {if $success_message|default:''}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i>
+      {$success_message}
+    </div>
+  {/if}
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  {if $confirm_clean|default:0}
+
+    <div class="admin-card dd-card">
+      <div class="admin-card__body dd-body">
+        <i class="fa-solid fa-trash-can dd-icon dd-icon--danger"></i>
+
+        <h3 class="dd-title">
+          {$amessages.confirm_clean_drug|default:'Xác nhận xóa vĩnh viễn?'}
+        </h3>
+
+        <p class="dd-desc">
+          Thuốc <strong>{$item.drug_name|default:$item.name|default:''|escape}</strong> sẽ bị xóa hẳn khỏi hệ thống.<br>
+          Sau khi xóa, bạn không thể khôi phục lại dữ liệu này.
+        </p>
+
+        <form action="{$drug_cleantrash_url|default:'/admin.php?op=clinic_admin&act=drugs&mod=cleantrash'}&id={$id|default:0}" method="POST">
+          <input type="hidden" name="id" value="{$id|default:0}">
+          <input type="hidden" name="do" value="confirm_delete">
+          <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+          <div class="dd-actions">
+            <button type="submit" class="dd-btn-danger">
+              <i class="fa-solid fa-trash-can"></i>
+              {$amessages.confirm_clean|default:'Xóa vĩnh viễn'}
+            </button>
+
+            <a href="{$drug_cleantrash_url|default:'/admin.php?op=clinic_admin&act=drugs&mod=cleantrash'}" class="btn-admin-secondary">
+              Hủy
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  {else}
+
+    <div class="trash-table-card">
+      <table class="trash-table">
+        <thead>
+          <tr>
+            <th class="col-name">Tên thuốc</th>
+            <th class="col-strength">Hàm lượng</th>
+            <th class="col-form">Dạng</th>
+            <th class="col-unit">Đơn vị</th>
+            <th class="col-actions">Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {foreach from=$trash_items item=trash}
+            <tr>
+              <td>
+                <div class="trash-drug-name">
+                  {$trash.drug_name|default:'—'|escape}
+                </div>
+              </td>
+
+              <td>{$trash.strength|default:'—'|escape}</td>
+              <td>{$trash.dosage_form|default:'—'|escape}</td>
+              <td>{$trash.unit|default:'—'|escape}</td>
+
+              <td>
+                <div class="trash-actions">
+
+                  <form action="{$drug_cleantrash_url|default:'/admin.php?op=clinic_admin&act=drugs&mod=cleantrash'}" method="POST" style="display:inline;">
+                    <input type="hidden" name="id" value="{$trash.id}">
+                    <input type="hidden" name="do" value="restore">
+                    <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+                    <button
+                      type="submit"
+                      class="trash-restore-btn"
+                      title="Khôi phục"
+                      onclick="return confirm('Khôi phục thuốc này?')">
+                      <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                  </form>
+
+                  <a
+                    href="{$drug_cleantrash_url|default:'/admin.php?op=clinic_admin&act=drugs&mod=cleantrash'}&id={$trash.id}"
+                    class="trash-delete-btn"
+                    title="Xóa vĩnh viễn">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </a>
+
+                </div>
+              </td>
+            </tr>
+          {foreachelse}
+            <tr>
+              <td colspan="5" class="trash-empty">
+                <i class="fa-solid fa-circle-check"></i>
+                Thùng rác thuốc đang trống.
+              </td>
+            </tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
+
+  {/if}
+
+</div>

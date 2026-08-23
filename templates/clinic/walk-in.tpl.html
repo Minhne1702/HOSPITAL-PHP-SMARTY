@@ -1,0 +1,387 @@
+﻿{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_walkin_page_title|default:'Đăng ký khám tại chỗ'}" active_page="walk-in"}
+<div class="page-toolbar">
+  <div class="page-toolbar__left"><h2 class="page-title"><i class="fa-solid fa-person-walking-arrow-right"></i> {$messages.clinic_walkin_title|default:'Đăng ký khám tại chỗ'}</h2><p class="page-subtitle">{$messages.clinic_walkin_subtitle|default:'Walk-in — không cần đặt lịch trước'}</p></div>
+</div>
+{if $success_message}
+<div class="alert alert--success">
+  <i class="fa-solid fa-circle-check"></i> {$success_message}
+</div>
+{/if}
+{if $error_message}<div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message}</div>{/if}
+
+<div class="checkin-layout">
+  <div class="admin-card">
+    <div class="admin-card__header"><h3><i class="fa-solid fa-magnifying-glass"></i> {$messages.clinic_walkin_find_patient|default:'Tìm bệnh nhân hiện có'}</h3></div>
+    <div class="admin-card__body">
+      <form method="GET" action="" class="appt-form">
+        <input type="hidden" name="role" value="receptionist"><input type="hidden" name="page" value="walk-in">
+        <div class="form-group">
+          <div class="input-icon-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" name="q" value="{$search_q|default:''}" placeholder="{$messages.clinic_walkin_search_placeholder|default:'CCCD, SĐT hoặc tên bệnh nhân...'}"></div>
+        </div>
+        <button type="submit" class="btn-admin-secondary"><i class="fa-solid fa-search"></i> {$messages.clinic_pt_find|default:'Tìm'}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card__header"><h3><i class="fa-solid fa-user-plus"></i> {if $found_patient}{$messages.clinic_walkin_confirm_register|default:'Xác nhận đăng ký'}{else}{$messages.clinic_walkin_create_register|default:'Tạo hồ sơ & Đăng ký'}{/if}</h3></div>
+    <div class="admin-card__body">
+      <form action="/ajax.php?op=clinic_walkin" method="POST" class="appt-form js-walkin-form">
+        <input type="hidden" name="role" value="receptionist"><input type="hidden" name="page" value="walk-in"><input type="hidden" name="action" value="walkin">
+        <input type="hidden" name="patient_id" value="{$found_patient.id|default:''}">
+        <div class="form-row-2">
+          <div class="form-group"><label>{$messages.clinic_full_name|default:'Họ và tên'} <span class="required">*</span></label><input type="text" name="full_name" value="{$found_patient.full_name|default:''}" required></div>
+          <div class="form-group">
+            <label>{$messages.clinic_phone|default:'Số điện thoại'} <span class="required">*</span></label>
+            <input
+              type="tel"
+              name="phone"
+              id="walkin_phone"
+              value="{$found_patient.phone|default:''}"
+              inputmode="numeric"
+              maxlength="10"
+              pattern="(03|05|07|08|09)[0-9]{8}"
+              title="Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 03, 05, 07, 08 hoặc 09"
+              required
+            >
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>{$messages.clinic_cccd|default:'CCCD'}</label>
+            <input
+              type="text"
+              name="cccd"
+              id="walkin_cccd"
+              value="{$found_patient.cccd|default:''}"
+              inputmode="numeric"
+              maxlength="12"
+              pattern="[0-9]{12}"
+              title="CCCD phải gồm đúng 12 chữ số"
+            >
+          </div>
+          <div class="form-group">
+            <label>{$messages.clinic_birthday|default:'Ngày sinh'} <span class="required">*</span></label>
+            <input
+              type="date"
+              name="birth_date"
+              id="walkin_birth_date"
+              value="{$found_patient.birth_date|default:''}"
+              max="{$today}"
+              required
+            >
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group"><label>{$messages.clinic_gender|default:'Giới tính'}</label>
+            <select name="gender"><option value="male" {if $found_patient.gender=='male'}selected{/if}>{$messages.clinic_gender_male|default:'Nam'}</option><option value="female" {if $found_patient.gender=='female'}selected{/if}>{$messages.clinic_gender_female|default:'Nữ'}</option></select>
+          </div>
+          <div class="form-group"><label>{$messages.clinic_walkin_priority|default:'Phân loại'}</label>
+            <select name="priority_mode"><option value="auto">{$messages.clinic_walkin_tpl_auto_by_dob}</option><option value="emergency">{$messages.clinic_dash_priority_emergency|default:'Cấp cứu'}</option></select>
+          </div>
+        </div>
+        <div class="form-row-2">
+  <div class="form-group">
+    <label>Chuyên khoa <span class="required">*</span></label>
+    <select name="specialty" id="walkin_specialty" required>
+      <option value="">-- Chọn chuyên khoa --</option>
+      {foreach from=$specialties item=sp}
+        <option value="{$sp.id}" data-name="{$sp.name}">{$sp.name}</option>
+      {/foreach}
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Bác sĩ <span class="required">*</span></label>
+    <select name="doctor_id" id="walkin_doctor" required disabled>
+      <option value="">-- Chọn bác sĩ --</option>
+      {foreach from=$doctors item=doc}
+        <option 
+          value="{$doc.id}"
+          data-specialty="{$doc.specialty}"
+          data-specialty-id="{$doc.specialty_id|default:0}"
+          data-price="{$doc.price|default:0}"
+          data-start="{$doc.start_time|default:'08:00'}"
+          data-end="{$doc.end_time|default:'17:00'}"
+        >
+          {$doc.full_name}
+        </option>
+      {/foreach}
+    </select>
+  </div>
+</div>
+
+<div class="form-row-2">
+  <div class="form-group">
+    <label>Giờ khám <span class="required">*</span></label>
+    <select name="visit_time" id="walkin_time" required disabled>
+      <option value="">-- Chọn giờ khám --</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Giá</label>
+    <input type="text" id="walkin_price_text" value="" readonly>
+    <input type="hidden" name="price" id="walkin_price" value="">
+  </div>
+</div>
+        <div class="form-group"><label>{$messages.clinic_walkin_symptoms|default:'Triệu chứng ban đầu'}</label><input type="text" name="symptoms" placeholder="{$messages.clinic_walkin_symptoms_placeholder|default:'VD: Sốt, đau bụng, mệt mỏi...'}"></div>
+        <button type="submit" class="btn-admin-primary"><i class="fa-solid fa-circle-check"></i> {$messages.clinic_walkin_register_btn|default:'Đăng ký'}</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+{literal}
+(function () {
+  var form = document.querySelector('.js-walkin-form');
+  if (!form) return;
+
+  var specialtySelect = document.getElementById('walkin_specialty');
+  var doctorSelect    = document.getElementById('walkin_doctor');
+  var timeSelect      = document.getElementById('walkin_time');
+  var priceText       = document.getElementById('walkin_price_text');
+  var priceInput      = document.getElementById('walkin_price');
+
+  var doctorOptions = [];
+
+  if (doctorSelect) {
+    doctorOptions = Array.prototype.slice.call(doctorSelect.querySelectorAll('option')).map(function (option) {
+      return {
+        value: option.value,
+        text: option.textContent,
+        specialty: option.getAttribute('data-specialty') || '',
+        specialtyId: option.getAttribute('data-specialty-id') || '0',
+        price: option.getAttribute('data-price') || 0
+      };
+    });
+  }
+
+  function formatMoney(value) {
+    value = parseInt(value || 0, 10);
+    if (isNaN(value)) value = 0;
+    return value.toLocaleString('vi-VN') + ' đ';
+  }
+
+  function resetDoctor() {
+    if (doctorSelect) {
+      doctorSelect.value = '';
+      doctorSelect.disabled = true;
+    }
+
+    resetTimeAndPrice();
+  }
+
+  function resetTimeAndPrice() {
+    if (timeSelect) {
+      timeSelect.innerHTML = '<option value="">{/literal}{$messages.clinic_walkin_select_time|default:"-- Chọn giờ khám --"}{literal}</option>';
+      timeSelect.disabled = true;
+    }
+
+    if (priceText) priceText.value = '';
+    if (priceInput) priceInput.value = '';
+  }
+
+  function loadDoctorSlots(doctorId) {
+    if (!timeSelect) return;
+
+    if (!doctorId) {
+      resetTimeAndPrice();
+      return;
+    }
+
+    timeSelect.innerHTML = '<option value="">{/literal}{$messages.clinic_walkin_loading_slots|default:"Đang tải giờ khám..."}{literal}</option>';
+    timeSelect.disabled = true;
+
+    fetch('/ajax.php?op=clinic_walkin&action=slots&doctor_id=' + encodeURIComponent(doctorId), {
+      method: 'GET',
+      credentials: 'same-origin'
+    })
+      .then(function (response) {
+        return response.json();
+      })
+      .then(function (data) {
+        timeSelect.innerHTML = '<option value="">{/literal}{$messages.clinic_walkin_select_time|default:"-- Chọn giờ khám --"}{literal}</option>';
+
+        if (!data || !data.success || !data.slots || !data.slots.length) {
+          timeSelect.disabled = true;
+          return;
+        }
+
+        data.slots.forEach(function (slot) {
+          var option = document.createElement('option');
+          option.value = slot.value;
+          option.textContent = slot.label;
+          timeSelect.appendChild(option);
+        });
+
+        timeSelect.disabled = false;
+      })
+      .catch(function () {
+        timeSelect.innerHTML = '<option value="">{/literal}{$messages.clinic_walkin_load_slots_error|default:"Không tải được giờ khám"}{literal}</option>';
+        timeSelect.disabled = true;
+      });
+  }
+
+  if (specialtySelect && doctorSelect) {
+    specialtySelect.addEventListener('change', function () {
+      var selectedSpecialtyId = specialtySelect.value;
+
+      resetDoctor();
+
+      doctorSelect.innerHTML = '<option value="">{/literal}{$messages.clinic_walkin_select_doctor|default:"-- Chọn bác sĩ --"}{literal}</option>';
+
+      if (!selectedSpecialtyId) {
+        doctorSelect.disabled = true;
+        return;
+      }
+
+      doctorOptions.forEach(function (doc) {
+        if (!doc.value) return;
+
+        if (doc.specialtyId === selectedSpecialtyId) {
+          var option = document.createElement('option');
+
+          option.value = doc.value;
+          option.textContent = doc.text;
+          option.setAttribute('data-specialty', doc.specialty);
+          option.setAttribute('data-specialty-id', doc.specialtyId);
+          option.setAttribute('data-price', doc.price);
+
+          doctorSelect.appendChild(option);
+        }
+      });
+
+      doctorSelect.disabled = false;
+    });
+  }
+
+  if (doctorSelect) {
+    doctorSelect.addEventListener('change', function () {
+      resetTimeAndPrice();
+
+      var selectedOption = doctorSelect.options[doctorSelect.selectedIndex];
+
+      if (!selectedOption || !selectedOption.value) {
+        return;
+      }
+
+      var price = selectedOption.getAttribute('data-price') || 0;
+
+      if (priceInput) priceInput.value = price;
+      if (priceText) priceText.value = formatMoney(price);
+
+      loadDoctorSlots(selectedOption.value);
+    });
+  }
+
+  var phoneInput = document.getElementById('walkin_phone');
+  var cccdInput = document.getElementById('walkin_cccd');
+  var birthInput = document.getElementById('walkin_birth_date');
+
+  function keepDigitsOnly(input, maxLength) {
+    if (!input) return;
+    input.addEventListener('input', function () {
+      input.value = input.value.replace(/\D/g, '').slice(0, maxLength);
+    });
+  }
+
+  keepDigitsOnly(phoneInput, 10);
+  keepDigitsOnly(cccdInput, 12);
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+
+    var phone = phoneInput ? phoneInput.value.replace(/\D/g, '') : '';
+    var cccd = cccdInput ? cccdInput.value.replace(/\D/g, '') : '';
+    var birthDate = birthInput ? birthInput.value : '';
+
+    if (phoneInput) phoneInput.value = phone;
+    if (cccdInput) cccdInput.value = cccd;
+
+    if (!/^(03|05|07|08|09)\d{8}$/.test(phone)) {
+      alert('Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 03, 05, 07, 08 hoặc 09.');
+      if (phoneInput) phoneInput.focus();
+      return;
+    }
+
+    if (cccd !== '' && !/^\d{12}$/.test(cccd)) {
+      alert('CCCD phải gồm đúng 12 chữ số.');
+      if (cccdInput) cccdInput.focus();
+      return;
+    }
+
+    if (!birthDate) {
+      alert('Vui lòng nhập ngày sinh.');
+      if (birthInput) birthInput.focus();
+      return;
+    }
+
+    var today = new Date();
+    var yyyy = today.getFullYear();
+    var mm = String(today.getMonth() + 1).padStart(2, '0');
+    var dd = String(today.getDate()).padStart(2, '0');
+    var todayString = yyyy + '-' + mm + '-' + dd;
+
+    if (birthDate > todayString) {
+      alert('Ngày sinh không được lớn hơn ngày hiện tại.');
+      if (birthInput) birthInput.focus();
+      return;
+    }
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+
+    var submitBtn = form.querySelector('button[type="submit"]');
+    var originalHtml = submitBtn ? submitBtn.innerHTML : '';
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> {/literal}{$messages.clinic_walkin_tpl_processing|default:"Đang xử lý..."}{literal}';
+    }
+
+    fetch(form.getAttribute('action'), {
+      method: 'POST',
+      body: new FormData(form),
+      credentials: 'same-origin'
+    })
+      .then(function (response) {
+        return response.text().then(function (text) {
+          var data = null;
+
+          try {
+            data = text ? JSON.parse(text) : null;
+          } catch (e) {}
+
+          if (!response.ok) {
+            throw new Error((data && data.message) ? data.message : (text || 'HTTP ' + response.status));
+          }
+
+          return data;
+        });
+      })
+      .then(function (data) {
+        if (data && data.success) {
+          window.location.href = data.redirect || '/walk-in';
+          return;
+        }
+
+        alert((data && data.message) ? data.message : '{/literal}{$messages.clinic_walkin_tpl_register_failed|default:"Đăng ký thất bại."}{literal}');
+      })
+      .catch(function (error) {
+        alert(error && error.message ? error.message : '{/literal}{$messages.clinic_walkin_tpl_connection_error|default:"Lỗi kết nối."}{literal}');
+      })
+      .finally(function () {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalHtml;
+        }
+      });
+  });
+})();
+{/literal}
+</script>
+{include file="layout/footer.tpl.html"}

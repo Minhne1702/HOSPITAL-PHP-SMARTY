@@ -1,0 +1,97 @@
+{include file="layout/header.tpl.html" page_title="{$messages.clinic_doctors_title}" active_page="doctors"}
+
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero__inner" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_doctors_title}</p>
+      <h1 class="page-hero__title">{$messages.clinic_doctors_subtitle}</h1>
+      <p class="page-hero__desc">{$messages.clinic_doctors_desc}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--light" style="padding-top:2rem;padding-bottom:2rem">
+  <div class="container">
+    <form class="doctor-filter" method="GET" action="/doctors">
+      <div class="filter-row">
+        <div class="filter-field">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" name="q" placeholder="{$messages.clinic_doctors_search_placeholder}" value="{$smarty.get.q|default:''}">
+        </div>
+        <div class="filter-field filter-field--select">
+          <i class="fa-solid fa-stethoscope"></i>
+          {assign var="cur_spec" value=$smarty.get.spec|default:''}
+          <select name="spec">
+            <option value="">{$messages.clinic_doctors_all_specialty}</option>
+            <option value="tim-mach" {if $cur_spec == 'tim-mach'}selected{/if}>{$messages.clinic_specialty_cardiology}</option>
+            <option value="than-kinh" {if $cur_spec == 'than-kinh'}selected{/if}>{$messages.clinic_specialty_neurology}</option>
+            <option value="nhi-khoa" {if $cur_spec == 'nhi-khoa'}selected{/if}>{$messages.clinic_specialty_pediatrics}</option>
+            <option value="da-lieu" {if $cur_spec == 'da-lieu'}selected{/if}>{$messages.clinic_specialty_dermatology}</option>
+            <option value="mat" {if $cur_spec == 'mat'}selected{/if}>{$messages.clinic_specialty_ophthalmology}</option>
+            <option value="nha-khoa" {if $cur_spec == 'nha-khoa'}selected{/if}>{$messages.clinic_search_tpl_dental_specialty}</option>
+            <option value="xuong-khop" {if $cur_spec == 'xuong-khop'}selected{/if}>{$messages.clinic_specialty_orthopedics}</option>
+            <option value="tieu-hoa" {if $cur_spec == 'tieu-hoa'}selected{/if}>{$messages.clinic_specialty_gastroenterology}</option>
+          </select>
+        </div>
+        <div class="filter-field filter-field--select">
+          <i class="fa-solid fa-sort"></i>
+          {assign var="cur_sort" value=$smarty.get.sort|default:'rating'}
+          <select name="sort">
+            <option value="rating" {if $cur_sort == 'rating'}selected{/if}>{$messages.clinic_sort_rating}</option>
+            <option value="reviews" {if $cur_sort == 'reviews'}selected{/if}>{$messages.clinic_sort_reviews}</option>
+            <option value="name" {if $cur_sort == 'name'}selected{/if}>{$messages.clinic_doctors_sort_az}</option>
+          </select>
+        </div>
+        <button type="submit" class="search-btn" style="border-radius:var(--radius-md)">{$messages.clinic_search}</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="doctors-list-header" data-animate="fade-up">
+      <p class="doctors-count">{$messages.clinic_doctors_showing_prefix}<strong>{$doctors|@count|default:0}</strong> {$messages.clinic_doctors_showing_suffix}</p>
+    </div>
+
+    {if $doctors}
+    <div class="doctors__grid" data-animate="stagger">
+      {foreach from=$doctors item=doc}
+      <a href="/doctors?id={$doc._id}" class="doctor-card">
+        <div class="doctor-card__img">
+          {if $doc.avatar}
+            <img src="{$doc.avatar}" alt="{$doc.full_name}" loading="lazy">
+          {else}
+            <div class="doctor-avatar__fallback"><i class="fa-solid fa-user-doctor"></i></div>
+          {/if}
+          {if $doc.is_featured}
+            <span class="doctor-card__badge">{$messages.clinic_featured_badge}</span>
+          {/if}
+        </div>
+        <div class="doctor-card__body">
+          <p class="doctor-card__degree">{$doc.degree}</p>
+          <h3 class="doctor-card__name">{$doc.full_name}</h3>
+          <p class="doctor-card__specialty"><i class="fa-solid fa-circle-dot"></i> {$doc.specialty}</p>
+          <div class="doctor-card__meta">
+            <span class="rating"><i class="fa-solid fa-star"></i> {$doc.rating}</span>
+            <span class="reviews">{$doc.review_count} {$messages.clinic_reviews_label}</span>
+          </div>
+        </div>
+        <div class="doctor-card__footer">
+          <span class="btn-book-sm">{$messages.clinic_book_now}</span>
+        </div>
+      </a>
+      {/foreach}
+    </div>
+    {else}
+    <div class="empty-state">
+      <i class="fa-solid fa-user-doctor"></i>
+      <h3>{$messages.clinic_doctors_not_found}</h3>
+      <p>{$messages.clinic_doctors_not_found_desc}</p>
+      <a href="/doctors" class="btn-outline" style="margin-top:1rem">{$messages.clinic_view_all_doctors}</a>
+    </div>
+    {/if}
+  </div>
+</section>
+
+{include file="layout/footer.tpl.html"}

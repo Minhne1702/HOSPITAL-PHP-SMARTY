@@ -1,0 +1,78 @@
+{include file="layout/sidebar.tpl.html" page_title="Audit Log" active_page="audit-log"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-shield-halved"></i> Nhật ký hoạt động</h2>
+    <p class="page-subtitle">Theo dõi các thao tác trong hệ thống</p>
+  </div>
+</div>
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="" class="filter-bar">
+      <div class="filter-bar__group">
+        <select name="action">
+          <option value="">Tất cả thao tác</option>
+          <option value="create" {if $filter.action == 'create'}selected{/if}>Tạo mới</option>
+          <option value="update" {if $filter.action == 'update'}selected{/if}>Cập nhật</option>
+          <option value="delete" {if $filter.action == 'delete'}selected{/if}>Xóa</option>
+        </select>
+        <select name="entity">
+          <option value="">Tất cả thực thể</option>
+          <option value="appointment" {if $filter.entity == 'appointment'}selected{/if}>Lịch hẹn</option>
+          <option value="patient" {if $filter.entity == 'patient'}selected{/if}>Bệnh nhân</option>
+          <option value="prescription" {if $filter.entity == 'prescription'}selected{/if}>Đơn thuốc</option>
+          <option value="invoice" {if $filter.entity == 'invoice'}selected{/if}>Hóa đơn</option>
+          <option value="drug" {if $filter.entity == 'drug'}selected{/if}>Thuốc</option>
+          <option value="user_permission" {if $filter.entity == 'user_permission'}selected{/if}>Phân quyền</option>
+        </select>
+        <input type="date" name="date" value="{$filter.date|escape}">
+        <button type="submit" class="btn-admin-secondary"><i class="fa-solid fa-filter"></i> Lọc</button>
+        <a href="/audit-log" class="btn-admin-ghost"><i class="fa-solid fa-rotate-left"></i> Xóa lọc</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Thời gian</th>
+          <th>Người thực hiện</th>
+          <th>Thao tác</th>
+          <th>Thực thể</th>
+          <th>ID</th>
+          <th>Chi tiết</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$audit_logs item=log}
+          <tr>
+            <td>{$log.created_at|date_format:"%d/%m/%Y %H:%M"}</td>
+            <td><strong>{$log.user_name|default:'—'|escape}</strong></td>
+            <td>
+              {if $log.action == 'create'}
+                <span class="badge badge--green">Tạo</span>
+              {elseif $log.action == 'update'}
+                <span class="badge badge--blue">Cập nhật</span>
+              {elseif $log.action == 'delete'}
+                <span class="badge badge--danger">Xóa</span>
+              {else}
+                <span class="badge badge--neutral">{$log.action|escape}</span>
+              {/if}
+            </td>
+            <td>{$log.entity_type|escape}</td>
+            <td><span class="code-tag">{$log.entity_id}</span></td>
+            <td><small style="color:#64748b;">{$log.details|truncate:60:'...'|escape}</small></td>
+          </tr>
+        {foreachelse}
+          <tr><td colspan="6" class="table-empty">Không có nhật ký hoạt động</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}

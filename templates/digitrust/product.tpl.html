@@ -1,0 +1,214 @@
+{include file='head.tpl.html' title='head'}
+
+
+<body>
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+        <section class="container-f container-padding">
+            <div class="container-l flex flex-col product__container">
+                <h1 class="text-header-size">Tất cả sản phẩm</h1>
+                <div class="product-filter__container flex flex-wrap">
+
+                    <!-- Hãng -->
+                    <div class="product-filter__item flex flex-col">
+                        <label class="product-filter__label">Hãng / Loại sản phẩm</label>
+                        <div class="product-filter__select-wrap">
+                            <select class="product-filter__select" name="brand" id="filterBrand">
+                                <option value="">Chọn hãng</option>
+                                {if $productCategoryList}
+                                {foreach from=$productCategoryList item=category}
+                                    <option value="{$category->getId()}">{$category->getName()}</option>
+                                {/foreach}
+                                {/if}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Loại sản phẩm -->
+                    <div class="product-filter__item flex flex-col">
+                        <label class="product-filter__label">Mức xác thực</label>
+                        <div class="product-filter__select-wrap">
+                            <select class="product-filter__select" id="filterLevel">
+                                <option value="">Chọn loại</option>
+                                <option value="DV">DV</option>
+                                <option value="OV">OV</option>
+                                <option value="EV">EV</option>
+                                <option value="IV">IV</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- SSL Extra Options -->
+                <div class="product-filter__extra flex flex-wrap hidden" id="sslOptions">
+
+                    <div class="product-filter__item flex flex-col">
+                        <label class="product-filter__label">Hỗ trợ đa tên miền</label>
+                        <div class="product-filter__select-wrap">
+                            <select class="product-filter__select" id="filterMultiDomain">
+                                <option value="">Chọn loại</option>
+                                <option value="1">Có</option>
+                                <option value="0">Không</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="product-filter__item flex flex-col">
+                        <label class="product-filter__label">Hỗ trợ Subdomain không giới hạn</label>
+                        <div class="product-filter__select-wrap">
+                            <select class="product-filter__select" id="filterSubdomain">
+                                <option value="">Chọn loại</option>
+                                <option value="1">Có</option>
+                                <option value="0">Không</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="product-filter__item flex flex-col">
+                        <label class="product-filter__label">Tính năng quét mã độc</label>
+                        <div class="product-filter__select-wrap">
+                            <select class="product-filter__select" id="filterMalwareScan">
+                                <option value="">Chọn loại</option>
+                                <option value="1">Có</option>
+                                <option value="0">Không</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="product-filter__item flex flex-col">
+                        <label class="product-filter__label">Đánh giá lỗ hổng bảo mật</label>
+                        <div class="product-filter__select-wrap">
+                            <select class="product-filter__select" id="filterVulnerabilityAssessment">
+                                <option value="">Chọn loại</option>
+                                <option value="1">Có</option>
+                                <option value="0">Không</option>
+                            </select>
+                        </div>
+                    </div>
+
+                </div>
+                <div id="resultCount" class="product-result-count"></div>
+                <div class="all-product__content flex flex-wrap" id="productList">
+                    {if $productList}
+                    {foreach from=$productList item=product}
+                    <div class="product-item">
+                        <div class="product-item__content flex flex-col">
+                            <div class="product-item__desc flex flex-col">
+                                {assign var=avatar value=$product->getAvatarImage($uploads)}
+                                {if $avatar}
+                                <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" alt="{$product->getName()}" />
+                                {else}
+                                <img src="/{$templatePath}/{$userTemplate}/img/404/no-image.webp" alt="{$product->getName()}" />
+                                {/if}
+                                <h5>{$product->getName()}</h5>
+                                <p>{$product->getDescription()}</p>
+                            </div>
+                            <div>
+                                <p class="product-item__price flex flex-col"><em>Chỉ từ :</em>
+                                    <span>
+                                        <strong>{$product->getPrice()|number_format:0:",":"."}</strong> VNĐ/{$product->getPeriod()}
+                                    </span>
+                                </p>
+                                <a href="/{$product->getSlug()}" class="btn-custom flex center-ver center-hor">XEM CHI
+                                    TIẾT</a>
+                            </div>
+                        </div>
+                    </div>
+                    {/foreach}
+                    {/if}
+                </div>
+              {if isset($totalPages) && $totalPages > 1}
+                <div class="container-m pagination flex center-hor gap-10">
+                    {* ===== Previous ===== *}
+                    {if $page > 1}
+                        {assign var=prev value=$page-1}
+                        {if $prev == 1}
+                            <a href="{$slug}"
+                            class="btn-custom-fit text-center custom-item pagination-btn__custom bg-white">←</a>
+                        {else}
+                            <a href="{$slug}-page={$prev}"
+                            class="btn-custom-fit text-center custom-item pagination-btn__custom bg-white">←</a>
+                        {/if}
+                    {/if}
+                    {* ===== Tính khoảng hiển thị ===== *}
+                    {assign var=start value=$page-2}
+                    {assign var=end value=$page+2}
+                    {if $start < 1}
+                        {assign var=start value=1}
+                    {/if}
+                    {if $end > $totalPages}
+                        {assign var=end value=$totalPages}
+                    {/if}
+
+                    {* ===== Danh sách số trang ===== *}
+                    {section name=i start=$start loop=$end+1}
+                        {assign var=iPage value=$smarty.section.i.index}
+
+                        {if $iPage == 1}
+                            <a href="{$slug}"
+                            class="btn-custom-fit text-center custom-item pagination-btn__custom bg-white {if $page == 1}active{/if}">
+                                1
+                            </a>
+                        {else}
+                            <a href="{$slug}-page={$iPage}"
+                            class="btn-custom-fit text-center custom-item pagination-btn__custom bg-white {if $iPage == $page}active{/if}">
+                                {$iPage}
+                            </a>
+                        {/if}
+                    {/section}
+
+                    {* ===== Next ===== *}
+                    {if $page < $totalPages}
+                        {assign var=next value=$page+1}
+                        <a href="{$slug}-page={$next}"
+                        class="btn-custom-fit text-center custom-item pagination-btn__custom bg-white">→</a>
+                    {/if}
+                </div>
+                {/if}
+            </div>
+        </section>
+    </main>
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org/",
+        "@type": "Service",
+        "serviceType": "{$productCateInfo->getName()}",
+        "provider": {
+            "@type": "ProfessionalService",
+            "name": "{$estore->getName()}",
+            "url": "{$rootUrl|escape:'html'}"
+        },
+        "areaServed": "VN",
+        "description": "{if !empty($productCateInfo->getProperty('custom_captionSeo'))}{$productCateInfo->getProperty('custom_captionSeo')|strip_tags|escape:'html'}{else}{$estore->getProperty('custom_meta_description')|strip_tags|escape:'html'}{/if}",
+        "hasOfferCatalog": {
+            "@type": "OfferCatalog",
+            "name": "Danh mục giải pháp",
+            "itemListElement": [
+            {if $productCategoryList}
+                {foreach from=$productCategoryList item=category}
+                {
+                    "@type": "Offer",
+                    "itemOffered": {
+                        "@type": "Service",
+                        "name": "{$category->getName()}"
+                    }
+                }{if !$category@last},{/if}
+                {/foreach}
+            {/if}
+            ]
+        }
+    }
+    </script>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

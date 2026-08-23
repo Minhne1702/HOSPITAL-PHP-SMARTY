@@ -1,0 +1,210 @@
+<style>
+  .delete-header-wrap {
+    max-width: 560px;
+    margin: 28px auto 22px auto;
+  }
+
+  .delete-confirm-wrap {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  .delete-confirm-card {
+    background: #fff;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, .08);
+    padding: 42px 34px 38px;
+    text-align: center;
+  }
+
+  .delete-confirm-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: #fef2f2;
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+  }
+
+  .delete-confirm-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 14px;
+  }
+
+  .delete-confirm-name {
+    font-size: 16px;
+    font-weight: 700;
+    color: #475569;
+    margin-bottom: 4px;
+    word-break: break-word;
+  }
+
+  .delete-confirm-meta {
+    font-size: 15px;
+    color: #64748b;
+    margin-bottom: 28px;
+  }
+
+  .delete-confirm-desc {
+    max-width: 430px;
+    margin: 0 auto 30px;
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .delete-confirm-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-delete-confirm {
+    min-height: 44px;
+    padding: 0 22px;
+    border-radius: 10px;
+    border: none;
+    background: #ef4444;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all .15s ease;
+    box-shadow: 0 10px 20px rgba(239, 68, 68, .22);
+  }
+
+  .btn-delete-confirm:hover {
+    background: #dc2626;
+    transform: translateY(-1px);
+  }
+
+  .btn-delete-cancel {
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 10px;
+    border: 1px solid #bae6fd;
+    background: #fff;
+    color: #0284c7;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s ease;
+  }
+
+  .btn-delete-cancel:hover {
+    background: #f0f9ff;
+    border-color: #7dd3fc;
+  }
+
+  @media (max-width: 768px) {
+    .delete-header-wrap,
+    .delete-confirm-wrap {
+      max-width: 100%;
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .delete-confirm-card {
+      padding: 32px 20px;
+    }
+
+    .delete-confirm-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .btn-delete-confirm,
+    .btn-delete-cancel {
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="delete-header-wrap">
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title">
+        <i class="fa-solid fa-trash"></i>
+        Xóa ngày lễ
+      </h2>
+
+      <p class="page-subtitle">
+        Xóa chỉ chuyển ngày lễ vào thùng rác. Dữ liệu vẫn được giữ lại.
+      </p>
+    </div>
+
+    <div class="page-toolbar__right">
+      <a href="{$public_holiday_back_url|default:'/admin.php?op=clinic_admin&act=public-holidays&mod=list'}"
+         class="btn-admin-ghost">
+        <i class="fa-solid fa-arrow-left"></i>
+        Trở về
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="delete-confirm-wrap">
+  <div class="delete-confirm-card">
+
+    <div class="delete-confirm-icon">
+      <i class="fa-solid fa-calendar-xmark"></i>
+    </div>
+
+    <h3 class="delete-confirm-title">
+      Xác nhận xóa ngày lễ?
+    </h3>
+
+    <div class="delete-confirm-name">
+      {$item.title|escape}
+    </div>
+
+    <div class="delete-confirm-meta">
+      Ngày / tháng: {$item.date|escape}
+    </div>
+
+    <div class="delete-confirm-desc">
+      Sau khi xác nhận, ngày lễ này sẽ bị ẩn khỏi danh sách hoạt động
+      nhưng dữ liệu vẫn còn trong database và có thể khôi phục trong mục
+      <strong>Dọn rác</strong>.
+    </div>
+
+    <form method="post"
+          action="{$public_holiday_delete_action|default:'/admin.php?op=clinic_admin&act=public-holidays&mod=delete&id='|cat:$item.id|default:$id|default:0}">
+
+      <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+      <input type="hidden" name="id" value="{$id}">
+      <input type="hidden" name="confirm_delete" value="1">
+
+      <div class="delete-confirm-actions">
+        <button type="submit"
+                class="btn-delete-confirm"
+                 onclick="">
+          <i class="fa-solid fa-trash"></i>
+          Xác nhận xóa
+        </button>
+
+        <a href="{$public_holiday_back_url|default:'/admin.php?op=clinic_admin&act=public-holidays&mod=list'}"
+           class="btn-delete-cancel">
+          Hủy
+        </a>
+      </div>
+    </form>
+
+  </div>
+</div>

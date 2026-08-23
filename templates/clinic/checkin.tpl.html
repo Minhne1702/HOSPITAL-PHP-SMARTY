@@ -1,0 +1,846 @@
+{include file="layout/sidebar.tpl.html" page_title={$messages.clinic_checkin_title} active_page="checkin"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left"><h2 class="page-title"><i class="fa-solid fa-qrcode"></i> {$messages.clinic_checkin_title}</h2><p class="page-subtitle">{$messages.clinic_checkin_subtitle}</p></div>
+</div>
+
+{if $success_message}<div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message}</div>{/if}
+{if $error_message}<div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message}</div>{/if}
+<style>
+.checkin-layout {
+  display: grid;
+  grid-template-columns: minmax(360px, 42%) minmax(520px, 58%);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.checkin-left,
+.checkin-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@media (max-width: 1200px) {
+  .checkin-layout {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+<div class="checkin-layout">
+
+  <div class="checkin-left">
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3><i class="fa-solid fa-magnifying-glass"></i> {$messages.clinic_checkin_search_patient}</h3>
+    </div>
+
+    <div class="admin-card__body">
+      <form method="GET" action="/checkin" class="appt-form" id="checkin-search-form">
+        <input type="hidden" name="role" value="receptionist">
+        <input type="hidden" name="page" value="checkin">
+        <input type="hidden" name="search_only" value="1">
+
+        <div class="form-group">
+          <label>{$messages.clinic_checkin_search_label}</label>
+          <div class="input-icon-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="q" value="{$search_q|default:''}" placeholder="{$messages.clinic_checkin_search_placeholder}" autofocus>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-admin-primary">
+          <i class="fa-solid fa-search"></i> {$messages.clinic_checkin_search_btn}
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="checkin-search-result">
+    {if $found_patient}
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3><i class="fa-solid fa-hospital-user"></i> {$messages.clinic_checkin_patient_info}</h3>
+      </div>
+
+      <div class="admin-card__body">
+        <div class="checkin-patient-info">
+          <div class="table-avatar" style="width:60px;height:60px;font-size:22px;margin-bottom:.75rem">
+            {$found_patient.full_name|truncate:1:""}
+          </div>
+
+          <h3>{$found_patient.full_name}</h3>
+          <p class="text-muted">#{$found_patient.patient_code}</p>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1.5rem;margin-top:1rem;text-align:left">
+            <div class="emr-section">
+              <label>{$messages.clinic_checkin_dob}</label>
+              <p>{$found_patient.birthday|date_format:"%d/%m/%Y"|default:'—'}</p>
+            </div>
+
+            <div class="emr-section">
+              <label>{$messages.clinic_checkin_gender}</label>
+              <p>{if $found_patient.gender=='male'}{$messages.clinic_checkin_male}{else}{$messages.clinic_checkin_female}{/if}</p>
+            </div>
+
+            <div class="emr-section">
+              <label>{$messages.clinic_checkin_cccd}</label>
+              <p>{$found_patient.cccd|default:'—'}</p>
+            </div>
+
+            <div class="emr-section">
+              <label>{$messages.clinic_checkin_bhyt}</label>
+              <p>{$found_patient.bhyt_code|default:$messages.clinic_checkin_none}</p>
+            </div>
+          </div>
+
+          {if $found_patient.drug_allergies}
+          <div style="background:#fef2f2;border-left:3px solid var(--admin-danger);padding:.75rem;border-radius:8px;margin-top:.75rem">
+            <strong style="font-size:12px;color:var(--admin-danger)">
+              <i class="fa-solid fa-triangle-exclamation"></i> {$messages.clinic_checkin_drug_allergy_warning}
+            </strong>
+            <p style="font-size:13px;color:#991b1b;font-weight:500;margin-top:.25rem">
+              {$found_patient.drug_allergies}
+            </p>
+          </div>
+          {/if}
+        </div>
+
+        {if $found_appointment}
+        <div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:1rem;margin-top:1rem">
+          <p style="font-size:12px;font-weight:600;color:#0c4a6e;margin-bottom:.5rem">{$messages.clinic_checkin_appointment_label}</p>
+          <p><strong>{$found_appointment.doctor_name}</strong> — {$found_appointment.specialty}</p>
+          <p>{$found_appointment.date|date_format:"%d/%m/%Y"} {$messages.clinic_checkin_at_time} {$found_appointment.time}</p>
+        </div>
+        {/if}
+
+        <div style="background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:1rem;margin-top:1rem">
+          <p style="font-size:12px;font-weight:600;color:#155e75;margin-bottom:.35rem">{$messages.clinic_checkin_auto_classify}</p>
+          <p style="margin:0">
+            <strong>{$auto_priority_label|default:$messages.clinic_checkin_normal_priority}</strong>
+            {if $auto_priority_age neq ''} — {$auto_priority_age} {$messages.clinic_checkin_age_unit}{/if}
+          </p>
+        </div>
+
+        <form action="/ajax.php?op=clinic_checkin" method="POST" class="appt-form js-checkin-form" style="margin-top:1.25rem">
+          <input type="hidden" name="role" value="receptionist">
+          <input type="hidden" name="page" value="checkin">
+          <input type="hidden" name="action" value="checkin">
+          <input type="hidden" name="patient_id" value="{$found_patient.id}">
+          <input type="hidden" name="appointment_id" value="{$found_appointment.id|default:''}">
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>{$messages.clinic_checkin_priority_label}</label>
+              <input type="text" class="form-control" value="{$auto_priority_label|default:$messages.clinic_checkin_normal_priority}" readonly>
+            </div>
+
+            <div class="form-group">
+              <label>{$messages.clinic_checkin_symptoms_label}</label>
+              <input type="text" name="symptoms" placeholder="{$messages.clinic_checkin_symptoms_placeholder}">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>{$messages.clinic_checkin_doctor_label}</label>
+            <select name="doctor_id">
+              <option value="">{$messages.clinic_checkin_select_doctor}</option>
+              {foreach from=$doctors item=doc}
+              <option value="{$doc.id}" {if $found_appointment.doctor_id==$doc.id}selected{/if}>
+                {$doc.full_name} — {$doc.specialty}
+              </option>
+              {/foreach}
+            </select>
+          </div>
+
+          {if $found_appointment
+    && $found_appointment.is_today|default:0 == 1
+    && $found_appointment.can_checkin|default:0 == 1}
+
+<button type="submit" class="btn-admin-primary">
+  <i class="fa-solid fa-circle-check"></i>
+  {$messages.clinic_checkin_confirm_btn}
+</button>
+
+{elseif $found_appointment
+    && $found_appointment.status|default:'' == 'waiting_exam'}
+
+<button type="button"
+        class="btn-admin-secondary"
+        disabled
+        style="opacity:.65;cursor:not-allowed">
+  <i class="fa-solid fa-circle-check"></i>
+  Đã check-in
+</button>
+
+{else}
+
+<button type="button"
+        class="btn-admin-secondary"
+        disabled
+        title="Lịch hẹn không thể check-in"
+        style="opacity:.65;cursor:not-allowed">
+  <i class="fa-solid fa-lock"></i>
+  {$messages.clinic_checkin_confirm_btn}
+</button>
+
+{/if}
+        </form>
+      </div>
+    </div>
+
+    {elseif $search_q}
+    <div class="admin-card">
+      <div class="admin-card__body">
+        <div class="empty-state" style="padding:2rem">
+          <i class="fa-solid fa-user-xmark"></i>
+          <h3>{$messages.clinic_checkin_not_found}</h3>
+          <p>{$messages.clinic_checkin_no_result} "<strong>{$search_q}</strong>"</p>
+          <a href="/patient-new" class="btn-admin-primary" style="margin-top:1rem">
+            <i class="fa-solid fa-user-plus"></i> {$messages.clinic_checkin_create_profile}
+          </a>
+        </div>
+      </div>
+    </div>
+    {/if}
+  </div>
+</div>
+
+  <div class="checkin-right">
+    <div class="admin-card">
+      <div class="admin-card__header">
+        <h3><i class="fa-solid fa-list-check"></i> Danh sách đăng ký</h3>
+        <span class="tab-count tab-count--warning" id="pending-count">{$pending_count|default:0}</span>
+      </div>
+
+      <div class="admin-card__body">
+        <form method="GET" action="/checkin" class="filter-bar" id="checkin-filter-form" style="margin:0">
+          <input type="hidden" name="role" value="receptionist">
+          <input type="hidden" name="page" value="checkin">
+          <input type="hidden" name="checkin_status" id="checkin-status-input" value="{$checkin_filter.checkin_status|default:'not_checked'}">
+          <div class="filter-bar__group">
+            <input type="date" name="date" id="checkin-date-filter" value="{$checkin_filter.date|default:''}">
+            <button type="button" class="btn-admin-secondary" id="checkin-today-btn">
+              <i class="fa-solid fa-calendar-day"></i> Hôm nay
+            </button>
+            <button type="button" class="btn-admin-secondary" id="checkin-all-date-btn">
+              <i class="fa-solid fa-rotate-left"></i> Tất cả ngày
+            </button>
+          </div>
+        </form>
+
+        <div class="status-tabs" style="margin-top:1rem;margin-bottom:0">
+          <button type="button" class="status-tab js-checkin-status-tab {if $checkin_filter.checkin_status|default:'not_checked' == 'all'}active{/if}" data-status="all" style="border:0;cursor:pointer">
+            <i class="fa-solid fa-list"></i> Tất cả <span class="tab-count" id="checkin-count-all">{$checkin_counts.all|default:0}</span>
+          </button>
+          <button type="button" class="status-tab js-checkin-status-tab {if $checkin_filter.checkin_status|default:'not_checked' == 'not_checked'}active{/if}" data-status="not_checked" style="border:0;cursor:pointer">
+            <i class="fa-solid fa-clock"></i> Chưa check-in <span class="tab-count tab-count--warning" id="checkin-count-not-checked">{$checkin_counts.not_checked|default:0}</span>
+          </button>
+          <button type="button" class="status-tab js-checkin-status-tab {if $checkin_filter.checkin_status|default:'not_checked' == 'checked'}active{/if}" data-status="checked" style="border:0;cursor:pointer">
+            <i class="fa-solid fa-circle-check"></i> Đã check-in <span class="tab-count tab-count--success" id="checkin-count-checked">{$checkin_counts.checked|default:0}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-card__body p-0">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>{$messages.clinic_checkin_table_code}</th>
+              <th>{$messages.clinic_checkin_table_patient}</th>
+              <th>{$messages.clinic_checkin_table_doctor}</th>
+              <th>{$messages.clinic_checkin_table_time}</th>
+              <th>{$messages.clinic_checkin_table_contact}</th>
+              <th>{$messages.clinic_checkin_table_status}</th>
+              <th>{$messages.clinic_checkin_table_actions}</th>
+            </tr>
+          </thead>
+
+          <tbody id="pending-appointments-body">
+            {foreach from=$pending_appointments item=apt}
+            <tr>
+              <td><span class="code-tag">{$apt.code}</span></td>
+              <td>
+                <div class="table-user">
+                  <div class="table-avatar">{$apt.patient_name|truncate:1:""}</div>
+                  <div>
+                    <strong>{$apt.patient_name}</strong>
+                    <small>{$apt.patient_code}</small>
+                  </div>
+                </div>
+              </td>
+              <td>{$apt.doctor_name}<br><small class="text-muted">{$apt.specialty}</small></td>
+              <td><strong>{$apt.date|date_format:"%d/%m/%Y"}</strong><br><small>{$apt.time}</small></td>
+              <td><small>{$apt.patient_phone|default:'—'}</small></td>
+              <td><span class="badge badge--{$apt.status_meta.badge|default:'warning'}">{$apt.status_meta.label|default:$messages.clinic_checkin_status_pending}</span></td>
+              <td>
+                {if $apt.status_meta.can_checkin|default:1 == 1 && $apt.is_today|default:0 == 1}
+                <form method="POST" action="/ajax.php?op=clinic_checkin" class="js-checkin-form" style="margin:0">
+                  <input type="hidden" name="role" value="receptionist">
+                  <input type="hidden" name="page" value="checkin">
+                  <input type="hidden" name="action" value="approve">
+                  <input type="hidden" name="appointment_id" value="{$apt.id}">
+                  <input type="hidden" name="patient_id" value="{$apt.patient_id}">
+                  <input type="hidden" name="doctor_id" value="{$apt.doctor_id}">
+                  <button type="submit" class="action-btn action-btn--success" title="{$messages.clinic_checkin_approve_title}">
+                    <i class="fa-solid fa-circle-check"></i>
+                  </button>
+                </form>
+                {else}
+                <button type="button" class="action-btn" disabled title="Chỉ được check-in lịch trong ngày hôm nay" style="opacity:.55;cursor:not-allowed">
+                  <i class="fa-solid fa-lock"></i>
+                </button>
+                {/if}
+              </td>
+            </tr>
+            {foreachelse}
+            <tr><td colspan="7" class="table-empty">{$messages.clinic_checkin_no_pending}</td></tr>
+            {/foreach}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdEPzIbg4Tdo38onRXLBU1E2jAzFNacMU",
+    authDomain: "clinic-php.firebaseapp.com",
+    databaseURL: "https://clinic-php-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "clinic-php",
+    storageBucket: "clinic-php.firebasestorage.app",
+    messagingSenderId: "148145808371",
+    appId: "1:148145808371:web:977693dd2580e6a2bb2886",
+    measurementId: "G-MJKHSESBWQ"
+  };
+
+  if (firebaseConfig.apiKey && firebaseConfig.databaseURL) {
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const receptionistEventRef = ref(db, "clinic_events/appointments/receptionist");
+    let firstReceptionistEvent = true;
+
+    window.clinicEmitReceptionistCheckinEvent = function (payload) {
+      return set(receptionistEventRef, Object.assign({
+        type: "checkin_changed",
+        updated_at: Date.now()
+      }, payload || {}));
+    };
+
+    window.clinicEmitPatientAppointmentEvent = function (patientId, payload) {
+      if (!patientId) {
+        return Promise.resolve();
+      }
+
+      return set(ref(db, "clinic_events/appointments/patient_" + patientId), Object.assign({
+        type: "appointment_changed",
+        updated_at: Date.now()
+      }, payload || {}));
+    };
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderPendingAppointments(rows) {
+      const tbody = document.getElementById("pending-appointments-body");
+      const count = document.getElementById("pending-count");
+      if (!tbody) return;
+
+      const appointments = Array.isArray(rows) ? rows : [];
+      if (count) count.textContent = String(appointments.length);
+
+      if (!appointments.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Không có lịch nào đang chờ duyệt</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = appointments.map(function (apt) {
+        return '<tr>'
+          + '<td><span class="code-tag">' + escapeHtml(apt.code) + '</span></td>'
+          + '<td><div class="table-user"><div class="table-avatar">' + escapeHtml(String(apt.patient_name || "").slice(0, 1)) + '</div><div><strong>' + escapeHtml(apt.patient_name) + '</strong><small>' + escapeHtml(apt.patient_code) + '</small></div></div></td>'
+          + '<td>' + escapeHtml(apt.doctor_name) + '<br><small class="text-muted">' + escapeHtml(apt.specialty) + '</small></td>'
+          + '<td><strong>' + escapeHtml(apt.date_label || apt.date) + '</strong><br><small>' + escapeHtml(apt.time) + '</small></td>'
+          + '<td><small>' + escapeHtml(apt.patient_phone || "-") + '</small></td>'
+          + '<td><span class="badge badge--warning">Chờ duyệt</span></td>'
+          + '<td>' + (
+            (Number(apt.can_checkin || 0) === 1 && Number(apt.is_today || 0) === 1)
+            ? '<form method="POST" action="/ajax.php?op=clinic_checkin" class="js-checkin-form" style="margin:0">'
+              + '<input type="hidden" name="role" value="receptionist">'
+              + '<input type="hidden" name="page" value="checkin">'
+              + '<input type="hidden" name="action" value="approve">'
+              + '<input type="hidden" name="appointment_id" value="' + escapeHtml(apt.id) + '">'
+              + '<input type="hidden" name="patient_id" value="' + escapeHtml(apt.patient_id) + '">'
+              + '<input type="hidden" name="doctor_id" value="' + escapeHtml(apt.doctor_id) + '">'
+              + '<button type="submit" class="action-btn action-btn--success" title="Duyệt check-in"><i class="fa-solid fa-circle-check"></i></button>'
+              + '</form>' 
+            : '<button type="button" class="action-btn" disabled title="Chỉ được check-in lịch trong ngày hôm nay" style="opacity:.55;cursor:not-allowed"><i class="fa-solid fa-lock"></i></button>'
+          ) + '</td>'
+          + '</tr>';
+      }).join("");
+
+      if (window.clinicBindCheckinForms) {
+        window.clinicBindCheckinForms();
+      }
+    }
+
+    window.clinicFetchPendingCheckinAppointments = function () {
+      return fetch("/ajax.php?op=clinic_checkin&act=pending", {
+        credentials: "same-origin"
+      })
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            renderPendingAppointments(data.data || []);
+          }
+        });
+    };
+
+    function renderCheckinAppointments(rows) {
+      const tbody = document.getElementById("pending-appointments-body");
+      const count = document.getElementById("pending-count");
+      if (!tbody) return;
+
+      const appointments = Array.isArray(rows) ? rows : [];
+      if (count) count.textContent = String(appointments.length);
+
+      if (!appointments.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="table-empty">Không có lịch phù hợp với bộ lọc</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = appointments.map(function (apt) {
+        const statusBadge = apt.status_badge || "warning";
+        const statusLabel = apt.status_label || "Chưa check-in";
+        const canCheckin =
+          Number(apt.can_checkin || 0) === 1 &&
+          Number(apt.is_today || 0) === 1;
+
+        const actionHtml = canCheckin
+          ? '<form method="POST" action="/ajax.php?op=clinic_checkin" class="js-checkin-form" style="margin:0">'
+            + '<input type="hidden" name="role" value="receptionist">'
+            + '<input type="hidden" name="page" value="checkin">'
+            + '<input type="hidden" name="action" value="approve">'
+            + '<input type="hidden" name="appointment_id" value="' + escapeHtml(apt.id) + '">'
+            + '<input type="hidden" name="patient_id" value="' + escapeHtml(apt.patient_id) + '">'
+            + '<input type="hidden" name="doctor_id" value="' + escapeHtml(apt.doctor_id) + '">'
+            + '<button type="submit" class="action-btn action-btn--success" title="Duyệt check-in">'
+            + '<i class="fa-solid fa-circle-check"></i>'
+            + '</button>'
+            + '</form>'
+          : '<button type="button" class="action-btn" disabled title="Chỉ được check-in lịch trong ngày hôm nay" style="opacity:.55;cursor:not-allowed"><i class="fa-solid fa-lock"></i></button>';
+
+        return '<tr>'
+          + '<td><span class="code-tag">' + escapeHtml(apt.code) + '</span></td>'
+          + '<td><div class="table-user"><div class="table-avatar">' + escapeHtml(String(apt.patient_name || "").slice(0, 1)) + '</div><div><strong>' + escapeHtml(apt.patient_name) + '</strong><small>' + escapeHtml(apt.patient_code) + '</small></div></div></td>'
+          + '<td>' + escapeHtml(apt.doctor_name) + '<br><small class="text-muted">' + escapeHtml(apt.specialty) + '</small></td>'
+          + '<td><strong>' + escapeHtml(apt.date_label || apt.date) + '</strong><br><small>' + escapeHtml(apt.time) + '</small></td>'
+          + '<td><small>' + escapeHtml(apt.patient_phone || "-") + '</small></td>'
+          + '<td><span class="badge badge--' + escapeHtml(statusBadge) + '">' + escapeHtml(statusLabel) + '</span></td>'
+          + '<td>' + actionHtml + '</td>'
+          + '</tr>';
+      }).join("");
+
+      if (window.clinicBindCheckinForms) {
+        window.clinicBindCheckinForms();
+      }
+    }
+
+    window.clinicFetchPendingCheckinAppointments = function () {
+      const statusInput = document.getElementById("checkin-status-input");
+      const dateInput = document.getElementById("checkin-date-filter");
+      const params = new URLSearchParams({
+        op: "clinic_checkin",
+        act: "pending",
+        checkin_status: statusInput ? (statusInput.value || "not_checked") : "not_checked"
+      });
+      if (dateInput && dateInput.value) {
+        params.set("date", dateInput.value);
+      }
+
+      return fetch("/ajax.php?" + params.toString(), {
+        credentials: "same-origin"
+      })
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          if (data && data.success) {
+            renderCheckinAppointments(data.data || []);
+            if (data.counts) {
+              const allCount = document.getElementById("checkin-count-all");
+              const notCheckedCount = document.getElementById("checkin-count-not-checked");
+              const checkedCount = document.getElementById("checkin-count-checked");
+              if (allCount) allCount.textContent = String(data.counts.all || 0);
+              if (notCheckedCount) notCheckedCount.textContent = String(data.counts.not_checked || 0);
+              if (checkedCount) checkedCount.textContent = String(data.counts.checked || 0);
+            }
+          }
+        });
+    };
+
+    document.querySelectorAll(".js-checkin-status-tab").forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        const status = tab.getAttribute("data-status") || "not_checked";
+        const input = document.getElementById("checkin-status-input");
+        if (input) input.value = status;
+        document.querySelectorAll(".js-checkin-status-tab").forEach(function (item) {
+          item.classList.toggle("active", item === tab);
+        });
+        window.clinicFetchPendingCheckinAppointments();
+      });
+    });
+
+    const dateFilter = document.getElementById("checkin-date-filter");
+    if (dateFilter) {
+      dateFilter.addEventListener("change", function () {
+        window.clinicFetchPendingCheckinAppointments();
+      });
+    }
+const todayBtn = document.getElementById("checkin-today-btn");
+if (todayBtn) {
+  todayBtn.addEventListener("click", function () {
+    const dateInput = document.getElementById("checkin-date-filter");
+    if (dateInput) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      dateInput.value = yyyy + "-" + mm + "-" + dd;
+    }
+
+    if (window.clinicFetchPendingCheckinAppointments) {
+      window.clinicFetchPendingCheckinAppointments();
+    }
+  });
+}
+
+const allDateBtn = document.getElementById("checkin-all-date-btn");
+if (allDateBtn) {
+  allDateBtn.addEventListener("click", function () {
+    const dateInput = document.getElementById("checkin-date-filter");
+    if (dateInput) {
+      dateInput.value = "";
+    }
+
+    if (window.clinicFetchPendingCheckinAppointments) {
+      window.clinicFetchPendingCheckinAppointments();
+    }
+  });
+}
+    onValue(receptionistEventRef, function () {
+      if (firstReceptionistEvent) {
+        firstReceptionistEvent = false;
+        return;
+      }
+
+      window.clinicFetchPendingCheckinAppointments();
+    });
+    const checkinFilterForm = document.getElementById("checkin-filter-form");
+if (checkinFilterForm) {
+  checkinFilterForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (window.clinicFetchPendingCheckinAppointments) {
+      window.clinicFetchPendingCheckinAppointments();
+    }
+  });
+}
+  }
+</script>
+
+<script>
+var msg_checkin_error_approve =
+  '{$messages.clinic_checkin_js_error_approve|default:"Không thể xác nhận check-in. Vui lòng thử lại."|escape:"javascript"}';
+
+var msg_checkin_error_connect =
+  '{$messages.clinic_checkin_js_error_connect|default:"Không thể kết nối máy chủ. Vui lòng thử lại."|escape:"javascript"}';
+
+{literal}
+window.clinicBindCheckinForms = function () {
+  document
+    .querySelectorAll('.js-checkin-form:not([data-checkin-bound="1"])')
+    .forEach(function (form) {
+      form.setAttribute('data-checkin-bound', '1');
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+
+        var submitBtn = form.querySelector('button[type="submit"]');
+        var originalHtml = submitBtn ? submitBtn.innerHTML : '';
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML =
+            '<i class="fa-solid fa-spinner fa-spin"></i>';
+        }
+
+        fetch(form.getAttribute('action') || window.location.href, {
+          method: 'POST',
+          body: new FormData(form),
+          credentials: 'same-origin'
+        })
+          .then(function (response) {
+            return response.text().then(function (text) {
+              var data = null;
+
+              try {
+                data = text ? JSON.parse(text) : null;
+              } catch (e) {
+                throw new Error(text || msg_checkin_error_connect);
+              }
+
+              if (!response.ok) {
+                throw new Error(
+                  data && data.message
+                    ? data.message
+                    : text || 'HTTP ' + response.status
+                );
+              }
+
+              return data;
+            });
+          })
+          .then(function (data) {
+            if (!data || !data.success) {
+              throw new Error(
+                data && data.message
+                  ? data.message
+                  : msg_checkin_error_approve
+              );
+            }
+
+            var patientInput =
+              form.querySelector('input[name="patient_id"]');
+
+            var appointmentInput =
+              form.querySelector('input[name="appointment_id"]');
+
+            var patientId =
+              patientInput ? patientInput.value : '';
+
+            var appointmentId =
+              appointmentInput ? appointmentInput.value : '';
+
+            var emitPatient =
+              window.clinicEmitPatientAppointmentEvent ||
+              function () {
+                return Promise.resolve();
+              };
+
+            var emitReceptionist =
+              window.clinicEmitReceptionistCheckinEvent ||
+              function () {
+                return Promise.resolve();
+              };
+
+            return Promise.all([
+              emitPatient(patientId, {
+                type: 'appointment_checkin_approved',
+                appointment_id: appointmentId,
+                status: 'waiting_exam'
+              }),
+
+              emitReceptionist({
+                type: 'appointment_checkin_approved',
+                appointment_id: appointmentId,
+                patient_id: patientId,
+                status: 'waiting_exam'
+              })
+            ])
+              .catch(function (firebaseError) {
+                /*
+                 * Firebase lỗi không được làm check-in thất bại,
+                 * vì dữ liệu phía máy chủ đã xử lý thành công.
+                 */
+                console.error(
+                  'Không thể gửi sự kiện realtime:',
+                  firebaseError
+                );
+              })
+              .then(function () {
+                /*
+                 * Ưu tiên URL redirect do AJAX trả về:
+                 * /checkin?approved=1&code=...&q=...
+                 */
+                if (data.redirect) {
+                  window.location.href = data.redirect;
+                  return;
+                }
+
+                /*
+                 * Dự phòng khi backend chưa trả redirect.
+                 */
+                var bookingCode = '';
+
+                if (
+                  data.data &&
+                  data.data.booking_code
+                ) {
+                  bookingCode = data.data.booking_code;
+                }
+
+                var queueNumber =
+                  data.queue_number ||
+                  (
+                    data.data &&
+                    data.data.queue_number
+                      ? data.data.queue_number
+                      : 0
+                  );
+
+                var redirectUrl =
+  '/checkin?approved=1'
+  + '&code='
+  + encodeURIComponent(bookingCode)
+  + '&queue_no='
+  + encodeURIComponent(queueNumber)
+
+                window.location.href = redirectUrl;
+              });
+          })
+          .catch(function (error) {
+            alert(
+              error && error.message
+                ? error.message
+                : msg_checkin_error_connect
+            );
+          })
+          .finally(function () {
+            /*
+             * Nếu đã chuyển trang thì đoạn này không ảnh hưởng.
+             * Nếu xảy ra lỗi thì nút được mở lại để thử tiếp.
+             */
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalHtml;
+            }
+          });
+      });
+    });
+};
+
+
+/* =========================================================
+   TÌM KIẾM BỆNH NHÂN KHÔNG TẢI LẠI TOÀN TRANG
+========================================================= */
+
+var checkinSearchForm =
+  document.getElementById('checkin-search-form');
+
+if (checkinSearchForm) {
+  checkinSearchForm.addEventListener(
+    'submit',
+    function (event) {
+      event.preventDefault();
+
+      var input =
+        checkinSearchForm.querySelector('input[name="q"]');
+
+      var q =
+        input ? input.value.trim() : '';
+
+      var resultBox =
+        document.getElementById('checkin-search-result');
+
+      if (!q) {
+        if (resultBox) {
+          resultBox.innerHTML = '';
+        }
+
+        return;
+      }
+
+      var searchBtn =
+        checkinSearchForm.querySelector(
+          'button[type="submit"]'
+        );
+
+      var searchBtnOriginalHtml =
+        searchBtn ? searchBtn.innerHTML : '';
+
+      if (searchBtn) {
+        searchBtn.disabled = true;
+        searchBtn.innerHTML =
+          '<i class="fa-solid fa-spinner fa-spin"></i> Đang tìm...';
+      }
+
+      fetch(
+        '/checkin?role=receptionist'
+        + '&page=checkin'
+        + '&search_only=1'
+        + '&q='
+        + encodeURIComponent(q),
+        {
+          credentials: 'same-origin'
+        }
+      )
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error(
+              'Không thể tìm kiếm bệnh nhân.'
+            );
+          }
+
+          return response.text();
+        })
+        .then(function (html) {
+          var parser = new DOMParser();
+
+          var doc =
+            parser.parseFromString(
+              html,
+              'text/html'
+            );
+
+          var newResult =
+            doc.getElementById(
+              'checkin-search-result'
+            );
+
+          if (newResult && resultBox) {
+            resultBox.innerHTML =
+              newResult.innerHTML;
+          }
+
+          /*
+           * Nội dung form vừa được chèn bằng innerHTML,
+           * nên phải bind lại sự kiện check-in.
+           */
+          if (window.clinicBindCheckinForms) {
+            window.clinicBindCheckinForms();
+          }
+        })
+        .catch(function (error) {
+          alert(
+            error && error.message
+              ? error.message
+              : msg_checkin_error_connect
+          );
+        })
+        .finally(function () {
+          if (searchBtn) {
+            searchBtn.disabled = false;
+            searchBtn.innerHTML =
+              searchBtnOriginalHtml;
+          }
+        });
+    }
+  );
+}
+
+
+/* Bind lần đầu khi trang vừa tải */
+window.clinicBindCheckinForms();
+
+{/literal}
+</script>
+
+{include file="layout/footer.tpl.html"}

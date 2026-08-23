@@ -1,0 +1,438 @@
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_inventory_page_title|default:'Tồn kho thuốc' active_page="inventory"}
+
+<style>
+  .inventory-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .inventory-filter-row {
+    display: grid;
+    grid-template-columns: 1fr 220px 220px auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .inventory-search {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid #dbe4ee;
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
+
+  .inventory-search i {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .inventory-search input {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 13px;
+    color: #334155;
+    min-width: 0;
+  }
+
+  .inventory-select {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #dbe4ee;
+    border-radius: 10px;
+    background: #fff;
+    color: #334155;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  .inventory-filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .inventory-filter-btn {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1100px) {
+    .inventory-filter-row {
+      grid-template-columns: 1fr;
+    }
+
+    .inventory-filter-actions {
+      flex-wrap: wrap;
+    }
+  }
+  .table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.table-actions .action-btn,
+.table-actions .btn-admin-primary,
+.table-actions .btn-admin-secondary {
+  flex-shrink: 0;
+}
+
+.admin-table td:last-child {
+  white-space: nowrap;
+}
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-boxes-stacking"></i>
+      {$messages.clinic_inventory_page_title|default:'Tồn kho thuốc'}
+    </h2>
+    <p class="page-subtitle">
+      {$messages.clinic_inventory_subtitle|default:'Theo dõi tồn kho, thuốc sắp hết và thuốc gần hết hạn.'}
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="/stock-in" class="btn-admin-primary">
+      <i class="fa-solid fa-truck-ramp-box"></i>
+      {$messages.clinic_inventory_stock_in|default:'Nhập kho'}
+    </a>
+  </div>
+</div>
+
+{if $stats.low_stock|default:0 > 0}
+<div class="alert alert--warning mb-1">
+  <i class="fa-solid fa-triangle-exclamation"></i>
+  <strong>{$stats.low_stock|default:0}</strong>
+  {$messages.clinic_inventory_low_stock_msg|default:'thuốc sắp hết hàng.'}
+  <a href="/low-stock">{$messages.clinic_inventory_view_now|default:'Xem ngay'}</a>
+</div>
+{/if}
+
+{if $stats.expiring|default:0 > 0}
+<div class="alert alert--danger mb-1">
+  <i class="fa-regular fa-calendar-xmark"></i>
+  <strong>{$stats.expiring|default:0}</strong>
+  {$messages.clinic_inventory_expiring_msg|default:'thuốc sắp hết hạn.'}
+  <a href="/expiring">{$messages.clinic_inventory_view_now|default:'Xem ngay'}</a>
+</div>
+{/if}
+{if isset($inventory_detail) && $inventory_detail}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__header" style="display:flex;align-items:center;justify-content:space-between;gap:1rem">
+    <h3>
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      Lịch sử nhập kho
+    </h3>
+
+    <a href="/inventory" class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại tồn kho
+    </a>
+  </div>
+
+  <div class="admin-card__body">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+      <div>
+        <small class="text-muted">Tên thuốc</small>
+        <p style="font-weight:700;margin:.35rem 0 0 0">{$inventory_detail.name|default:'—'}</p>
+      </div>
+
+      <div>
+        <small class="text-muted">Hàm lượng</small>
+        <p style="font-weight:700;margin:.35rem 0 0 0">{$inventory_detail.active_ingredient|default:'—'}</p>
+      </div>
+
+      <div>
+        <small class="text-muted">Đơn vị</small>
+        <p style="font-weight:700;margin:.35rem 0 0 0">{$inventory_detail.unit|default:'—'}</p>
+      </div>
+
+      <div>
+        <small class="text-muted">Tổng tồn</small>
+        <p style="font-weight:700;margin:.35rem 0 0 0;color:#0284c7">{$inventory_detail.total_qty|default:0}</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Mã lô</th>
+          <th>Ngày nhập</th>
+          <th>Hạn sử dụng</th>
+          <th>Số lượng</th>
+          <th>Ngày tạo</th>
+          <th>Cập nhật</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$inventory_logs|default:[] item=log}
+        <tr>
+          <td>
+            <span class="code-tag">{$log.batch_number|default:'—'}</span>
+          </td>
+
+          <td>
+            {if $log.import_date|default:'' && $log.import_date neq '0000-00-00'}
+              {$log.import_date|date_format:"%d/%m/%Y"}
+            {else}
+              —
+            {/if}
+          </td>
+
+          <td>
+            {if $log.expiry_date|default:'' && $log.expiry_date neq '0000-00-00'}
+              {$log.expiry_date|date_format:"%d/%m/%Y"}
+            {else}
+              —
+            {/if}
+          </td>
+
+          <td>
+            <span class="badge badge--blue">{$log.quantity|default:0}</span>
+          </td>
+
+          <td>
+            {if $log.created_at|default:''}
+              {$log.created_at|date_format:"%H:%M %d/%m/%Y"}
+            {else}
+              —
+            {/if}
+          </td>
+
+          <td>
+            {if $log.updated_at|default:''}
+              {$log.updated_at|date_format:"%H:%M %d/%m/%Y"}
+            {else}
+              —
+            {/if}
+          </td>
+        </tr>
+
+        {foreachelse}
+        <tr>
+          <td colspan="6" class="table-empty">
+            Chưa có lịch sử nhập kho cho thuốc này.
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+{else}
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/inventory" class="inventory-filter">
+      <div class="inventory-filter-row">
+
+        <div class="inventory-search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text"
+                 name="q"
+                 placeholder="{$messages.clinic_inventory_search_placeholder|default:'Tìm tên thuốc, mã thuốc, hoạt chất...'}"
+                 value="{$filter.q|default:''}">
+        </div>
+
+        <select name="category" class="inventory-select">
+          <option value="">
+            {$messages.clinic_inventory_all_categories|default:'Tất cả danh mục'}
+          </option>
+
+          {foreach from=$drug_categories|default:[] item=cat}
+          <option value="{$cat.id|default:$cat.id|default:0}"
+            {if $filter.category|default:0 == ($cat.id|default:$cat.id|default:0)}selected{/if}>
+            {$cat.name|default:'—'}
+          </option>
+          {/foreach}
+        </select>
+
+        <select name="stock_status" class="inventory-select">
+          <option value="">
+            {$messages.clinic_inventory_all_stock|default:'Tất cả trạng thái'}
+          </option>
+          <option value="ok" {if $filter.stock_status|default:'' == 'ok'}selected{/if}>
+            {$messages.clinic_inventory_stock_ok|default:'Tồn kho ổn'}
+          </option>
+          <option value="low" {if $filter.stock_status|default:'' == 'low'}selected{/if}>
+            {$messages.clinic_inventory_stock_low|default:'Sắp hết'}
+          </option>
+          <option value="out" {if $filter.stock_status|default:'' == 'out'}selected{/if}>
+            {$messages.clinic_inventory_out_of_stock|default:'Hết hàng'}
+          </option>
+          <option value="expiring" {if $filter.stock_status|default:'' == 'expiring'}selected{/if}>
+            {$messages.clinic_inventory_expiring_soon|default:'Sắp hết hạn'}
+          </option>
+        </select>
+
+        <div class="inventory-filter-actions">
+          <button type="submit" class="btn-admin-secondary inventory-filter-btn">
+            <i class="fa-solid fa-filter"></i>
+            {$messages.clinic_inventory_filter|default:'Lọc'}
+          </button>
+
+          {if $filter.q|default:'' neq '' || $filter.category|default:0 > 0 || $filter.stock_status|default:'' neq ''}
+          <a href="/inventory" class="btn-admin-secondary inventory-filter-btn" style="color:#64748b">
+            <i class="fa-solid fa-xmark"></i>
+            Xóa lọc
+          </a>
+          {/if}
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_inventory_drug_name|default:'Tên thuốc'}</th>
+          <th>{$messages.clinic_inventory_active_ingredient|default:'Hoạt chất'}</th>
+          <th>{$messages.clinic_inventory_category|default:'Danh mục'}</th>
+          <th>{$messages.clinic_inventory_dosage_form|default:'Dạng bào chế'}</th>
+          <th>{$messages.clinic_inventory_unit|default:'Đơn vị'}</th>
+          <th>{$messages.clinic_inventory_stock_qty|default:'Tồn kho'}</th>
+          <th>{$messages.clinic_inventory_expiry_date|default:'Hạn dùng'}</th>
+          <th>{$messages.clinic_inventory_warning|default:'Cảnh báo'}</th>
+          <th>{$messages.clinic_inventory_actions|default:'Thao tác'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$drugs|default:[] item=drug}
+        <tr>
+          <td>
+            <strong>{$drug.name|default:'—'}</strong><br>
+            <small class="text-muted">
+              {$messages.clinic_inventory_lot_label|default:'Lô:'}
+              {$drug.lot_number|default:'—'}
+            </small>
+          </td>
+
+          <td class="text-muted">
+            {$drug.active_ingredient|default:'—'}
+          </td>
+
+          <td>
+            {$drug.category_name|default:'—'}
+          </td>
+
+          <td>
+            {$drug.dosage_form|default:'—'}
+          </td>
+
+          <td>
+            {$drug.unit|default:'—'}
+          </td>
+
+          <td>
+            {if $drug.stock_qty|default:0 <= 0}
+              <span class="badge badge--danger">
+                {$messages.clinic_inventory_out_of_stock|default:'Hết hàng'}
+              </span>
+            {elseif $drug.stock_qty|default:0 <= $drug.min_qty|default:0}
+              <span class="badge badge--warning">
+                {$drug.stock_qty|default:0} {$messages.clinic_inventory_low_suffix|default:'sắp hết'}
+              </span>
+            {else}
+              <span class="badge badge--success">
+                {$drug.stock_qty|default:0}
+              </span>
+            {/if}
+          </td>
+
+          <td>
+            {if $drug.expiry_date|default:'' && $drug.expiry_date neq '0000-00-00'}
+              <span class="{if $drug.is_expiring|default:0}text-danger{else}text-muted{/if}" style="font-size:12px">
+                {$drug.expiry_date|date_format:"%d/%m/%Y"}
+              </span>
+            {else}
+              <span class="text-muted">—</span>
+            {/if}
+          </td>
+
+          <td>
+            {if $drug.stock_qty|default:0 <= 0}
+              <span class="badge badge--danger" style="font-size:11px">
+                {$messages.clinic_inventory_out_of_stock|default:'Hết hàng'}
+              </span>
+            {elseif $drug.stock_qty|default:0 <= $drug.min_qty|default:0}
+              <span class="badge badge--warning" style="font-size:11px">
+                {$messages.clinic_inventory_stock_low|default:'Sắp hết'}
+              </span>
+            {elseif $drug.is_expiring|default:0}
+              <span class="badge badge--danger" style="font-size:11px">
+                {$messages.clinic_inventory_near_expiry|default:'Gần hết hạn'}
+              </span>
+            {else}
+              <span class="badge badge--success" style="font-size:11px">
+                {$messages.clinic_inventory_ok|default:'Ổn'}
+              </span>
+            {/if}
+          </td>
+
+          <td>
+            <div class="table-actions">
+              {if $can_edit|default:0}
+              <a href="/stock-in?drug_id={$drug._id|default:$drug.id|default:''}"
+                 class="action-btn"
+                 title="{$messages.clinic_inventory_add_stock|default:'Nhập thêm'}">
+                <i class="fa-solid fa-plus"></i>
+              </a>
+
+              <a href="/inventory?action=view&amp;id={$drug._id|default:$drug.id|default:''}"
+                 class="action-btn"
+                 title="{$messages.clinic_inventory_history|default:'Lịch sử'}">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </a>
+              {/if}
+            </div>
+          </td>
+        </tr>
+
+        {foreachelse}
+        <tr>
+          <td colspan="9" class="table-empty">
+            {$messages.clinic_inventory_no_data|default:'Không có dữ liệu tồn kho.'}
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+{/if}
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}

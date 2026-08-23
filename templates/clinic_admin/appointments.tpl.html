@@ -1,0 +1,436 @@
+﻿{include file="layout/sidebar.tpl.html" page_title="Quản lý lịch hẹn" active_page="appointments"}
+
+{if $admin_clinic_action == 'add'}
+  {include file="appointmentsadd.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'edit'}
+  {include file="appointmentsedit.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'delete'}
+  {include file="appointmentsdelete.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'cleantrash'}
+  {include file="appointmentscleantrash.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{else}
+
+<style>
+.status-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.status-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  font-size: .84rem;
+  font-weight: 500;
+  color: #64748b;
+  background: #fff;
+  text-decoration: none;
+  transition: all .2s;
+}
+
+.status-tab:hover {
+  border-color: #0ea5e9;
+  color: #0ea5e9;
+  transform: translateY(-1px);
+}
+
+.status-tab.active {
+  background: #0ea5e9;
+  color: #fff;
+  border-color: #0ea5e9;
+}
+
+.tab-count {
+  font-size: .72rem;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #64748b;
+  padding: 2px 8px;
+  border-radius: 20px;
+  min-width: 22px;
+  text-align: center;
+}
+
+.status-tab.active .tab-count {
+  background: rgba(255,255,255,.25);
+  color: #fff;
+}
+
+.tab-count--warning {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.tab-count--blue {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+
+.tab-count--success {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.tab-count--danger {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.apt-filter-grid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.apt-filter-grid select,
+.apt-filter-grid input[type="date"] {
+  height: 40px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: .85rem;
+  font-family: inherit;
+  color: #334155;
+  outline: none;
+  background: #fff;
+}
+
+.apt-filter-grid select:focus,
+.apt-filter-grid input:focus {
+  border-color: #7dd3fc;
+  box-shadow: 0 0 0 3px rgba(14,165,233,.08);
+}
+
+.apt-search-input {
+  flex: 4;
+  min-width: 420px;
+}
+
+.table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
+
+.table-actions .act-btn {
+  width: 33px;
+  height: 33px;
+  flex: 0 0 33px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .85rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #64748b;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.table-actions .act-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.table-actions .act-btn--view:hover {
+  background: #e0f2fe;
+  border-color: #7dd3fc;
+  color: #0284c7;
+}
+
+.table-actions .act-btn--ok:hover {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+  color: #059669;
+}
+
+.table-actions .act-btn--del:hover {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.admin-table thead th {
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .apt-search-input {
+    min-width: 100%;
+  }
+
+  .apt-filter-grid {
+    align-items: stretch;
+  }
+
+  .apt-filter-grid select,
+  .apt-filter-grid input[type="date"],
+  .apt-filter-grid button,
+  .apt-filter-grid a {
+    width: 100%;
+  }
+}
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-calendar-check"></i>
+      Quản lý lịch hẹn
+    </h2>
+    <p class="page-subtitle">
+      Theo dõi và quản lý tất cả lịch hẹn khám
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    {if $can_add}
+    <a href="/admin.php?op=clinic_admin&act=appointments&mod=add" class="btn-admin-primary">
+      <i class="fa-solid fa-plus"></i>
+      Tạo lịch hẹn
+    </a>
+    {/if}
+  </div>
+</div>
+
+{if $success_message|default:''}
+  <div class="alert alert--success">
+    <i class="fa-solid fa-circle-check"></i>
+    {$success_message}
+  </div>
+{/if}
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    {$error_message}
+  </div>
+{/if}
+
+<div class="status-tabs">
+  {assign var="cur_status" value=$filter.status|default:''}
+
+  <a href="/admin.php?op=clinic_admin&act=appointments&mod=list"
+     class="status-tab {if $cur_status == ''}active{/if}">
+    Tất cả
+    <span class="tab-count">{$count.all|default:0}</span>
+  </a>
+
+  <a href="/admin.php?op=clinic_admin&act=appointments&mod=list&status=pending"
+     class="status-tab {if $cur_status == 'pending'}active{/if}">
+    Chờ xác nhận
+    <span class="tab-count tab-count--warning">{$count.pending|default:0}</span>
+  </a>
+
+  <a href="/admin.php?op=clinic_admin&act=appointments&mod=list&status=confirmed"
+     class="status-tab {if $cur_status == 'confirmed'}active{/if}">
+    Đã xác nhận
+    <span class="tab-count tab-count--blue">{$count.confirmed|default:0}</span>
+  </a>
+
+  <a href="/admin.php?op=clinic_admin&act=appointments&mod=list&status=completed"
+     class="status-tab {if $cur_status == 'completed'}active{/if}">
+    Hoàn thành
+    <span class="tab-count tab-count--success">{$count.completed|default:0}</span>
+  </a>
+
+  <a href="/admin.php?op=clinic_admin&act=appointments&mod=list&status=cancelled"
+     class="status-tab {if $cur_status == 'cancelled'}active{/if}">
+    Đã hủy
+    <span class="tab-count tab-count--danger">{$count.cancelled|default:0}</span>
+  </a>
+</div>
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/admin.php" class="filter-bar">
+      <input type="hidden" name="op" value="clinic_admin">
+      <input type="hidden" name="act" value="appointments">
+      <input type="hidden" name="mod" value="list">
+
+      <div class="filter-bar__group apt-filter-grid">
+        <div class="filter-input apt-search-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="text"
+            name="q"
+            placeholder="Tên bệnh nhân, mã lịch..."
+            value="{$filter.q|default:''|escape}">
+        </div>
+
+        <input
+          type="date"
+          name="date_from"
+          value="{$filter.date_from|default:''|escape}"
+          title="Từ ngày">
+
+        <input
+          type="date"
+          name="date_to"
+          value="{$filter.date_to|default:''|escape}"
+          title="Đến ngày">
+
+        <select name="doctor_id">
+          <option value="">Tất cả bác sĩ</option>
+          {foreach from=$doctors item=doc}
+            <option value="{$doc.id}" {if $filter.doctor_id|default:0 == $doc.id}selected{/if}>
+              {$doc.full_name|escape}
+            </option>
+          {/foreach}
+        </select>
+
+        <button type="submit" class="btn-admin-secondary">
+          <i class="fa-solid fa-filter"></i>
+          Lọc
+        </button>
+
+        <a href="/admin.php?op=clinic_admin&act=appointments&mod=list" class="btn-admin-ghost">
+          Xóa lọc
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Mã lịch</th>
+          <th>Bệnh nhân</th>
+          <th>Bác sĩ</th>
+          <th>Chuyên khoa</th>
+          <th>Ngày giờ</th>
+          <th>Hình thức</th>
+          <th>Trạng thái</th>
+          <th style="width:120px">Thao tác</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$appointments item=apt}
+          <tr>
+            <td>
+              <span class="code-tag">{$apt.code|escape}</span>
+            </td>
+
+            <td>
+              <div class="table-user">
+                <div class="table-avatar">
+                  {$apt.patient_name|truncate:1:""|escape:'html'}
+                </div>
+
+                <div>
+                  <strong>{$apt.patient_name|escape:'html'}</strong>
+                  <small>{$apt.patient_phone|escape:'html'}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              {$apt.doctor_name|escape}
+            </td>
+
+            <td>
+              {$apt.specialty|escape}
+            </td>
+
+            <td>
+              <strong>{$apt.date|date_format:"%d/%m/%Y"}</strong>
+              <small class="text-muted">{$apt.time|escape}</small>
+            </td>
+
+            <td>
+              {if $apt.type == 'online'}
+                <span class="badge badge--blue">
+                  <i class="fa-solid fa-video"></i>
+                  Online
+                </span>
+              {else}
+                <span class="badge badge--neutral">
+                  <i class="fa-solid fa-hospital"></i>
+                  Trực tiếp
+                </span>
+              {/if}
+            </td>
+
+            <td>
+              {if $apt.status == 'pending'}
+                <span class="badge badge--warning">Chờ xác nhận</span>
+              {elseif $apt.status == 'confirmed'}
+                <span class="badge badge--blue">Đã xác nhận</span>
+              {elseif $apt.status == 'completed'}
+                <span class="badge badge--success">Hoàn thành</span>
+              {elseif $apt.status == 'cancelled'}
+                <span class="badge badge--danger">Đã hủy</span>
+              {else}
+                <span class="badge badge--neutral">{$apt.status|escape}</span>
+              {/if}
+            </td>
+
+            <td style="white-space:nowrap;">
+              <div class="table-actions">
+
+                {if $can_edit}
+                <a href="/admin.php?op=clinic_admin&act=appointments&mod=edit&id={$apt.id}"
+                   class="act-btn act-btn--view"
+                   title="Xem / sửa">
+                  <i class="fa-solid fa-eye"></i>
+                </a>
+                {/if}
+
+                {if $apt.status == 'pending'}
+                  <a href="/admin.php?op=clinic_admin&act=appointments&mod=list&action=confirm&id={$apt.id}"
+                     class="act-btn act-btn--ok"
+                     title="Xác nhận"
+                      onclick="">
+                    <i class="fa-solid fa-check"></i>
+                  </a>
+                {/if}
+
+                {if $can_delete && $apt.status != 'cancelled'}
+                  <a href="/admin.php?op=clinic_admin&act=appointments&mod=delete&id={$apt.id}"
+                  class="act-btn act-btn--del"
+                  title="Hủy lịch">
+                  <i class="fa-solid fa-ban"></i>
+                </a>
+                {/if}
+
+              </div>
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="8" class="table-empty">
+              Không có lịch hẹn nào
+            </td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}
+{/if}

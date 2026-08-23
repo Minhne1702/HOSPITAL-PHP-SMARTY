@@ -1,0 +1,81 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        <section class="flex bg-gray container-f">
+            <div class="container-l nav-bar__container">
+                <a href="#" class="nav-bar__item">Trang chủ</a>
+                <a href="#" class="nav-bar__item">Quản lý tài khoản</a>
+            </div>
+        </section>
+        <section class="container-f flex center-ver container-padding">
+            <div class="auth-section container-l flex flex-col gap-20">
+                <h3 class="auth-title">Quản lý tài khoản</h3>
+
+                <form method="POST" class="js-validate-form flex flex-col gap-20">
+                    <input type="hidden" name="op" value="estore">
+                    <input type="hidden" name="act" value="accountmanage">
+                    <p>Tài khoản</p>
+                    <div class="form-group flex">
+                        <!-- <input type="text" name="username" value="{$customerInfo->getUsername()}" > -->
+                        <strong><p class="account-username">{$customerInfo->getUsername()}</p></strong>
+                        <input type="hidden" name="username" value="{$customerInfo->getUsername()}">
+                        <small class="error-msg"></small>
+                    </div>
+                    <p>Họ và tên</p>
+                    <div class="form-group flex">
+                        <!-- <input type="fullname" name="fullname" value="{$customerInfo->getFullName()}" > -->
+                        <input name="fullname" value="{$formData.fullname|default:$customerInfo->getFullName()}">
+                        <small class="error-msg"></small>
+                    </div>
+                    <p>Số điện thoại</p>
+                    <div class="form-group flex">
+                        <!-- <input type="tel" name="tel" value="{$customerInfo->getTel()}" > -->
+                        <input name="tel" value="{$formData.tel|default:$customerInfo->getTel()}">
+                        <small class="error-msg"></small>
+                    </div>
+                    <p>Email</p>
+                    <div class="form-group flex">
+                        <!-- <input type="email" name="email" value="{$customerInfo->getEmail()}" > -->
+                        <input name="email" value="{$formData.email|default:$customerInfo->getEmail()}">
+                        <small class="error-msg"></small>
+                    </div>
+                    <p>Địa chỉ</p>
+                    <div class="form-group flex">
+                        <!-- <input type="text" name="address" value="{$customerInfo->getAddress()}"> -->
+                        <input name="address" value="{$formData.address|default:$customerInfo->getAddress()}">
+                        <small class="error-msg"></small>
+                    </div>
+                    <p>Tên công ty</p>
+                    <div class="form-group flex">
+                        <!-- <input type="text" name="company" value="{$customerInfo->getCompany()}"> -->
+                        <input name="company" value="{$formData.company|default:$customerInfo->getCompany()}">
+                        <small class="error-msg"></small>
+                    </div>
+                    <div class="flex gap-20 jus-content">
+                        <button type="submit" class="btn-update account-manager__btn">
+                            Sửa
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+        <div id="toast-data"
+            data-success="{$success|escape:'html'}"
+            data-errors='{$error|json_encode}'>
+        </div>
+
+        <div id="toast-container"></div>
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

@@ -1,0 +1,111 @@
+{if $userTemplate|default:'' == 'clinic'}
+  {assign var='specialty_back_url' value=$specialty_back_url|default:'/specialties'}
+  {assign var='specialty_form_action' value=$specialty_form_action|default:'/specialties?action=create'}
+{else}
+  {assign var='specialty_back_url' value=$specialty_back_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=list'}
+  {assign var='specialty_form_action' value=$specialty_form_action|default:'/admin.php?op=clinic_admin&act=specialties&mod=add'}
+{/if}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-plus"></i>
+      {$amessages.add_specialty|default:'Thêm chuyên khoa'}
+    </h2>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="{$specialty_back_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=list'}" class="btn-admin-secondary">
+      <i class="fa-solid fa-arrow-left"></i>
+      {$amessages.go_back|default:'Quay lại'}
+    </a>
+  </div>
+</div>
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    {$error_message}
+  </div>
+{/if}
+
+<form action="{$specialty_form_action|default:'/admin.php?op=clinic_admin&act=specialties&mod=add'}" method="POST">
+  <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3>{$amessages.specialty_info|default:'Thông tin chuyên khoa'}</h3>
+    </div>
+
+    <div class="admin-card__body">
+      {if isset($error.INPUT)}
+        <div class="alert alert--danger">
+          {foreach from=$error.INPUT item=field}
+            {if $field.error}
+              <div>
+                <i class="fa-solid fa-circle-exclamation"></i>
+                {$field.message}
+              </div>
+            {/if}
+          {/foreach}
+        </div>
+      {/if}
+
+      <div class="form-group">
+        <label>
+          {$amessages.specialty_name|default:'Tên chuyên khoa'}
+          <span class="required">*</span>
+        </label>
+
+        <input
+          type="text"
+          name="category_name"
+          value="{$error.INPUT.category_name.value|default:$item.name|default:''|escape}"
+          required
+          placeholder="{$amessages.specialty_name_placeholder|default:'Nội khoa, Nhi khoa...'}">
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>{$amessages.status|default:'Trạng thái'}</label>
+          <select name="is_active">
+            <option value="1" {if $item.is_active|default:'1' == '1'}selected{/if}>
+              {$amessages.active|default:'Hoạt động'}
+            </option>
+            <option value="0" {if $item.is_active|default:'1' == '0'}selected{/if}>
+              {$amessages.inactive|default:'Vô hiệu hóa'}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>{$amessages.slug|default:'Slug'}</label>
+          <input
+            type="text"
+            name="slug"
+            value="{$error.INPUT.slug.value|default:$item.slug|default:''|escape}"
+            placeholder="{$amessages.slug_placeholder|default:'Để trống sẽ tự tạo từ tên'}">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>{$amessages.description|default:'Mô tả'}</label>
+        <textarea
+          name="description"
+          rows="2"
+          placeholder="{$amessages.description_placeholder|default:'Mô tả ngắn về chuyên khoa...'}">{$error.INPUT.description.value|default:$item.description|default:''|escape}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1rem">
+    <a href="{$specialty_back_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=list'}" class="btn-admin-ghost">
+      {$amessages.cancel|default:'Hủy'}
+    </a>
+
+    <button type="submit" name="save_specialty" value="1" class="btn-admin-primary">
+      <i class="fa-solid fa-save"></i>
+      {$amessages.save|default:'Lưu'}
+    </button>
+  </div>
+</form>

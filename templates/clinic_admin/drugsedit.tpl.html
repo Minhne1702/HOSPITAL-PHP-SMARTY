@@ -1,0 +1,368 @@
+﻿<style>
+.drug-edit-wrap {
+  padding: 24px;
+}
+
+.drug-edit-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.drug-edit-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.drug-edit-subtitle {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.drug-edit-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.drug-edit-card__header {
+  padding: 20px 24px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.drug-edit-card__header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.drug-edit-form {
+  padding: 24px;
+}
+
+.drug-edit-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px 22px;
+}
+
+.drug-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drug-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.drug-field input,
+.drug-field select,
+.drug-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1px solid #dbe3ef;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #fff;
+  outline: none;
+}
+
+.drug-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.drug-field input:focus,
+.drug-field select:focus,
+.drug-field textarea:focus {
+  border-color: #06b6d4;
+  box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.12);
+}
+
+.drug-field--span-2 {
+  grid-column: span 2;
+}
+
+.drug-edit-actions {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.required {
+  color: #ef4444;
+}
+
+.form-errors {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.form-error-item {
+  color: #dc2626;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.form-error-item:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1200px) {
+  .drug-edit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .drug-edit-wrap {
+    padding: 14px;
+  }
+
+  .drug-edit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .drug-field--span-2 {
+    grid-column: span 1;
+  }
+
+  .drug-edit-toolbar {
+    flex-direction: column;
+  }
+}
+</style>
+
+<div class="drug-edit-wrap">
+
+  <div class="drug-edit-toolbar">
+    <div>
+      <h2 class="drug-edit-title">
+        <i class="fa-solid fa-pen-to-square"></i>
+        {$amessages.edit_item|default:'Cập nhật thuốc'}
+      </h2>
+      <p class="drug-edit-subtitle">
+        Chỉnh sửa thông tin thuốc, hàm lượng, danh mục và cảnh báo
+      </p>
+    </div>
+
+    <a href="{$drug_back_url|default:'/admin.php?op=clinic_admin&act=drugs&mod=list'}" class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      Bỏ qua
+    </a>
+  </div>
+
+  {if isset($error.INPUT)}
+  <div class="form-errors">
+    {foreach from=$error.INPUT item=field}
+      {if $field.error}
+        <div class="form-error-item">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          {$field.message}
+        </div>
+      {/if}
+    {/foreach}
+  </div>
+  {/if}
+
+  {if isset($error_message)}
+  <div class="alert alert--danger" style="margin-bottom:16px">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    {$error_message}
+  </div>
+  {/if}
+
+  <div class="drug-edit-card">
+    <div class="drug-edit-card__header">
+      <h3>
+        <i class="fa-solid fa-pills"></i>
+        Thông tin thuốc
+      </h3>
+    </div>
+
+    <form method="POST" action="{$drug_edit_action|default:'/admin.php?op=clinic_admin&act=drugs&mod=edit&id='|cat:$item.id|default:$id|default:0}" class="drug-edit-form">
+      <input type="hidden" name="doo" value="submit">
+      <input type="hidden" name="id" value="{$item.id|default:$id|default:''}">
+      <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+      <div class="drug-edit-grid">
+
+        <div class="drug-field">
+          <label for="drug_name">
+            Tên thuốc <span class="required">*</span>
+          </label>
+          <input
+            type="text"
+            id="drug_name"
+            name="drug_name"
+            value="{$error.INPUT.drug_name.value|default:$item.drug_name|default:''|escape}"
+            placeholder="VD: Amoxicillin 500mg"
+            required>
+        </div>
+
+        <div class="drug-field">
+          <label for="slug">Slug</label>
+          <input
+            type="text"
+            id="slug"
+            name="slug"
+            value="{$error.INPUT.slug.value|default:$item.slug|default:''|escape}"
+            placeholder="Tự động tạo nếu để trống">
+        </div>
+
+        <div class="drug-field">
+          <label for="drug_code">Mã thuốc / Hoạt chất</label>
+          <input
+            type="text"
+            id="drug_code"
+            name="drug_code"
+            value="{$error.INPUT.drug_code.value|default:$item.drug_code|default:''|escape}"
+            placeholder="VD: AMOX500">
+        </div>
+
+        <div class="drug-field">
+          <label for="category_id">
+            Danh mục thuốc <span class="required">*</span>
+          </label>
+          <select id="category_id" name="category_id" required>
+            <option value="0">-- Chọn danh mục --</option>
+            {if isset($drug_categories)}
+              {foreach from=$drug_categories item=cat}
+                <option value="{$cat.id}"
+                  {if (isset($error.INPUT.category_id.value) && $error.INPUT.category_id.value == $cat.id) || (!isset($error.INPUT.category_id.value) && isset($item.category_id) && $item.category_id == $cat.id)}selected{/if}>
+                  {$cat.name|escape}
+                </option>
+              {/foreach}
+            {/if}
+          </select>
+        </div>
+
+        <div class="drug-field">
+          <label for="dosage_form">
+            Dạng bào chế <span class="required">*</span>
+          </label>
+
+          {assign var="dosageValue" value=$error.INPUT.dosage_form.value|default:$item.dosage_form|default:''}
+
+          <select id="dosage_form" name="dosage_form" required>
+            <option value="">-- Chọn dạng bào chế --</option>
+            <option value="tablet" {if $dosageValue == 'tablet' || $dosageValue == 'viên nén'}selected{/if}>Viên nén</option>
+            <option value="capsule" {if $dosageValue == 'capsule' || $dosageValue == 'viên nang'}selected{/if}>Viên nang</option>
+            <option value="syrup" {if $dosageValue == 'syrup' || $dosageValue == 'siro'}selected{/if}>Siro</option>
+            <option value="injection" {if $dosageValue == 'injection' || $dosageValue == 'tiêm'}selected{/if}>Tiêm</option>
+            <option value="cream" {if $dosageValue == 'cream' || $dosageValue == 'kem' || $dosageValue == 'kem/mỡ'}selected{/if}>Kem/Mỡ</option>
+            <option value="drop" {if $dosageValue == 'drop' || $dosageValue == 'nhỏ giọt'}selected{/if}>Nhỏ giọt</option>
+            <option value="other" {if $dosageValue == 'other'}selected{/if}>Khác</option>
+          </select>
+        </div>
+
+        <div class="drug-field">
+          <label for="strength">
+            Hàm lượng <span class="required">*</span>
+          </label>
+          <input
+            type="text"
+            id="strength"
+            name="strength"
+            value="{$error.INPUT.strength.value|default:$item.strength|default:''|escape}"
+            placeholder="VD: 500mg"
+            required>
+        </div>
+
+        <div class="drug-field">
+          <label for="unit">
+            Đơn vị tính <span class="required">*</span>
+          </label>
+
+          {assign var="unitValue" value=$error.INPUT.unit.value|default:$item.unit|default:''}
+
+          <select id="unit" name="unit" required>
+            <option value="">-- Chọn đơn vị --</option>
+            <option value="vien" {if $unitValue == 'vien' || $unitValue == 'viên'}selected{/if}>Viên</option>
+            <option value="chai" {if $unitValue == 'chai'}selected{/if}>Chai</option>
+            <option value="ong" {if $unitValue == 'ong' || $unitValue == 'ống'}selected{/if}>Ống</option>
+            <option value="goi" {if $unitValue == 'goi' || $unitValue == 'gói'}selected{/if}>Gói</option>
+            <option value="hop" {if $unitValue == 'hop' || $unitValue == 'hộp'}selected{/if}>Hộp</option>
+            <option value="lo" {if $unitValue == 'lo' || $unitValue == 'lọ'}selected{/if}>Lọ</option>
+            <option value="tuyp" {if $unitValue == 'tuyp' || $unitValue == 'tube'}selected{/if}>Tuýp</option>
+          </select>
+        </div>
+
+        <div class="drug-field">
+          <label for="price">Giá thuốc (VNĐ)</label>
+          <input
+            type="number"
+            id="price"
+            name="price"
+            value="{$error.INPUT.price.value|default:$item.price|default:'0'|escape}"
+            min="0">
+        </div>
+
+        <div class="drug-field">
+          <label for="is_active">Trạng thái</label>
+          <select id="is_active" name="is_active">
+            <option value="1"
+              {if (!isset($error.INPUT.is_active.value) && isset($item.is_active) && $item.is_active == 1) || (isset($error.INPUT.is_active.value) && $error.INPUT.is_active.value == '1')}selected{/if}>
+              Đã kích hoạt
+            </option>
+
+            <option value="0"
+              {if (!isset($error.INPUT.is_active.value) && isset($item.is_active) && $item.is_active == 0) || (isset($error.INPUT.is_active.value) && $error.INPUT.is_active.value == '0')}selected{/if}>
+              Ngừng dùng
+            </option>
+          </select>
+        </div>
+
+        <div class="drug-field drug-field--span-2">
+          <label for="side_effects">Tác dụng phụ</label>
+          <textarea
+            id="side_effects"
+            name="side_effects"
+            placeholder="VD: Buồn nôn, chóng mặt, tiêu chảy...">{$error.INPUT.side_effects.value|default:$item.side_effects|default:''|escape}</textarea>
+        </div>
+
+        <div class="drug-field">
+          <label for="contraindications">Chống chỉ định</label>
+          <textarea
+            id="contraindications"
+            name="contraindications"
+            placeholder="VD: Dị ứng thành phần thuốc...">{$error.INPUT.contraindications.value|default:$item.contraindications|default:''|escape}</textarea>
+        </div>
+
+      </div>
+
+      <div class="drug-edit-actions">
+        <a href="{$drug_back_url|default:'/admin.php?op=clinic_admin&act=drugs&mod=list'}" class="btn-admin-ghost">
+          Bỏ qua
+        </a>
+
+        <button type="submit" class="btn-admin-primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Cập nhật
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>

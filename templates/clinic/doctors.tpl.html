@@ -1,0 +1,105 @@
+{include file="layout/header.tpl.html" page_title=$messages.clinic_doctors_page_title|default:'Bác sĩ — MedicalCare' active_page="doctors"}
+
+<style>
+.filter-bar { background: #fff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border: 1px solid #e2e8f0; padding: 1.25rem; }
+.filter-bar__form { width: 100%; }
+.filter-bar__group { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+.filter-input { display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 0 12px; flex: 1; min-width: 200px; transition: border-color 0.2s; }
+.filter-input:focus-within { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2,132,199,0.08); }
+.filter-input i { color: #94a3b8; font-size: 0.9rem; }
+.filter-input input, .filter-input select { border: none; outline: none; background: transparent; font-size: 0.95rem; width: 100%; padding: 0.7rem 0; color: #0f172a; }
+.filter-input select { cursor: pointer; }
+.filter-input--search { flex: 2; min-width: 250px; }
+.filter-input--select { flex: 1; min-width: 160px; }
+.btn-filter { padding: 0.7rem 1.5rem; border-radius: 10px; border: none; font-size: 0.95rem; font-weight: 600; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.btn-filter i { font-size: 0.85rem; }
+@media (max-width: 768px) {
+  .filter-bar__group { flex-direction: column; }
+  .filter-input, .filter-input--search, .filter-input--select { min-width: 100%; flex: unset; }
+  .btn-filter { width: 100%; justify-content: center; }
+}
+</style>
+
+<section class="page-hero page-hero--compact">
+  <div class="container">
+    <div class="page-hero__inner" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_doctors_title|default:'Đội ngũ bác sĩ'}</p>
+      <h1 class="page-hero__title">{$messages.clinic_doctors_subtitle|default:'Tìm bác sĩ phù hợp'}</h1>
+      <p class="page-hero__desc">{$messages.clinic_doctors_desc|default:'Hơn 200 bác sĩ chuyên khoa được kiểm duyệt kỹ lưỡng, sẵn sàng đồng hành cùng sức khỏe của bạn.'}</p>
+    </div>
+  </div>
+</section>
+
+<div class="container" style="margin-top:-48px;margin-bottom:40px;position:relative;z-index:2">
+  <div class="filter-bar">
+    <form method="GET" action="/doctors" class="filter-bar__form">
+      <div class="filter-bar__group">
+        <div class="filter-input filter-input--search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" name="q" placeholder="{$messages.clinic_doctors_search_placeholder|default:'Tên bác sĩ, chuyên khoa...'}" value="{$smarty.get.q|default:''|escape}">
+        </div>
+        <div class="filter-input filter-input--select">
+          <select name="spec">
+            <option value="">{$messages.clinic_doctors_all_specialty|default:'Tất cả chuyên khoa'}</option>
+            {foreach from=$specialties item=s}
+            <option value="{$s._id|escape}" {if $smarty.get.spec|default:'' == $s._id}selected{/if}>{$s.name}</option>
+            {/foreach}
+          </select>
+        </div>
+        <div class="filter-input filter-input--select">
+          <select name="sort">
+            <option value="az" {if $smarty.get.sort|default:'az' == 'az'}selected{/if}>{$messages.clinic_doctors_sort_az|default:'Tên A-Z'}</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary btn-filter">
+          <i class="fa-solid fa-search"></i> {$messages.clinic_hero_search_btn|default:'Tìm kiếm'}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="doctors__grid" data-animate="stagger">
+      {if isset($doctors) && $doctors|@count > 0}
+        {foreach from=$doctors item=doc}
+        <a href="/appointments?doctor_id={$doc._id}" class="doctor-card">
+          <div class="doctor-card__img">
+            {if isset($doc.avatar) && $doc.avatar}
+            <img src="{$doc.avatar}" alt="{$doc.full_name}" loading="lazy" />
+            {else}
+            <div class="doctor-avatar__fallback"><i class="fa-solid fa-user-doctor"></i></div>
+            {/if}
+            {if isset($doc.is_featured) && $doc.is_featured}
+            <span class="doctor-card__badge">{$messages.clinic_featured_badge|default:'Nổi bật'}</span>
+            {/if}
+          </div>
+          <div class="doctor-card__body">
+            <p class="doctor-card__degree">{$doc.degree|default:$messages.clinic_doctor_default|default:'Bác sĩ'}</p>
+            <h3 class="doctor-card__name">{$doc.full_name}</h3>
+            <p class="doctor-card__specialty"><i class="fa-solid fa-circle-dot"></i> {$doc.specialty|default:'—'}</p>
+            {if isset($doc.bio) && $doc.bio}
+  <p class="doctor-card__bio">
+    {$doc.bio|strip_tags|truncate:95:"..."}
+  </p>
+{/if}
+          </div>
+          <div class="doctor-card__footer">
+            <span class="btn-book-sm doctor-card__book">{$messages.clinic_book_now|default:'Đặt lịch'}</span>
+          </div>
+        </a>
+        {/foreach}
+      {else}
+        <div class="empty-state">
+          <i class="fa-solid fa-user-doctor" style="font-size:3rem;color:#94a3b8"></i>
+          <h3>{$messages.clinic_doctors_not_found|default:'Không tìm thấy bác sĩ'}</h3>
+          <p>{$messages.clinic_doctors_not_found_desc|default:'Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm.'}</p>
+          <a href="/doctors" class="btn-outline">{$messages.clinic_view_all_doctors|default:'Xem tất cả bác sĩ'}</a>
+        </div>
+      {/if}
+    </div>
+  </div>
+</section>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}

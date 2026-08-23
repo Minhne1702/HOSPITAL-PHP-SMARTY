@@ -1,0 +1,233 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        <section class="container-f bg-primary background-banner__container flex center-ver  pos-rel">
+            <div class="container-l flex flex-col center-ver background-banner__content">
+                <div class="background-banner__logobrand">
+                    {if $logoBannerSolution}
+                    <img src="{$logoBannerSolution->getPath()}/{$logoBannerSolution->getUrlL()}" alt="{$logoBannerSolution->getName()}">
+                    {else}
+                    <img src="/templates/digitrust/img/logo/digicert.png" alt="DigiCert">
+                    {/if}
+                </div>
+                <h1 class="hero-title text-center ">{if $h1}{$h1}{else}Bảo mật kỹ thuật số tiêu chuẩn
+                    vàng{/if}</h1>
+                <p class="hero-desc text-center ">
+                    {if $introduction}
+                    {$introduction}
+                    {else}
+                    DigiCert Platinum Partner mang đến giải pháp bảo mật số tiền tuyến cho doanh nghiệp, tin cậy, bảo
+                    đảm trọn vẹn sự an tâm khi sử dụng các sản phẩm với tiêu chuẩn cao với DigiCert.
+                    {/if}
+                </p>
+                <a href="{$estore->getProperty('custom_link_zalo')}" class="btn-primary bg-primary text-color-white">Tư
+                    vấn giải pháp ngay</a>
+            </div>
+            <div class="solution-banner pos-abs">
+                {if $solutionBanner}
+                <img src="{$solutionBanner->getPath()}/{$solutionBanner->getUrlL()}" alt="{$solutionBanner->getName()}"  fetchpriority="high" decoding="async">
+                {else}
+                <img src="/templates/digitrust/img/banner/white.png" alt="{$solutionBanner->getName()}" fetchpriority="high" decoding="async" >
+                {/if}
+            </div>
+        </section>
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+
+        {if $coreValueBlock}
+        <section class="container-f digicert-why container-padding">
+            {$coreValueBlock}
+        </section>
+        {/if}
+        {if $listProductsCol1ofCategory || $listProductsCol2ofCategory}
+        <section class="container-f digicert-solution container-padding">
+            <div class="container-l digicert-solution__wrapper flex flex-wrap">
+                {if $listProductsCol1ofCategory}
+                <div class="digicert-solution__block bg-primary flex flex-col">
+                    <h3 class="digicert-solution__title text-center text-color-white">
+                        {if $nameCol1ofCategory}{$nameCol1ofCategory}{else}Chứng chỉ máy chủ (SSL/TLS){/if}
+                    </h3>
+                    <div class="digicert-solution__grid flex flex-wrap center-hor">
+                        {foreach from=$listProductsCol1ofCategory item=product}
+                        <div class="digicert-card bg-white flex flex-col center-ver">
+                            <div class="digicert-card__top flex flex-col">
+                                <div class="digicert-card__icon flex center-ver">
+                                    {assign var=avatar value=$product->getAvatarImage($uploads)}
+                                    {if $avatar}
+                                    <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" alt="{$product->getName()}">
+                                    {else}
+                                    <img src="/{$templatePath}/{$userTemplate}/img/404/no-image.webp"
+                                        alt="{$product->getName()}">
+                                    {/if}
+                                </div>
+                                <h4 class="text-center">{$product->getName()}</h4>
+                                {$product->getDescription()}
+                            </div>
+                            <div>
+                                <p class="product-item__price flex flex-col"><em>Chỉ từ :</em>
+                                    <span>
+                                        <strong>{$product->getPrice()|number_format:0:",":"."}</strong>
+                                        VNĐ/{$product->getPeriod()}
+                                    </span>
+                                </p>
+                            </div>
+                            <a class="btn-primary bg-primary text-center text-color-white solution-custom__btn"
+                                href="{$product->getSlug()}">Xem chi
+                                tiết</a>
+                        </div>
+                        {/foreach}
+                    </div>
+                </div>
+                {/if}
+                {if $listProductsCol2ofCategory}
+                <div class="digicert-solution__block bg-primary flex flex-col">
+                    <h3 class="digicert-solution__title text-center text-color-white">
+                        {if $nameCol2ofCategory}{$nameCol2ofCategory}{else}Giải pháp nâng cao{/if}
+                    </h3>
+                    <div class="digicert-solution__grid flex flex-wrap center-hor">
+                        {foreach from=$listProductsCol2ofCategory item=product}
+                        <div class="digicert-card bg-white flex flex-col center-ver">
+                            <div class="digicert-card__top flex flex-col">
+                                <div class="digicert-card__icon flex center-ver">
+                                    {assign var=avatar value=$product->getAvatarImage($uploads)}
+                                    {if $avatar}
+                                    <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" alt="{$product->getName()}">
+                                    {else}
+                                    <img src="/{$templatePath}/{$userTemplate}/img/404/no-image.webp"
+                                        alt="{$product->getName()}">
+                                    {/if}
+                                </div>
+                                <h4 class="text-center">{$product->getName()}</h4>
+                                {$product->getDescription()}
+                            </div>
+                            <div>
+                                <p class="product-item__price flex flex-col"><em>Chỉ từ :</em>
+                                    <span>
+                                        <strong>{$product->getPrice()|number_format:0:",":"."}</strong>
+                                        VNĐ/{$product->getPeriod()}
+                                    </span>
+                                </p>
+                            </div>
+                            <a aria-label="Xem chi tiết {$product->getName()}" class="btn-primary bg-primary text-center text-color-white solution-custom__btn"
+                                href="{$product->getSlug()}">Xem chi tiết</a>
+                        </div>
+                        {/foreach}
+                    </div>
+                </div>
+                {/if}
+            </div>
+        </section>
+        {/if}
+        {if $listProductsFeaturedOfCategory}
+        <section class="container-f container-padding bg-blue-white">
+            <div class="container-l digicert-highlight flex flex-col  bg-primary">
+                <div class="section-heading text-center">
+                    <h2 class="text-color-white">Sản phẩm nổi bật</h2>
+                </div>
+                <div class="digicert-highlight__grid flex flex-wrap center-hor">
+                    {foreach from=$listProductsFeaturedOfCategory item=product}
+                    <div class="digicert-highlight__card bg-white flex flex-col center-ver jus-content">
+                        <div class="flex flex-col gap-20px digicert-highlight__top">
+                            <div class="digicert-highlight__icon flex center-ver">
+                                {assign var=avatar value=$product->getAvatarImage($uploads)}
+                                {if $avatar}
+                                <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" alt="{$product->getName()}">
+                                {else}
+                                <img src="/{$templatePath}/{$userTemplate}/img/404/no-image.webp"
+                                    alt="{$product->getName()}">
+                                {/if}
+                            </div>
+                            <h4 class="text-center">{$product->getName()}</h4>
+                            {$product->getDescription()}
+                        </div>
+                        <div class="flex flex-col gap-20px digicert-highlight__bottom">
+                            <p class="product-item__price flex flex-col"><em>Chỉ từ :</em>
+                                <span>
+                                    <strong>{$product->getPrice()|number_format:0:",":"."}</strong>
+                                    VNĐ/{$product->getPeriod()}
+                                </span>
+                            </p>
+                            <a aria-label="Xem chi tiết {$product->getName()}" class="btn-primary bg-primary text-center text-color-white solution-custom__btn"
+                                href="{$product->getSlug()}">Xem chi tiết</a>
+                        </div>
+                    </div>
+                    {/foreach}
+                </div>
+            </div>  
+        </section>
+        {/if}
+        {if $compareBlock}
+        <section class="section container-f digicert-compare container-padding">
+            {$compareBlock}
+        </section>
+        {/if}
+        {if $faqBlock}
+        <section id="faq" class="container-f container-padding bg-blue-white">
+            {$faqBlock}
+        </section>
+        {/if}
+        <!-- <section class="container-f container-padding bg-primary">
+            <div class="container-xs flex flex-col center-ver email-benefits__title">
+                <h2 class="hero-title text-center text-header-size text-color-white">Bạn vẫn chưa biết nên chọn…?</h2>
+                <p class="hero-desc text-center text-color-white">
+                    Đừng lo lắng, đội ngũ chuyên gia của chúng tôi luôn sẵn sàng lắng nghe nhu cầu và tư vấn giải pháp
+                    bảo mật phù hợp nhất cho website và doanh nghiệp của bạn. Hãy liên hệ ngay để được hỗ trợ nhanh
+                    chóng, chính xác và hiệu quả.
+                </p>
+                <button class="btn-primary text-color-white bg-primary">Liên hệ tư vấn</button>
+            </div>
+        </section> -->
+    </main>
+    {if $schemaProductList}
+        <script type="application/ld+json">
+            {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            "name": "{if $productSolutionCategory->getProperty('custom_titleSeo')}{$productSolutionCategory->getProperty('custom_titleSeo')}{else}{$productSolutionCategory->getName()}{/if}",
+            "description": "{if $productSolutionCategory->getProperty('custom_captionSeo')}{$productSolutionCategory->getProperty('custom_captionSeo')}{else}{$productSolutionCategory->getDescription()}{/if}",
+            "itemListElement": [
+            {foreach from=$schemaProductList item=product name=featuredProducts}
+            {
+            "@type": "ListItem",
+            "position": {$smarty.foreach.featuredProducts.iteration},
+            "item": {
+            "@type": "Product",
+            "name": "{$product.name|escape:'javascript'}",
+            "url": "{$rootUrl}/{$product.slug}",
+            "image": "{$product.avatar}",
+            "description": "{$product.description|escape:'javascript'}",
+            "brand": {
+                "@type": "Brand",
+                "name": "{$product.brand}"
+            },
+            "offers": {
+                "@type": "Offer",
+                "priceCurrency": "VND",
+                "price": {$product.price},
+                "availability": "https://schema.org/InStock",
+                "url": "{$rootUrl}/{$product.slug}",
+                "seller": {
+                "@type": "Organization",
+                "name": "{$estore->getName()}"
+                }
+            }
+            }
+            }{if !$smarty.foreach.featuredProducts.last},{/if}
+            {/foreach}
+            ]
+            }
+        </script>
+    {/if}
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

@@ -1,0 +1,154 @@
+{include file="layout/header.tpl.html" page_title="{$messages.clinic_account_manage_title}" active_page="appointments"}
+
+<style>
+  .booking-wrapper { max-width: 1000px; margin: 3rem auto; padding: 0 1rem; }
+  .booking-card { background: #fff; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 2rem; border: 1px solid #f1f5f9; }
+  
+  /* Timeline mini cho Guest */
+  .guest-steps { display: flex; justify-content: center; gap: 2rem; margin-bottom: 2.5rem; }
+  .g-step { display: flex; align-items: center; gap: 8px; color: #94a3b8; font-weight: 500; }
+  .g-step.active { color: #0284c7; }
+  .g-step span { width: 28px; height: 28px; border-radius: 50%; border: 2px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+  /* Tái sử dụng Style BookingCare đã làm */
+  .bc-doctor-card { display: flex; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 1.5rem; overflow: hidden; }
+  .bc-doctor-left { flex: 1; padding: 1.5rem; display: flex; gap: 1rem; border-right: 1px solid #e2e8f0; background: #fcfcfc; }
+  .bc-doctor-right { flex: 1.2; padding: 1.5rem; }
+  .bc-time-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; margin: 1rem 0; }
+  .bc-time-slot { background: #f1f5f9; border: 1px solid #cbd5e1; padding: 8px; text-align: center; border-radius: 4px; cursor: pointer; font-size: 0.9rem; }
+  .bc-time-slot:hover { background: #e0f2fe; color: #0284c7; border-color: #0284c7; }
+</style>
+
+<div class="booking-wrapper">
+  <div class="guest-steps">
+    <div class="g-step active" id="gst-1"><span>1</span> {$messages.clinic_account_manage_step1_service}</div>
+    <div class="g-step" id="gst-2"><span>2</span> {$messages.clinic_account_manage_step2_doctor_time}</div>
+    <div class="g-step" id="gst-3"><span>3</span> {$messages.clinic_account_manage_step3_contact_info}</div>
+  </div>
+
+  <form action="/appointments" method="POST" id="guestBookingForm">
+    <input type="hidden" name="action" value="guest_submit">
+    <input type="hidden" name="doctor_id" id="g_doctor_id">
+    <input type="hidden" name="date" id="g_date">
+    <input type="hidden" name="time" id="g_time">
+
+    <div class="booking-pane" id="step-1">
+      <div class="booking-card">
+        <h3 style="margin-bottom:1.5rem"><i class="fa-solid fa-stethoscope text-accent"></i> {$messages.clinic_account_manage_step1_title}</h3>
+        <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <div class="form-group">
+                <label>{$messages.clinic_account_manage_specialty_label} <span class="required">*</span></label>
+                <select name="specialty" id="g_specialty" required style="width:100%; padding:12px; border-radius:8px; border:1px solid #cbd5e1">
+                    <option value="">{$messages.clinic_account_manage_all_specialties}</option>
+                    {foreach from=$specialties item=s}
+                        <option value="{$s.name}">{$s.name}</option>
+                    {/foreach}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>{$messages.clinic_account_manage_exam_type} <span class="required">*</span></label>
+                <select name="type" required style="width:100%; padding:12px; border-radius:8px; border:1px solid #cbd5e1">
+                    <option value="offline">{$messages.clinic_account_manage_onsite}</option>
+                    <option value="online">{$messages.clinic_account_manage_online}</option>
+                </select>
+            </div>
+        </div>
+        <div style="text-align: right">
+            <button type="button" class="btn-primary" onclick="showStep(2)" style="padding: 12px 30px">{$messages.clinic_account_manage_continue}</button>
+        </div>
+      </div>
+    </div>
+    <div class="booking-pane" id="step-2" style="display:none">
+       <h3 style="margin-bottom:1.5rem">{$messages.clinic_account_manage_step2_title}</h3>
+       <div id="doctor-container">
+          {foreach from=$doctors item=doc}
+          <div class="bc-doctor-card">
+             <div class="bc-doctor-left">
+                 <img src="{$doc.avatar|default:'/{$templatePath}/clinic/img/default-doc.png'}" style="width:80px;height:80px;border-radius:50%">
+                <div>
+                   <h4 style="margin:0; color:#0284c7">{$doc.degree} {$doc.full_name}</h4>
+                   <p style="font-size:13px; color:#64748b">{$doc.specialty}</p>
+                </div>
+             </div>
+             <div class="bc-doctor-right">
+                <input type="date" class="g-date-picker" value="{$smarty.now|date_format:'%Y-%m-%d'}" style="margin-bottom:10px">
+                <div class="bc-time-grid">
+                   {foreach from=['08:00','09:00','10:00','14:00','15:00'] item=t}
+                    <div class="bc-time-slot" onclick="pickTime('{$doc._id|escape:'javascript'}', '{$t|escape:'javascript'}')">{$t}</div>
+                   {/foreach}
+                </div>
+             </div>
+          </div>
+          {/foreach}
+       </div>
+       <button type="button" onclick="showStep(1)" class="btn-outline">{$messages.clinic_account_manage_back}</button>
+    </div>
+
+    <div class="booking-pane" id="step-3" style="display:none">
+      <div class="booking-card">
+        <h3 style="margin-bottom:1.5rem">{$messages.clinic_account_manage_step3_title}</h3>
+        <div class="alert alert--info" style="margin-bottom:1.5rem">
+            {$messages.clinic_account_manage_booking_with} <strong><span id="summary-doc"></span></strong> {$messages.clinic_account_manage_at_time} <strong><span id="summary-time"></span></strong>.
+        </div>
+        
+        <div class="form-row" style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem">
+            <div class="form-group">
+                <label>{$messages.clinic_account_manage_patient_name} <span class="required">*</span></label>
+                <input type="text" name="full_name" required placeholder="{$messages.clinic_account_manage_name_placeholder}">
+            </div>
+            <div class="form-group">
+                <label>{$messages.clinic_account_manage_phone} <span class="required">*</span></label>
+                <input type="tel" name="phone" required placeholder="{$messages.clinic_account_manage_phone_placeholder}">
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-top:1rem">
+            <label>{$messages.clinic_account_manage_email}</label>
+            <input type="email" name="email" placeholder="{$messages.clinic_account_manage_email_placeholder}">
+        </div>
+
+        <div class="form-group" style="margin-top:1rem">
+            <label>{$messages.clinic_account_manage_reason}</label>
+            <textarea name="note" rows="3" placeholder="{$messages.clinic_account_manage_reason_placeholder}"></textarea>
+        </div>
+
+        <div style="margin-top: 2rem; display: flex; justify-content: space-between;">
+            <button type="button" onclick="showStep(2)" class="btn-outline">{$messages.clinic_account_manage_back}</button>
+            <button type="submit" class="btn-primary" style="background:#10b981; border:none; padding:12px 40px">{$messages.clinic_account_manage_confirm}</button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+var _acctBmsg = {
+  day_sep: "{$messages.clinic_account_manage_day_sep}",
+  selected_doctor: "{$messages.clinic_account_manage_selected_doctor}"
+};
+{literal}
+    function showStep(n) {
+        document.querySelectorAll('.booking-pane').forEach(p => p.style.display = 'none');
+        document.getElementById('step-' + n).style.display = 'block';
+        
+        document.querySelectorAll('.g-step').forEach((s, idx) => {
+            s.classList.toggle('active', idx + 1 === n);
+        });
+    }
+
+    function pickTime(docId, time) {
+        const date = document.querySelector('.g-date-picker').value;
+        document.getElementById('g_doctor_id').value = docId;
+        document.getElementById('g_date').value = date;
+        document.getElementById('g_time').value = time;
+        
+        // Cập nhật tóm tắt
+        document.getElementById('summary-time').textContent = time + ' ' + _acctBmsg.day_sep + ' ' + date;
+        document.getElementById('summary-doc').textContent = _acctBmsg.selected_doctor;
+        
+        showStep(3);
+    }
+{/literal}
+</script>
+
+{include file="layout/footer.tpl.html"}

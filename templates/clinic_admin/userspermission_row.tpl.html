@@ -1,0 +1,9 @@
+{* Reusable permission row — called by userspermission.tpl.html *}
+{* Params: $module (key), $label (display text) *}
+<label class="perm-label" for="{$module}_all">{$label}</label>
+<label class="lbl lbl-all"><input type="checkbox" name="{$module}_all" value="1" id="{$module}_all" class="perm-all" data-perm-module="{$module}" onclick="toggleAllChecksPrefix('formPerm','{$module}');" /> All</label>
+<label class="lbl"><input type="checkbox" name="{$module}[view]" value="1" id="{$module}_view" class="perm-act" data-perm-module="{$module}"{if $item->getPermission($module,'view')} checked{/if} /> view</label>
+<label class="lbl"><input type="checkbox" name="{$module}[add]" value="1" id="{$module}_add" class="perm-act" data-perm-module="{$module}"{if $item->getPermission($module,'add')} checked{/if} /> add</label>
+<label class="lbl"><input type="checkbox" name="{$module}[edit]" value="1" id="{$module}_edit" class="perm-act" data-perm-module="{$module}"{if $item->getPermission($module,'edit')} checked{/if} /> edit</label>
+<label class="lbl"><input type="checkbox" name="{$module}[delete]" value="1" id="{$module}_delete" class="perm-act" data-perm-module="{$module}"{if $item->getPermission($module,'delete')} checked{/if} /> delete</label>
+<label class="lbl"><input type="checkbox" name="{$module}[clean]" value="1" id="{$module}_clean" class="perm-act" data-perm-module="{$module}"{if $item->getPermission($module,'clean')} checked{/if} /> clean</label>

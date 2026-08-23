@@ -1,0 +1,346 @@
+{include file="layout/sidebar.tpl.html" page_title="Mapping bệnh - thuốc"
+active_page="drug-disease-map"}
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-pills"></i>
+      Mapping bệnh - thuốc
+    </h2>
+
+    <p class="page-subtitle">
+      Cấu hình thuốc gợi ý theo bệnh, nhóm bệnh và nhóm thuốc.
+    </p>
+  </div>
+</div>
+
+{if $success_message|default:''}
+<div class="alert alert--success">
+  <i class="fa-solid fa-circle-check"></i>
+  {$success_message}
+</div>
+{/if} {if $error_message|default:''}
+<div class="alert alert--danger">
+  <i class="fa-solid fa-circle-exclamation"></i>
+  {$error_message}
+</div>
+{/if} {if $can_edit}
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <h4 style="margin-bottom: 12px">
+      <i class="fa-solid fa-plus"></i>
+      Thêm mapping
+    </h4>
+
+    <form
+      method="POST"
+      action="{$map_base_url}&tab={$tab}"
+      style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end"
+    >
+      <input
+        type="hidden"
+        name="csrf_token"
+        value="{$csrf_token|default:''|escape}"
+      />
+      <input type="hidden" name="add_map" value="1" />
+      <input type="hidden" name="layer" value="{$tab}" />
+
+      {if $tab == 'layer1'}
+
+      <div class="form-group" style="flex: 1; min-width: 220px">
+        <label>Nhóm bệnh</label>
+
+        <select name="disease_category_id" required class="form-control">
+          <option value="">Chọn nhóm bệnh</option>
+          {foreach from=$dis_cat_options item=cat}
+          <option value="{$cat._id}">{$cat.name|escape}</option>
+          {/foreach}
+        </select>
+      </div>
+
+      <div class="form-group" style="flex: 1; min-width: 220px">
+        <label>Nhóm thuốc</label>
+
+        <select name="drug_category_id" required class="form-control">
+          <option value="">Chọn nhóm thuốc</option>
+          {foreach from=$drug_cat_options item=cat}
+          <option value="{$cat._id}">{$cat.name|escape}</option>
+          {/foreach}
+        </select>
+      </div>
+
+      {elseif $tab == 'layer2'}
+
+      <div class="form-group" style="flex: 1; min-width: 260px">
+        <label>Bệnh</label>
+
+        <select name="disease_id" required class="form-control">
+          <option value="">Chọn bệnh</option>
+          {foreach from=$disease_options key=did item=dname}
+          <option value="{$did}">{$dname|escape}</option>
+          {/foreach}
+        </select>
+      </div>
+
+      <div class="form-group" style="flex: 1; min-width: 220px">
+        <label>Nhóm thuốc</label>
+
+        <select name="drug_category_id" required class="form-control">
+          <option value="">Chọn nhóm thuốc</option>
+          {foreach from=$drug_cat_options item=cat}
+          <option value="{$cat._id}">{$cat.name|escape}</option>
+          {/foreach}
+        </select>
+      </div>
+
+      {else}
+
+      <div class="form-group" style="flex: 1; min-width: 260px">
+        <label>Bệnh</label>
+
+        <select name="disease_id" required class="form-control">
+          <option value="">Chọn bệnh</option>
+          {foreach from=$disease_options key=did item=dname}
+          <option value="{$did}">{$dname|escape}</option>
+          {/foreach}
+        </select>
+      </div>
+
+      <div class="form-group" style="flex: 1; min-width: 260px">
+        <label>Thuốc</label>
+
+        <select name="drug_id" required class="form-control">
+          <option value="">Chọn thuốc</option>
+          {foreach from=$drug_options key=drid item=drname}
+          <option value="{$drid}">{$drname|escape}</option>
+          {/foreach}
+        </select>
+      </div>
+
+      {/if}
+
+      <div class="form-group" style="width: 110px">
+        <label>Ưu tiên</label>
+
+        <input
+          type="number"
+          name="priority"
+          value="5"
+          min="0"
+          max="9"
+          class="form-control"
+        />
+      </div>
+
+      <button type="submit" class="btn-admin-primary" style="height: 40px">
+        <i class="fa-solid fa-link"></i>
+        Thêm
+      </button>
+    </form>
+  </div>
+</div>
+{/if}
+
+<div class="admin-card">
+  <div class="admin-card__body">
+    <div
+      style="
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 8px;
+        flex-wrap: wrap;
+      "
+    >
+      <a
+        href="{$map_base_url}&tab=layer3"
+        class="btn-admin-secondary"
+        style="{if $tab=='layer3'}background:#0d9488;color:#fff{/if}"
+      >
+        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+        Bệnh → Thuốc ({$stats.layer3})
+      </a>
+
+      <a
+        href="{$map_base_url}&tab=layer2"
+        class="btn-admin-secondary"
+        style="{if $tab=='layer2'}background:#0d9488;color:#fff{/if}"
+      >
+        <i class="fa-solid fa-layer-group"></i>
+        Bệnh → Nhóm thuốc ({$stats.layer2})
+      </a>
+
+      <a
+        href="{$map_base_url}&tab=layer1"
+        class="btn-admin-secondary"
+        style="{if $tab=='layer1'}background:#0d9488;color:#fff{/if}"
+      >
+        <i class="fa-solid fa-object-group"></i>
+        Nhóm bệnh → Nhóm thuốc ({$stats.layer1})
+      </a>
+    </div>
+
+    {if $tab == 'layer3'}
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Bệnh</th>
+          <th>Thuốc gợi ý</th>
+          <th>Đơn vị</th>
+          <th style="width: 90px; text-align: center">Ưu tiên</th>
+          {if $can_edit}
+          <th style="width: 80px"></th>
+          {/if}
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$layer3_rows item=r}
+        <tr>
+          <td>{$r.disease_name|escape}</td>
+
+          <td>
+            <span class="badge badge--info"> {$r.drug_name|escape} </span>
+          </td>
+
+          <td>{$r.unit|default:'—'|escape}</td>
+
+          <td style="text-align: center">
+            <span class="badge badge--secondary"> {$r.priority} </span>
+          </td>
+
+          {if $can_edit}
+          <td>
+            <a
+              href="{$map_base_url}&tab=layer3&delete={$r._id}&layer=layer3"
+              class="btn-admin-danger btn-sm"
+              title="Xóa"
+            >
+              <i class="fa-solid fa-trash"></i>
+            </a>
+          </td>
+          {/if}
+        </tr>
+        {foreachelse}
+        <tr>
+          <td
+            colspan="{if $can_edit}5{else}4{/if}"
+            class="text-center text-muted"
+          >
+            Chưa có mapping.
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+
+    {elseif $tab == 'layer2'}
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Bệnh</th>
+          <th>Nhóm thuốc</th>
+          <th style="width: 90px; text-align: center">Ưu tiên</th>
+          {if $can_edit}
+          <th style="width: 80px"></th>
+          {/if}
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$layer2_rows item=r}
+        <tr>
+          <td>{$r.disease_name|escape}</td>
+
+          <td>
+            <span class="badge badge--info"> {$r.drug_cat_name|escape} </span>
+          </td>
+
+          <td style="text-align: center">
+            <span class="badge badge--secondary"> {$r.priority} </span>
+          </td>
+
+          {if $can_edit}
+          <td>
+            <a
+              href="{$map_base_url}&tab=layer2&delete={$r._id}&layer=layer2"
+              class="btn-admin-danger btn-sm"
+              title="Xóa"
+            >
+              <i class="fa-solid fa-trash"></i>
+            </a>
+          </td>
+          {/if}
+        </tr>
+        {foreachelse}
+        <tr>
+          <td
+            colspan="{if $can_edit}4{else}3{/if}"
+            class="text-center text-muted"
+          >
+            Chưa có mapping.
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+
+    {else}
+
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Nhóm bệnh</th>
+          <th>Nhóm thuốc</th>
+          <th style="width: 90px; text-align: center">Ưu tiên</th>
+          {if $can_edit}
+          <th style="width: 80px"></th>
+          {/if}
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$layer1_rows item=r}
+        <tr>
+          <td>{$r.disease_cat_name|escape}</td>
+
+          <td>
+            <span class="badge badge--info"> {$r.drug_cat_name|escape} </span>
+          </td>
+
+          <td style="text-align: center">
+            <span class="badge badge--secondary"> {$r.priority} </span>
+          </td>
+
+          {if $can_edit}
+          <td>
+            <a
+              href="{$map_base_url}&tab=layer1&delete={$r._id}&layer=layer1"
+              class="btn-admin-danger btn-sm"
+              title="Xóa"
+            >
+              <i class="fa-solid fa-trash"></i>
+            </a>
+          </td>
+          {/if}
+        </tr>
+        {foreachelse}
+        <tr>
+          <td
+            colspan="{if $can_edit}4{else}3{/if}"
+            class="text-center text-muted"
+          >
+            Chưa có mapping.
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+
+    {/if}
+  </div>
+</div>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}

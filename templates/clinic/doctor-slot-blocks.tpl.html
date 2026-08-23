@@ -1,0 +1,289 @@
+{include file="layout/sidebar.tpl.html" page_title="Chặn ca BS" active_page="doctor-slot-blocks"}
+
+<style>
+  .dsb-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; align-items: end; margin-bottom: 1rem; }
+  .dsb-form-grid label { font-size: 13px; font-weight: 500; color: #334155; display: block; margin-bottom: 4px; }
+  .dsb-form-grid select, .dsb-form-grid input[type="date"], .dsb-form-grid input[type="text"] { height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 12px; font-size: .85rem; font-family: inherit; color: #334155; outline: none; background: #fff; width: 100%; }
+  .dsb-tool-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 14px; background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; }
+  .dsb-chip-btn { height: 34px; padding: 0 12px; border: 1px solid #e2e8f0; border-radius: 8px; background: #fff; color: #64748b; font-size: .78rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .dsb-count { margin-left: auto; font-size: .78rem; color: #94a3b8; }
+  .slot-pick-grid-dsb { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+  .slot-chip-dsb { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: .82rem; color: #64748b; cursor: pointer; background: #fff; }
+  .slot-chip-dsb input { display: none; }
+  .slot-chip-dsb:has(input:checked) { background: #fee2e2; border-color: #fca5a5; color: #dc2626; font-weight: 500; }
+  .dsb-save-row { display: flex; gap: 8px; padding-top: 1rem; border-top: 1px solid #e2e8f0; }
+  .dsb-btn-save { height: 40px; padding: 0 24px; border: none; border-radius: 10px; background: #ef4444; color: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .dsb-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+  .dsb-filter-grid label { font-size: 13px; font-weight: 500; color: #334155; display: block; margin-bottom: 4px; }
+  .dsb-filter-grid select, .dsb-filter-grid input[type="date"] { height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 12px; font-size: .85rem; width: 100%; }
+  .dsb-btn-filter { height: 40px; padding: 0 16px; border: none; border-radius: 10px; background: #0ea5e9; color: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .dsb-btn-ghost { height: 40px; padding: 0 16px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #64748b; font-size: .85rem; font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; }
+  .dsb-table { width: 100%; border-collapse: collapse; }
+  .dsb-table thead th { font-size: .72rem; text-transform: uppercase; color: #64748b; font-weight: 600; padding: 10px 14px; background: #f8fafc; border-bottom: 2px solid #e2e8f0; }
+  .dsb-table tbody td { padding: 10px 14px; border-bottom: 1px solid #f1f5f9; font-size: .85rem; }
+  .dsb-unblock { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border: 1px solid #fca5a5; border-radius: 8px; color: #dc2626; font-size: .78rem; font-weight: 600; text-decoration: none; background: #fef2f2; }
+  .dsb-empty { text-align: center; color: #94a3b8; padding: 2rem !important; }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-ban"></i> Chặn khung giờ</h2>
+    <p class="page-subtitle">Ca đã chặn không hiện cho bệnh nhân đặt lịch. Áp cho một ngày cụ thể — có thể ghi chú ngắn.</p>
+  </div>
+</div>
+
+{if $success_message|default:''}
+  <div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message}</div>
+{/if}
+{if $error_message|default:''}
+  <div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message}</div>
+{/if}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__header">
+    <h3><i class="fa-solid fa-plus-circle"></i> Thêm / cập nhật chặn theo ngày</h3>
+  </div>
+
+  <div class="admin-card__body">
+    <form method="post" action="{$staff_route_base|default:'/doctor-slot-blocks'}" id="dsb-block-form">
+      <input type="hidden" name="add_block" value="1">
+      <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+      <div class="dsb-form-grid">
+        <div>
+          <label for="dsb-doctor">Bác sĩ</label>
+          <select id="dsb-doctor" name="doctor_id" required>
+            <option value="">— Chọn —</option>
+            {foreach from=$doctor_list item=doc}
+              <option value="{$doc.id}" {if $form_doctor_id == $doc.id}selected{/if}>{$doc.full_name|escape}</option>
+            {/foreach}
+          </select>
+        </div>
+
+        <div>
+          <label for="dsb-date">Ngày áp dụng</label>
+          <input id="dsb-date" type="date" name="block_date" required value="{$form_block_date|escape}">
+        </div>
+
+        <div>
+          <label for="dsb-comment">Ghi chú (tuỳ chọn)</label>
+          <input id="dsb-comment" type="text" name="comment" placeholder="VD: họp khoa, nghỉ có lịch" value="{$form_comment|escape}">
+        </div>
+      </div>
+
+      <div class="dsb-tool-bar">
+        <button type="submit"
+                name="reload_slots"
+                value="1"
+                formaction="{$staff_route_base|default:'/doctor-slot-blocks'}"
+                formmethod="get"
+                class="dsb-chip-btn">
+          <i class="fa-solid fa-rotate"></i> Nạp lại ca
+        </button>
+
+        <button type="button" class="dsb-chip-btn" data-select-mode="all">Chọn tất cả</button>
+        <button type="button" class="dsb-chip-btn" data-select-mode="am">Sáng (&lt;12h)</button>
+        <button type="button" class="dsb-chip-btn" data-select-mode="pm">Chiều (12h–18h)</button>
+        <button type="button" class="dsb-chip-btn" data-select-mode="eve">Tối (≥18h)</button>
+        <button type="button" class="dsb-chip-btn" data-select-mode="clear">Bỏ chọn</button>
+
+        <span class="dsb-count">Đã chọn: <strong id="pickedSlotCount">0</strong> ca</span>
+      </div>
+
+      <p class="dsb-slot-meta">
+        Ca hiển thị theo <strong>{$form_block_date|escape}</strong>{if $active_weekday_label} — <strong>{$active_weekday_label|escape}</strong>{/if}. Các ca đang chặn được tick sẵn.
+      </p>
+
+      
+
+      <div class="slot-pick-grid-dsb">
+        {foreach from=$slot_pick_list item=sp}
+          <label class="slot-chip-dsb">
+            <input type="checkbox" name="timeslot_ids[]" value="{$sp.id}" data-slot-hour="{$sp.start_h|default:0}" {if !empty($sp.checked_block)}checked{/if}>
+            <span>{$sp.pick_label|escape}</span>
+          </label>
+        {foreachelse}
+          <p class="text-muted" style="grid-column:1/-1;margin:0">
+            Bác sĩ chưa có ca làm trong ngày này.
+          </p>
+        {/foreach}
+      </div>
+
+      {if $can_add|default:0}
+        <div class="dsb-save-row">
+          <button type="submit" class="dsb-btn-save">
+            <i class="fa-solid fa-shield-halved"></i> Lưu chặn đã chọn
+          </button>
+        </div>
+      {/if}
+    </form>
+  </div>
+</div>
+
+<div class="admin-card mb-1">
+  <div class="admin-card__header">
+    <h3><i class="fa-solid fa-filter"></i> Lọc danh sách chặn</h3>
+  </div>
+
+  <div class="admin-card__body">
+    <form method="get" action="{$staff_route_base|default:'/doctor-slot-blocks'}" class="dsb-filter-grid">
+      <div>
+        <label>Bác sĩ</label>
+        <select name="filter_doctor_id">
+          <option value="0">Tất cả</option>
+          {foreach from=$doctor_list item=doc}
+            <option value="{$doc.id}" {if $filter_doctor_id == $doc.id}selected{/if}>{$doc.full_name|escape}</option>
+          {/foreach}
+        </select>
+      </div>
+
+      <div>
+        <label>Từ ngày</label>
+        <input type="date" name="filter_from" value="{$filter_from|escape}">
+      </div>
+
+      <div>
+        <label>Đến ngày</label>
+        <input type="date" name="filter_to" value="{$filter_to|escape}">
+      </div>
+
+      <button type="submit" class="dsb-btn-filter">
+        <i class="fa-solid fa-magnifying-glass"></i> Lọc
+      </button>
+
+      <a href="{$staff_route_base|default:'/doctor-slot-blocks'}" class="dsb-btn-ghost">Xóa lọc</a>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <h3><i class="fa-solid fa-list"></i> Đang chặn ({$block_total|default:0})</h3>
+    <span style="font-size:.78rem;color:#94a3b8">Gỡ chặn chỉ có hiệu lực sau khi xác nhận.</span>
+  </div>
+
+  <div class="admin-card__body p-0">
+    <table class="dsb-table">
+      <thead>
+        <tr>
+          <th>Ngày</th>
+          <th>Bác sĩ</th>
+          <th>Ca</th>
+          <th>Ghi chú</th>
+          <th style="text-align:right;width:120px">Thao tác</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$block_list item=row}
+          <tr>
+            <td><strong>{$row.block_date|escape}</strong></td>
+            <td>{$row.doctor_name|escape}</td>
+            <td>{$row.slot_caption|escape}</td>
+            <td>{$row.comment|escape}</td>
+            <td style="text-align:right">
+              {if $can_delete|default:0}
+                <a href="{$staff_route_base|default:'/doctor-slot-blocks'}?mod=delete&id={$row.id}" class="dsb-unblock">
+                  <i class="fa-solid fa-unlock"></i> Gỡ chặn
+                </a>
+              {/if}
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="5" class="dsb-empty">Không có bản ghi chặn trong khoảng lọc.</td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{if $pagination|default:''}
+  <div class="admin-card__footer">{$pagination}</div>
+{/if}
+
+<script>
+(function () {
+  const form = document.getElementById('dsb-block-form');
+  if (!form) return;
+
+  const doctorSelect = document.getElementById('dsb-doctor');
+  const dateInput = document.getElementById('dsb-date');
+  const addBlockInput = form.querySelector('input[name="add_block"]');
+
+  function reloadSlots() {
+    const doctorId = doctorSelect ? doctorSelect.value : '';
+    const blockDate = dateInput ? dateInput.value : '';
+
+    if (!doctorId || !blockDate) return;
+
+    if (addBlockInput) {
+      addBlockInput.disabled = true;
+    }
+
+    const params = new URLSearchParams();
+    params.set('doctor_id', doctorId);
+    params.set('block_date', blockDate);
+
+    const commentInput = document.getElementById('dsb-comment');
+    if (commentInput && commentInput.value) {
+      params.set('comment', commentInput.value);
+    }
+
+    params.set('reload_slots', '1');
+
+    window.location.href = '{$staff_route_base|default:"/doctor-slot-blocks"}?' + params.toString();
+  }
+
+  if (doctorSelect) {
+    doctorSelect.addEventListener('change', reloadSlots);
+  }
+
+  if (dateInput) {
+    dateInput.addEventListener('change', reloadSlots);
+  }
+
+  function getCheckboxes() {
+    return form.querySelectorAll('input[name="timeslot_ids[]"]');
+  }
+
+  const countEl = document.getElementById('pickedSlotCount');
+
+  function updateCount() {
+    let count = 0;
+
+    getCheckboxes().forEach(function (cb) {
+      if (cb.checked) count++;
+    });
+
+    if (countEl) countEl.textContent = count;
+  }
+
+  getCheckboxes().forEach(function (cb) {
+    cb.addEventListener('change', updateCount);
+  });
+
+  document.querySelectorAll('[data-select-mode]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const mode = btn.getAttribute('data-select-mode');
+
+      getCheckboxes().forEach(function (cb) {
+        const hour = parseInt(cb.getAttribute('data-slot-hour') || '0', 10);
+
+        if (mode === 'all') cb.checked = true;
+        if (mode === 'clear') cb.checked = false;
+        if (mode === 'am') cb.checked = hour < 12;
+        if (mode === 'pm') cb.checked = hour >= 12 && hour < 18;
+        if (mode === 'eve') cb.checked = hour >= 18;
+      });
+
+      updateCount();
+    });
+  });
+
+  updateCount();
+})();
+</script>
+
+{include file="layout/footer.tpl.html"}

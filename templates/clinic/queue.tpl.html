@@ -1,0 +1,842 @@
+{assign var="role" value=$current_user_role|default:''}
+
+{if $role == 'doctor'}
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_queue_page_title}"
+active_page="queue"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-list-ol"></i> {$messages.clinic_queue_page_title}
+    </h2>
+    <p class="page-subtitle">
+      {$messages.clinic_queue_page_subtitle}{$selected_date_label|default:$messages.clinic_queue_today}
+    </p>
+  </div>
+  <div class="page-toolbar__right">
+    <div class="filter-bar__group" style="gap: 0.5rem; flex-wrap: wrap">
+
+      <a
+  href="/queue-screen?date={$selected_date|default:$smarty.now|date_format:'%Y-%m-%d'}"
+  target="_blank"
+  rel="noopener"
+  class="btn-admin-primary btn-admin-secondary--sm"
+>
+  <i class="fa-solid fa-tv"></i> {$messages.clinic_queue_open_screen}
+</a>
+      <a
+        href="/queue?date={$smarty.now|date_format:'%Y-%m-%d'}"
+        class="btn-admin-secondary btn-admin-secondary--sm"
+        >{$messages.clinic_queue_today}</a
+      >
+      <a
+        href="/queue?date={$prev_date|default:$smarty.now|date_format:'%Y-%m-%d'}"
+        class="btn-admin-secondary btn-admin-secondary--sm"
+        >&larr; {$messages.clinic_queue_prev}</a
+      >
+      <a
+        href="/queue?date={$next_date|default:$smarty.now|date_format:'%Y-%m-%d'}"
+        class="btn-admin-secondary btn-admin-secondary--sm"
+        >{$messages.clinic_queue_next} &rarr;</a
+      >
+      <form method="GET" action="" style="margin: 0">
+        <input type="hidden" name="page" value="queue" />
+        <input
+          type="date"
+          name="date"
+          class="select-sm"
+          value="{$selected_date|default:$smarty.now|date_format:'%Y-%m-%d'}"
+          onchange="this.form.submit()"
+          style="min-width: 150px"
+        />
+      </form>
+      <select class="select-sm" onchange="filterQueue(this.value)">
+        <option value="all">{$messages.clinic_queue_all}</option>
+        <option value="waiting">{$messages.clinic_queue_waiting}</option>
+        <option value="in_progress">{$messages.clinic_queue_examining}</option>
+        <option value="done">{$messages.clinic_queue_examined}</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="queue-board">
+  <div class="queue-col">
+    <div class="queue-col__header queue-col__header--waiting">
+      <i class="fa-solid fa-clock"></i> {$messages.clinic_queue_waiting}
+      <span class="tab-count tab-count--warning" id="cnt-waiting"
+        >{$count.waiting|default:0}</span
+      >
+    </div>
+    <div class="queue-col__body" id="col-waiting">
+      {foreach from=$queue item=q} {if $q.status == 'waiting'}
+      <div
+        class="queue-card queue-card--{$q.priority|default:'normal'}"
+        data-status="waiting"
+      >
+        <div class="queue-card__num" title="{$q.queue_no}">{$q.queue_no}</div>
+        <div class="queue-card__info">
+          <strong>{$q.patient_code}</strong>
+          {if $q.booking_code}
+          <p style="font-size: 12px; color: var(--admin-text-muted)">
+              {$messages.clinic_queue_booking_code} {$q.booking_code}
+          </p>
+          {/if}
+
+          {if $q.appointment_start}
+          <p style="font-size: 12px; color: var(--admin-text-muted)">
+              <i class="fa-regular fa-clock"></i>
+              {$messages.clinic_queue_appointment_time}
+              {$q.appointment_start}
+          </p>
+          {/if}
+          <p>
+            {$q.patient_code} &nbsp;·&nbsp; {if
+            $q.gender=='male'}{$messages.clinic_queue_male}{else}{$messages.clinic_queue_female}{/if}, {$q.age|default:'?'} {$messages.clinic_queue_age_suffix}
+          </p>
+          <p style="font-size: 12px; color: var(--admin-text-muted)">
+            {$q.symptoms|truncate:50:'...'|default:$messages.clinic_queue_no_symptoms}
+          </p>
+
+          {if $q.priority == 'emergency'}
+          <span class="badge badge--danger" style="font-size: 11px"
+            ><i class="fa-solid fa-bolt"></i> {$messages.clinic_queue_emergency}</span
+          >
+          {elseif $q.priority == 'elderly'}
+          <span class="badge badge--orange" style="font-size: 11px">{$messages.clinic_queue_elderly}</span>
+          {elseif $q.priority == 'child'}
+          <span class="badge badge--blue" style="font-size: 11px">{$messages.clinic_queue_child}</span>
+          {/if}
+        </div>
+        <div class="queue-card__actions">
+          {if $is_today_queue|default:false}
+          <button
+            type="button"
+            class="btn-admin-primary"
+            onclick="startExam(
+              '{$q.id}',
+              '{$q.patient_id}',
+              '{$q.appointment_id|default:0}',
+              this,
+              '{$q.patient_name|escape:'javascript'}',
+              '{$q.queue_no|escape:'javascript'}'
+            )"
+            style="
+              font-size: 12px;
+              padding: 0.4rem 0.85rem;
+              white-space: nowrap;
+            "
+          >
+            <i class="fa-solid fa-stethoscope"></i> {$messages.clinic_queue_exam_now}
+          </button>
+          {else}
+          <button
+            type="button"
+            class="btn-admin-secondary"
+            disabled
+            title="Chỉ được khám trong ngày hôm nay"
+            style="
+              font-size: 12px;
+              padding: 0.4rem 0.85rem;
+              white-space: nowrap;
+              opacity: 0.65;
+              cursor: not-allowed;
+            "
+          >
+            <i class="fa-solid fa-lock"></i> {$messages.clinic_queue_exam_now}
+          </button>
+          {/if}
+        </div>
+      </div>
+      {/if} {/foreach} {if $count.waiting|default:0 == 0}
+      <div class="empty-state" style="padding: 2rem">
+        <i class="fa-solid fa-couch"></i>
+        <p>{$messages.clinic_queue_empty}</p>
+      </div>
+      {/if}
+    </div>
+  </div>
+
+  <div class="queue-col">
+    <div class="queue-col__header queue-col__header--progress">
+      <i class="fa-solid fa-stethoscope"></i> {$messages.clinic_queue_examining}
+      <span class="tab-count tab-count--blue" id="cnt-progress"
+        >{$count.in_progress|default:0}</span
+      >
+    </div>
+    <div class="queue-col__body" id="col-progress">
+      {foreach from=$queue item=q} {if $q.status == 'in_progress'}
+      <div class="queue-card queue-card--active" data-status="in_progress">
+        <div
+          class="queue-card__num"
+          title="{$q.queue_no}"
+          style="
+            background: rgba(8, 145, 178, 0.15);
+            color: var(--admin-primary);
+          "
+        >
+          {$q.queue_no}
+        </div>
+        <div class="queue-card__info">
+          <strong>{$q.patient_name}</strong>
+          {if $q.booking_code}
+          <p style="font-size: 12px; color: var(--admin-text-muted)">
+    {$messages.clinic_queue_booking_code} {$q.booking_code}
+</p>
+          {/if}
+          <p>{$q.patient_code}</p>
+          <p style="font-size: 12px; color: var(--admin-primary)">
+            <i class="fa-solid fa-clock"></i> {$messages.clinic_queue_started}
+            {$q.start_time|default:'—'}
+          </p>
+        </div>
+        <div class="queue-card__actions">
+          {if $is_today_queue|default:false}
+          <a
+            href="/examination?patient_id={$q.patient_id}&amp;queue_id={$q.id}&amp;appointment_id={$q.appointment_id|default:0}"
+            class="btn-admin-secondary"
+            style="font-size: 12px; padding: 0.4rem 0.85rem"
+          >
+            <i class="fa-solid fa-notes-medical"></i> {$messages.clinic_queue_continue}
+          </a>
+          {else}
+          <button
+            type="button"
+            class="btn-admin-secondary"
+            disabled
+            title="Chỉ được khám trong ngày hôm nay"
+            style="font-size: 12px; padding: 0.4rem 0.85rem; opacity: 0.65; cursor: not-allowed"
+          >
+            <i class="fa-solid fa-lock"></i> {$messages.clinic_queue_continue}
+          </button>
+          {/if}
+        </div>
+      </div>
+      {/if} {/foreach} {if $count.in_progress|default:0 == 0}
+      <div class="empty-state" style="padding: 2rem">
+        <i class="fa-solid fa-stethoscope"></i>
+        <p>{$messages.clinic_queue_no_exam}</p>
+      </div>
+      {/if}
+    </div>
+  </div>
+
+  <div class="queue-col">
+    <div class="queue-col__header queue-col__header--done">
+      <i class="fa-solid fa-circle-check"></i> {$messages.clinic_queue_examined}
+      <span class="tab-count tab-count--success" id="cnt-done"
+        >{$count.done|default:0}</span
+      >
+    </div>
+    <div class="queue-col__body" id="col-done">
+      {foreach from=$queue item=q} {if $q.status == 'done'}
+      <div class="queue-card queue-card--done" data-status="done">
+        <div
+          class="queue-card__num"
+          title="{$q.queue_no}"
+          style="
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--admin-success);
+          "
+        >
+          {$q.queue_no}
+        </div>
+        <div class="queue-card__info">
+          <strong>{$q.patient_code}
+          {if $q.booking_code}
+          <p style="font-size: 12px; color: var(--admin-text-muted)">
+    {$messages.clinic_queue_booking_code} {$q.booking_code}
+</p>
+          {/if}
+          <!-- <p style="font-size: 12px; color: var(--admin-text-muted)">
+            {$q.patient_code} · {$messages.clinic_queue_done_at}{$q.end_time|default:'—'}
+          </p> -->
+        </div>
+        <a
+          href="/records?patient_id={$q.patient_id}"
+          class="action-btn"
+          title="{$messages.clinic_queue_view_record}"
+        >
+          <i class="fa-solid fa-eye"></i>
+        </a>
+      </div>
+      {/if} {/foreach} {if $count.done|default:0 == 0}
+      <div class="empty-state" style="padding: 2rem">
+        <i class="fa-solid fa-check-double"></i>
+        <p>{$messages.clinic_queue_no_completed}</p>
+      </div>
+      {/if}
+    </div>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdEPzIbg4Tdo38onRXLBU1E2jAzFNacMU",
+    authDomain: "clinic-php.firebaseapp.com",
+    databaseURL: "https://clinic-php-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "clinic-php",
+    storageBucket: "clinic-php.firebasestorage.app",
+    messagingSenderId: "148145808371",
+    appId: "1:148145808371:web:977693dd2580e6a2bb2886",
+    measurementId: "G-MJKHSESBWQ"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const queueEventRef = ref(db, "clinic_queue/events/all");
+
+  let firstQueueEvent = true;
+  let skipOwnQueueEvent = false;
+
+  onValue(queueEventRef, function () {
+    if (firstQueueEvent) {
+      firstQueueEvent = false;
+      return;
+    }
+    if (skipOwnQueueEvent) {
+      skipOwnQueueEvent = false;
+      return;
+    }
+
+    window.location.reload();
+  });
+
+  function filterQueue(status) {
+    const cards = document.querySelectorAll(".queue-card");
+    cards.forEach((card) => {
+      // Lấy trạng thái của từng thẻ từ thuộc tính data-status
+      const cardStatus = card.getAttribute("data-status");
+
+      // Nếu chọn 'all' hoặc trạng thái khớp với giá trị chọn thì hiện, ngược lại ẩn
+      if (status === "all" || cardStatus === status) {
+        card.style.display = "flex"; // Dùng flex để giữ nguyên layout grid/flex của thẻ
+      } else {
+        card.style.display = "none";
+      }
+    });
+  }
+
+  window.filterQueue = filterQueue;
+
+  window.startExam = async function (queueId, patientId, appointmentId, button, patientName, queueNo) {
+    const numericQueueId = /^\d+$/.test(String(queueId)) ? String(queueId) : "0";
+    const numericAppointmentId = /^\d+$/.test(String(appointmentId)) ? String(appointmentId) : "0";
+
+    const originalHtml = button ? button.innerHTML : "";
+    if (button) {
+      button.disabled = true;
+      button.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang mở';
+    }
+
+    try {
+      const body = new URLSearchParams();
+      body.set("queue_id", numericQueueId);
+      body.set("appointment_id", numericAppointmentId);
+      body.set("action", "start_exam");
+
+      const response = await fetch("/ajax.php?op=clinic_examination", {
+        method: "POST",
+        body: body
+      });
+      const data = await response.json();
+
+      if (data.error || data.success === false) {
+        throw new Error(data.message || "Không cập nhật được hàng chờ");
+      }
+
+      skipOwnQueueEvent = true;
+      await set(queueEventRef, {
+        type: "queue_call_patient",
+        queue_id: numericQueueId,
+        appointment_id: numericAppointmentId,
+        patient_id: patientId,
+        patient_name: patientName,
+        queue_no: queueNo,
+        speak_text: "Mời bệnh nhân " + patientName + ", số thứ tự " + queueNo + ", vui lòng vào phòng khám.",
+        status: "in_progress",
+        updated_at: Date.now()
+      });
+
+      window.location.href = "/examination?patient_id=" + encodeURIComponent(patientId)
+        + "&queue_id=" + encodeURIComponent(numericQueueId)
+        + "&appointment_id=" + encodeURIComponent(numericAppointmentId);
+    } catch (error) {
+      alert(error.message || "Không cập nhật được hàng chờ");
+      if (button) {
+        button.disabled = false;
+        button.innerHTML = originalHtml;
+      }
+    }
+  };
+</script>
+
+{elseif $role == 'receptionist'}
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_queue_page_title}"
+active_page="queue"}
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-list-ol"></i> {$messages.clinic_queue_page_title}
+    </h2>
+    <p class="page-subtitle">{$messages.clinic_queue_receptionist_subtitle}</p>
+  </div>
+  <div class="page-toolbar__right">
+    <button class="btn-admin-primary" onclick="callNext()">
+      <i class="fa-solid fa-bullhorn"></i> {$messages.clinic_queue_call_next}
+    </button>
+  </div>
+</div>
+<div class="queue-board">
+  <div class="queue-col" id="col-specialties">
+    <div class="queue-col__header">
+      <i class="fa-solid fa-list"></i> {$messages.clinic_queue_specialty}
+    </div>
+    <div class="queue-col__search">
+      <div style="position: relative">
+        <input
+          type="text"
+          id="specialtySearch"
+          placeholder="{$messages.clinic_queue_search_specialty}"
+          onkeyup="filterSpecialties()"
+        />
+        <button
+          type="button"
+          class="search-clear-btn"
+          onclick="
+            document.getElementById('specialtySearch').value = '';
+            filterSpecialties();
+          "
+          title="{$messages.clinic_queue_clear_search}"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+    <div class="queue-col__body" id="specialtiesContainer">
+      {if $specialties} {foreach from=$specialties item=sp}
+      <button
+        type="button"
+        class="spec-item"
+        data-spec="{$sp.name|escape:'html'}"
+        onclick="selectSpecialty(this)"
+      >
+        {$sp.name}
+      </button>
+      {/foreach} {else}
+      <p>{$messages.clinic_queue_no_specialties}</p>
+      {/if}
+    </div>
+  </div>
+
+  <div class="queue-col" id="col-doctors">
+    <div class="queue-col__header">
+      <i class="fa-solid fa-user-doctor"></i> {$messages.clinic_queue_doctors}
+    </div>
+    <div class="queue-col__body" id="doctorsList">
+      <p class="muted">{$messages.clinic_queue_select_specialty_hint_full}</p>
+    </div>
+  </div>
+
+  <div class="queue-col" id="col-patients">
+    <div class="queue-col__header">
+      <i class="fa-solid fa-user-injured"></i> {$messages.clinic_queue_status}
+    </div>
+    <div class="queue-col__body" id="patientsList">
+      <p class="muted">{$messages.clinic_queue_select_doctor_hint}</p>
+    </div>
+  </div>
+
+  <!-- Hidden pre-rendered blocks: doctors per specialty and patients per doctor -->
+  <div style="display: none">
+    {foreach from=$doctors_by_spec key=specName item=docs}
+    <div id="spec-block-{$specName|escape:'url'}" class="spec-block">
+      {foreach from=$docs item=doc}
+      <button
+        type="button"
+        class="doc-item"
+        data-doc-id="{$doc._id}"
+        onclick="selectDoctor(this)"
+      >
+        {$doc.full_name}
+      </button>
+      {/foreach}
+    </div>
+    {/foreach} {foreach from=$patients_by_doctor key=docKey item=patients}
+    <div id="patients-block-{$docKey}" class="patients-block">
+      {foreach from=$patients item=p}
+      <div class="patient-row" data-status="{$p.status}">
+        <div class="patient-name">{$p.patient_name}</div>
+        <div class="patient-meta">
+          {$p.queue_no} — {$p.time} {if $p.booking_code}— Mã khám: {$p.booking_code}{/if} — <strong>{$p.status}</strong>
+        </div>
+      </div>
+      {/foreach}
+    </div>
+    {/foreach}
+  </div>
+</div>
+{include file="layout/footer.tpl.html"}
+<script>
+  function callPatient(no, name) {
+    alert("{$messages.clinic_queue_call_patient_prefix}" + no + " — " + name + "{$messages.clinic_queue_call_patient_suffix}");
+  }
+  function callNext() {
+    alert("{$messages.clinic_queue_call_next_alert}");
+  }
+
+  function filterSpecialties() {
+    const searchInput = document.getElementById("specialtySearch");
+    const container = document.getElementById("specialtiesContainer");
+    const buttons = container.querySelectorAll(".spec-item");
+    const query = searchInput.value.toLowerCase().trim();
+    let visibleCount = 0;
+
+    // Clear active state when filtering
+    buttons.forEach((btn) => {
+      btn.classList.remove("active");
+    });
+
+    buttons.forEach((btn) => {
+      const specName = btn.textContent.toLowerCase();
+      if (query === "") {
+        // If search is empty, show all specialties
+        btn.style.display = "block";
+      } else if (specName.includes(query)) {
+        // If searching, limit to 3 results
+        btn.style.display = visibleCount < 3 ? "block" : "none";
+        visibleCount++;
+      } else {
+        btn.style.display = "none";
+      }
+    });
+
+    // Reset scroll to top when filtering
+    container.scrollTop = 0;
+  }
+
+  // Clear active states on page load
+  window.addEventListener("load", function () {
+    document.querySelectorAll(".spec-item").forEach((btn) => {
+      btn.classList.remove("active");
+    });
+    document.querySelectorAll(".doc-item").forEach((btn) => {
+      btn.classList.remove("active");
+    });
+  });
+
+  function selectSpecialty(btn) {
+    const specName = btn.textContent.trim();
+
+    // Check if already active - if so, deselect
+    if (btn.classList.contains("active")) {
+      btn.classList.remove("active");
+      const dst = document.getElementById("doctorsList");
+      if (dst)
+        dst.innerHTML = '<p class="muted">{$messages.clinic_queue_select_specialty_hint}</p>';
+      const patientsDst = document.getElementById("patientsList");
+      if (patientsDst)
+        patientsDst.innerHTML =
+          '<p class="muted">{$messages.clinic_queue_select_doctor_hint}</p>';
+      return;
+    }
+
+    // Otherwise, select this specialty
+    document.querySelectorAll(".spec-item").forEach((b) => {
+      b.classList.remove("active");
+    });
+    btn.classList.add("active");
+
+    const id = "spec-block-" + encodeURIComponent(specName);
+    const block = document.getElementById(id);
+    const dst = document.getElementById("doctorsList");
+    if (!dst) return;
+    if (block) {
+      dst.innerHTML = block.innerHTML;
+    } else {
+      dst.innerHTML =
+        '<p class="muted">{$messages.clinic_queue_no_doctor_for_specialty}</p>';
+    }
+    // clear patients column
+    const patientsDst = document.getElementById("patientsList");
+    if (patientsDst)
+      patientsDst.innerHTML =
+        '<p class="muted">{$messages.clinic_queue_select_doctor_hint}</p>';
+  }
+
+  function selectDoctor(btn) {
+    const docId = btn.getAttribute("data-doc-id");
+
+    // Check if already active - if so, deselect
+    if (btn.classList.contains("active")) {
+      btn.classList.remove("active");
+      const dst = document.getElementById("patientsList");
+      if (dst)
+        dst.innerHTML =
+          '<p class="muted">{$messages.clinic_queue_select_doctor_hint}</p>';
+      return;
+    }
+
+    // Otherwise, select this doctor
+    document.querySelectorAll(".doc-item").forEach((b) => {
+      b.classList.remove("active");
+    });
+    btn.classList.add("active");
+
+    const id = "patients-block-" + docId;
+    const block = document.getElementById(id);
+    const dst = document.getElementById("patientsList");
+    if (!dst) return;
+    if (block) {
+      dst.innerHTML = block.innerHTML;
+    } else {
+      dst.innerHTML = '<p class="muted">{$messages.clinic_queue_no_patient_for_doctor}</p>';
+    }
+  }
+</script>
+
+<style>
+  /* Queue board layout */
+  .queue-board {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    background: #f0f8f8;
+    border-radius: 8px;
+  }
+
+  .queue-col {
+    flex: 1;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 1px solid #c8e6e6;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+
+  .queue-col__header {
+    padding: 15px;
+    background: linear-gradient(135deg, #00897b 0%, #00695c 100%);
+    color: white;
+    font-weight: 600;
+    font-size: 15px;
+    border-bottom: 2px solid #00695c;
+  }
+
+  .queue-col__search {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e0e0e0;
+    background: #f9fafb;
+  }
+
+  .queue-col__search input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #b2dfdb;
+    border-radius: 4px;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s;
+    padding-right: 32px;
+  }
+
+  .queue-col__search input:focus {
+    border-color: #00897b;
+    background: white;
+    box-shadow: 0 0 4px rgba(0, 137, 123, 0.2);
+  }
+
+  .search-clear-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #999;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: color 0.2s;
+    line-height: 1;
+  }
+
+  .search-clear-btn:hover {
+    color: #00897b;
+  }
+
+  .queue-col__body {
+    flex: 1;
+    padding: 12px;
+    overflow-y: auto;
+    max-height: 400px;
+  }
+
+  #col-specialties .queue-col__body {
+    max-height: 350px;
+  }
+
+  /* Specialty & Doctor buttons */
+  .spec-item,
+  .doc-item {
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    margin: 6px 0;
+    text-align: left;
+    background: #f5f5f5;
+    border: 2px solid #ddd;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    color: #333;
+  }
+
+  .spec-item:hover,
+  .doc-item:hover {
+    background: #efefef;
+    border-color: #80cbc4;
+    transform: translateX(2px);
+  }
+
+  .spec-item.active {
+    background: #00897b;
+    border-color: #00897b;
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 4px 8px rgba(0, 137, 123, 0.3);
+  }
+
+  .doc-item.active {
+    background: #26a69a;
+    border-color: #26a69a;
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 4px 8px rgba(38, 166, 154, 0.3);
+  }
+
+  /* Patient rows */
+  .patient-row {
+    padding: 12px;
+    margin: 8px 0;
+    background: #f9f9f9;
+    border-left: 4px solid #999;
+    border-radius: 4px;
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+
+  .patient-row:hover {
+    background: #f0f0f0;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .patient-row[data-status="waiting"] {
+    border-left-color: #ff9800;
+    background: #fff3e0;
+  }
+
+  .patient-row[data-status="in_progress"] {
+    border-left-color: #00897b;
+    background: #e0f2f1;
+  }
+
+  .patient-row[data-status="done"] {
+    border-left-color: #4caf50;
+    background: #e8f5e9;
+  }
+
+  .patient-name {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 4px;
+  }
+
+  .patient-meta {
+    font-size: 12px;
+    color: #666;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .patient-meta strong {
+    padding: 2px 8px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.1);
+    color: #333;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .patient-row[data-status="waiting"] .patient-meta strong {
+    background: #ff9800;
+    color: white;
+  }
+
+  .patient-row[data-status="in_progress"] .patient-meta strong {
+    background: #00897b;
+    color: white;
+  }
+
+  .patient-row[data-status="done"] .patient-meta strong {
+    background: #4caf50;
+    color: white;
+  }
+
+  .muted {
+    color: #999;
+    text-align: center;
+    padding: 20px 10px;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  /* Scrollbar styling */
+  .queue-col__body::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .queue-col__body::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+  }
+
+  .queue-col__body::-webkit-scrollbar-thumb {
+    background: #80cbc4;
+    border-radius: 3px;
+  }
+
+  .queue-col__body::-webkit-scrollbar-thumb:hover {
+    background: #4db8ac;
+  }
+
+  @media (max-width: 1200px) {
+    .queue-board {
+      flex-direction: column;
+      gap: 15px;
+    }
+    .queue-col {
+      min-width: auto;
+    }
+  }
+</style>
+
+{else}
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_queue_page_title}" active_page="queue"}
+<div class="empty-state" style="padding: 2rem;">{$messages.clinic_queue_no_access}</div>
+{include file="layout/footer.tpl.html"}
+
+
+{/if}

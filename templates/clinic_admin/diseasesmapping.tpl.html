@@ -1,0 +1,383 @@
+<style>
+.mapping-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.act-btn {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .85rem;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #64748b;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.act-btn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.act-btn--del:hover {
+  background: #fee2e2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.drug-search-box {
+  position: relative;
+}
+
+.drug-dropdown-item {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 13px;
+  border-bottom: 1px solid #f1f5f9;
+  line-height: 1.45;
+}
+
+.drug-dropdown-item:hover {
+  background: #f0f9ff;
+}
+
+.drug-dropdown-empty {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.selected-drug-text {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #16a34a;
+  display: none;
+}
+
+.mapping-note {
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #0369a1;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <a href="/diseases"
+       class="btn-admin-ghost"
+       style="margin-right:12px">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại
+    </a>
+
+    <div>
+      <h2 class="page-title">
+        <i class="fa-solid fa-diagram-project"></i>
+        Mapping thuốc gợi ý
+      </h2>
+
+      <p class="page-subtitle">
+        <span class="code-tag code-tag--blue">
+          {$item.icd_code|default:''|escape}
+        </span>
+        {$item.name|default:$item.disease_name|default:''|escape}
+      </p>
+    </div>
+  </div>
+</div>
+
+{if $success_message|default:''}
+  <div class="alert alert--success">
+    <i class="fa-solid fa-circle-check"></i>
+    {$success_message}
+  </div>
+{/if}
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-circle-xmark"></i>
+    {$error_message}
+  </div>
+{/if}
+
+<div class="mapping-note">
+  <i class="fa-solid fa-circle-info"></i>
+  Chọn các thuốc thường dùng cho bệnh này. Khi bác sĩ chọn chẩn đoán trong form khám,
+  hệ thống sẽ gợi ý các thuốc đã mapping tại đây. Bác sĩ vẫn có thể thêm, sửa hoặc bỏ thuốc khi kê đơn.
+</div>
+
+<div class="admin-card mb-2">
+  <div class="admin-card__header">
+    <h3>
+      <i class="fa-solid fa-pills"></i>
+      Thuốc đang gợi ý ({$mapped_drugs|@count})
+    </h3>
+  </div>
+
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Tên thuốc</th>
+          <th>Hàm lượng</th>
+          <th>Đơn vị</th>
+          <th style="width:80px;text-align:center">Ưu tiên</th>
+          <th style="width:90px">Thao tác</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$mapped_drugs item=m}
+          <tr>
+            <td>
+              <strong>{$m.name|default:'—'|escape}</strong>
+            </td>
+
+            <td>
+              <span class="text-muted">
+                {$m.strength|default:'—'|escape}
+              </span>
+            </td>
+
+            <td>
+              {$m.unit|default:'—'|escape}
+            </td>
+
+            <td style="text-align:center">
+              <span class="badge {if $m.priority >= 7}badge--success{elseif $m.priority >= 4}badge--warning{else}badge--neutral{/if}">
+                {$m.priority}
+              </span>
+            </td>
+
+            <td style="white-space:nowrap;">
+              <div class="mapping-actions">
+                <a href="/diseases?action=mapping&id={$item._id}&delete_map={$m.map_id}"
+                   class="act-btn act-btn--del"
+                   title="Xóa"
+                   onclick="">
+                  <i class="fa-solid fa-trash"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="5" class="table-empty">
+              Chưa có thuốc nào. Thêm bên dưới.
+            </td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header">
+    <h3>
+      <i class="fa-solid fa-plus"></i>
+      Thêm thuốc gợi ý
+    </h3>
+  </div>
+
+  <div class="admin-card__body">
+    <form method="POST"
+          action="/diseases?action=mapping&id={$item._id|default:$id}">
+
+      <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+      <input type="hidden" name="add_drug_map" value="1">
+      <input type="hidden" name="drug_id" id="selectedDrugId">
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>
+            Tìm thuốc <span class="required">*</span>
+          </label>
+
+          <div class="drug-search-box">
+            <input
+              type="text"
+              id="drugSearchInput"
+              placeholder="Gõ tên thuốc..."
+              autocomplete="off"
+              style="width:100%"
+              oninput="searchDrug(this.value)">
+
+            <div
+              id="drugDropdown"
+              style="display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #ddd;border-radius:6px;z-index:999;max-height:220px;overflow-y:auto">
+            </div>
+          </div>
+
+          <p id="selectedDrugName" class="selected-drug-text">
+            <i class="fa-solid fa-check"></i>
+            <span></span>
+          </p>
+        </div>
+
+        <div class="form-group">
+          <label>Mức ưu tiên</label>
+
+          <select name="priority">
+            <option value="9">9 — Cao nhất</option>
+            <option value="8">8</option>
+            <option value="7">7</option>
+            <option value="6">6</option>
+            <option value="5" selected>5 — Mặc định</option>
+            <option value="4">4</option>
+            <option value="3">3</option>
+            <option value="2">2</option>
+            <option value="1">1 — Thấp nhất</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="/diseases"
+           class="btn-admin-ghost">
+          Hủy
+        </a>
+
+        <button type="submit"
+                class="btn-admin-primary"
+                id="btnAddMap"
+                disabled>
+          <i class="fa-solid fa-plus"></i>
+          Thêm vào gợi ý
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+var diseaseDrugOptions = {$drug_options_json|default:'[]'};
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function searchDrug(keyword) {
+  var input = document.getElementById('drugSearchInput');
+  var dropdown = document.getElementById('drugDropdown');
+  var selectedId = document.getElementById('selectedDrugId');
+  var selectedName = document.getElementById('selectedDrugName');
+  var btn = document.getElementById('btnAddMap');
+
+  if (!input || !dropdown || !selectedId || !btn) {
+    return;
+  }
+
+  selectedId.value = '';
+  btn.disabled = true;
+
+  if (selectedName) {
+    selectedName.style.display = 'none';
+
+    var span = selectedName.querySelector('span');
+    if (span) {
+      span.innerHTML = '';
+    }
+  }
+
+  keyword = String(keyword || '').trim().toLowerCase();
+
+  if (keyword.length < 1) {
+    dropdown.style.display = 'none';
+    dropdown.innerHTML = '';
+    return;
+  }
+
+  var rows = diseaseDrugOptions.filter(function (d) {
+    var name = String(d.name || '').toLowerCase();
+    var strength = String(d.strength || '').toLowerCase();
+    var unit = String(d.unit || '').toLowerCase();
+
+    return name.indexOf(keyword) !== -1
+      || strength.indexOf(keyword) !== -1
+      || unit.indexOf(keyword) !== -1;
+  }).slice(0, 30);
+
+  dropdown.innerHTML = '';
+
+  if (!rows.length) {
+    dropdown.innerHTML = '<div class="drug-dropdown-empty">Không tìm thấy thuốc</div>';
+    dropdown.style.display = 'block';
+    return;
+  }
+
+  rows.forEach(function (d) {
+    var label = d.name || '';
+
+    if (d.strength) {
+      label += ' - ' + d.strength;
+    }
+
+    if (d.unit) {
+      label += ' (' + d.unit + ')';
+    }
+
+    var item = document.createElement('div');
+    item.className = 'drug-dropdown-item';
+
+    item.innerHTML =
+      '<strong>' + escapeHtml(d.name) + '</strong>' +
+      (d.strength ? ' <span style="color:#64748b">- ' + escapeHtml(d.strength) + '</span>' : '') +
+      (d.unit ? ' <span style="color:#94a3b8">(' + escapeHtml(d.unit) + ')</span>' : '');
+
+    item.onclick = function () {
+      selectedId.value = d.id;
+      input.value = label;
+      dropdown.style.display = 'none';
+      dropdown.innerHTML = '';
+      btn.disabled = false;
+
+      if (selectedName) {
+        selectedName.style.display = 'block';
+
+        var span = selectedName.querySelector('span');
+        if (span) {
+          span.innerHTML = escapeHtml(label);
+        }
+      }
+    };
+
+    dropdown.appendChild(item);
+  });
+
+  dropdown.style.display = 'block';
+}
+
+document.addEventListener('click', function (e) {
+  var box = document.getElementById('drugDropdown');
+  var input = document.getElementById('drugSearchInput');
+
+  if (!box || !input) {
+    return;
+  }
+
+  if (!e.target.closest('#drugDropdown') && e.target !== input) {
+    box.style.display = 'none';
+  }
+});
+</script>

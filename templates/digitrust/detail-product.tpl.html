@@ -1,0 +1,375 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+        <section class="container-f container-padding product-hero pos-rel ">
+            <div class="container-l flex">
+
+                <div class="product-hero-content flex flex-col">
+                    <h1 class="product-title  text-header-size">{$detailProduct->getName()}</h1>
+                    <p class="product-subtitle ">{$detailProduct->getDescription()|strip_tags}</p>
+
+                    <div class="product-badges">
+                        {assign var=avatar value=$detailProduct->getAvatarImage($uploads)}
+                        {if $avatar}
+                        <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" alt="{$detailProduct->getName()}">
+                        {else}
+                        <img src="/{$templatePath}/{$userTemplate}/img/404/no-image.webp"
+                            alt="{$detailProduct->getName()}">
+                        {/if}
+                    </div>
+
+                    <p class="product-price ">Giá từ</p>
+                    <strong class="product-price__detail "><span>{$detailProduct->getPrice()|number_format:0:",":"."}
+                            VNĐ</span>/{$detailProduct->getPeriod()}</strong>
+
+                    <div class="product-actions flex">
+                        <a href="javascript:void(0)" class="btn-primary bg-light-blue  text-color-white btn-add-cart" data-id="{$detailProduct->getId()}" data-quantity="1"  data-year="1">Mua ngay</a>
+                        <a class="btn-outline bg-primary  text-color-white" href="tel:{$estore->getTel()}" target="_blank">Liên hệ tư vấn</a>
+                    </div>
+                </div>
+            </div>
+            <div class="pos-abs background-product">
+                {if $adsBanners|@count > 0}
+                {foreach from=$adsBanners item=banner}
+                <img src="{$banner->getPath()}/{$banner->getUrlL()}" alt="Banner {$detailProduct->getName()}">
+                {/foreach}
+                {else}
+                <img src="/templates/digitrust/img/banner/signing.png" alt="">
+                {/if}
+            </div>
+        </section>
+        <section class="container-f product-tabs bg-white">
+            <div class="container-l ">
+                <ul class="tab-list flex">
+                    <li class="tab-item"><a href="#overview">Tổng quan</a></li>
+                    <li class="tab-item"><a href="#feature">Tính năng</a></li>
+                    <li class="tab-item"><a href="#spec">Thông số kỹ thuật</a></li>
+                    <li class="tab-item"><a href="#buy">Cách mua</a></li>
+                    <li class="tab-item"><a href="#faq">Câu hỏi thường gặp</a></li>
+                </ul>
+            </div>
+        </section>
+        <section id="overview" class="container-f container-padding">
+            <div class="container-l flex flex-col gap-30px">
+                <h2 class="text-center">tổng quan</h2>
+                <div class="flex flex-wrap product-overview__container">
+                    <div class="product-overview flex flex-col">
+                        <h3>{$detailProduct->getName()}</h3>
+                        {if $detailProduct->getDetail()}
+                        {$detailProduct->getDetail()}
+                        {/if}
+                    </div>
+                    {if $detailProduct->getHighlightFeatureIds() != ""}
+                    <div class="product-highlight flex flex-col">
+                        <h3>Tính năng nổi bật</h3>
+                        <ul class="feature-list flex flex-col">
+                            {foreach from=$detailProduct->getFeatureFullByIds($detailProduct->getHighlightFeatureIds())
+                            item=feature}
+                            <li class="flex center-ver">
+                                <img src="/{$templatePath}/{$userTemplate}/img/icon/check.png" alt="">
+                                <div class="feature-content">
+                                    <strong>{$feature['name']}</strong>
+                                    <p>{$feature['description']}</p>
+                                </div>
+                            </li>
+                            {/foreach}
+                        </ul>
+                    </div>
+                    {/if}
+                </div>
+            </div>
+        </section>
+        {if $detailProduct->getProductFeatureIds() != ""}
+        <section id="feature" class="container-f container-padding bg-blue-white flex flex-col gap-30px">
+            <h2 class="text-center">tính năng</h2>
+            <div class="container-l center-hor flex flex-wrap feature-card-list">
+                {foreach from=$detailProduct->getFeatureFullByIds($detailProduct->getProductFeatureIds()) item=feature}
+                {assign var=featureAvatar value=$uploads->getObject($feature['avatar'])}
+                <div class="feature-card bg-white flex flex-col center-ver">
+                    {if $featureAvatar}
+                    <img src="{$featureAvatar->getPath()}/{$featureAvatar->getUrlL()}" alt="{$feature['name']}">
+                    {/if}
+                    <h3 class="text-center">{$feature['name']}</h3>
+                    <p class="text-center">{$feature['description']}</p>
+                </div>
+                {/foreach}
+            </div>
+        </section>
+        {/if}
+        <section id="spec" class="container-f container-padding detail-product__index">
+            <div class="container-l flex flex-col gap-30px">
+                <h2 class="section-title text-center">Thông số kỹ thuật</h2>
+
+                <div class="table-scroll ">
+                    <table class="tech-table">
+                        {if $detailProduct->getCategoryId() == 141}
+                        {if $detailProduct->getValidationLevel()}
+                        <tr>
+                            <td>Mức độ xác thực</td>
+                            <td>{$detailProduct->getValidationLevel()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getSmartScreen()}
+                        <tr>
+                            <td>Smart Screen</td>
+                            <td>{$detailProduct->getSmartScreen()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getWindowsHardware()}
+                        <tr>
+                            <td>Windows Hardware</td>
+                            <td>{if $detailProduct->getWindowsHardware() == 1}Hỗ trợ{else}Không hỗ trợ{/if}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getSupportedPlatform()}
+                        <tr>
+                            <td>Nền tảng hỗ trợ</td>
+                            <td>{$detailProduct->getSupportedPlatform()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getTimeTamping()}
+                        <tr>
+                            <td>Timestamping</td>
+                            <td>{if $detailProduct->getTimeTamping() == 1}Có{else}Không{/if}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getIssuanceTime()}
+                        <tr>
+                            <td>Thời gian cấp phát</td>
+                            <td>{$detailProduct->getIssuanceTime()}</td>
+                        </tr>
+                        {/if}
+                        {else if $detailProduct->getCategoryId() == 142}
+                        {if $detailProduct->getValidationLevel()}
+                        <tr>
+                            <td>Mức độ xác thực</td>
+                            <td>{$detailProduct->getValidationLevel()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getComplianceStandard()}
+                        <tr>
+                            <td>Tiêu chuẩn tuân thủ</td>
+                            <td>{$detailProduct->getComplianceStandard()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getSupportedFormat()}
+                        <tr>
+                            <td>Định dạng hỗ trợ</td>
+                            <td>{$detailProduct->getSupportedFormat()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getStorage()}
+                        <tr>
+                            <td>Bộ nhớ lưu trữ</td>
+                            <td>{$detailProduct->getStorage()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getTimeTamping()}
+                        <tr>
+                            <td>Timestamping</td>
+                            <td>{if $detailProduct->getTimeTamping() == 1}Có{else}Không{/if}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getIssuanceTime()}
+                        <tr>
+                            <td>Thời gian cấp phát</td>
+                            <td>{$detailProduct->getIssuanceTime()}</td>
+                        </tr>
+                        {/if}
+
+                        {else}
+                        {if $detailProduct->getValidationLevel()}
+                        <tr>
+                            <td>Mức độ xác thực</td>
+                            <td>{$detailProduct->getValidationLevel()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getTrustSealType()}
+                        <tr>
+                            <td>Loại con dấu trang web</td>
+                            <td>{$detailProduct->getTrustSealType()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getWarrantyAmount()}
+                        <tr>
+                            <td>Mức bảo hiểm</td>
+                            <td>${$detailProduct->getWarrantyAmount()|number_format:0:".":","}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getGreenBar() !== null}
+                        <tr>
+                            <td>Thanh địa chỉ xanh</td>
+                            <td>{if $detailProduct->getGreenBar() == 1}Hiển thị{else}Không hiển thị{/if}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getEncryptionStrength()}
+                        <tr>
+                            <td>Độ mạnh mã hóa</td>
+                            <td>{$detailProduct->getEncryptionStrength()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getAlgorithm()}
+                        <tr>
+                            <td>Thuật toán chữ ký</td>
+                            <td>{$detailProduct->getAlgorithm()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getSanSupport() !== null}
+                        <tr>
+                            <td>Hỗ trợ đa tên miền</td>
+                            <td>{if $detailProduct->getSanSupport() == 1}Có{else}Không{/if}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getWildcardSupport() !== null}
+                        <tr>
+                            <td>Hỗ trợ Subdomain không giới hạn</td>
+                            <td>{if $detailProduct->getWildcardSupport() == 1}Có{else}Không{/if}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getMalwareScan() !== null}
+                        <tr>
+                            <td>Tính năng quét mã độc</td>
+                            <td>{if $detailProduct->getMalwareScan() == 1}Có{else}Không{/if}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getVulnerabilityScan() !== null}
+                        <tr>
+                            <td>Đánh giá lỗ hổng bảo mật</td>
+                            <td>{if $detailProduct->getVulnerabilityScan() == 1}Có{else}Không{/if}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getBrowserCompatibility()}
+                        <tr>
+                            <td>Độ tương thích trình duyệt</td>
+                            <td>{$detailProduct->getBrowserCompatibility()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getServerLicenses()}
+                        <tr>
+                            <td>Giấy phép máy chủ</td>
+                            <td>{$detailProduct->getServerLicenses()}</td>
+                        </tr>
+                        {/if}
+
+                        {if $detailProduct->getReissuePolicy()}
+                        <tr>
+                            <td>Chính sách cấp lại</td>
+                            <td>{$detailProduct->getReissuePolicy()}</td>
+                        </tr>
+                        {/if}
+                        {/if}
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section id="buy" class="container-f container-padding bg-blue-white">
+            <div class="container-l flex flex-col section-how-to-buy__container gap-30px">
+                <h2 class="section-title text-center">Cách mua</h2>
+
+                <div class="buy-steps container-xs flex center-hor">
+                    <img src="/{$templatePath}/{$userTemplate}/img/banner/map-how-to-buy.png" alt="">
+                </div>
+            </div>
+        </section>
+        <section id="faq" class="container-f container-padding">
+            {if $staticFAQ}
+            {$staticFAQ->getDetail()}
+            {/if}
+        </section>
+
+        <section class="container-f container-padding bg-blue-white">
+            <div class="container-l flex flex-col section-related__container">
+                <h2 class="section-title text-center text-header-size">Sản phẩm liên quan</h2>
+                <div class="flex flex-wrap gap-20px center-hor">
+                    {if $relatedProducts}
+                    {foreach from=$relatedProducts item=related}
+                    <div class="product-item">
+                        <div class="product-item__content flex flex-col">
+                            <div class="product-item__desc flex flex-col">
+                                {assign var=avatar value=$related->getAvatarImage($uploads)}
+                                {if $avatar}
+                                <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" loading="lazy"
+                                    alt="{$related->getName()}" />
+                                {else}
+                                <img src="upload/1/2026/rapidssl-logo_15578_l.webp" loading="lazy"
+                                    alt="rapidssl logo 15578 l" width="628" height="142">
+                                {/if}
+                                <h3>{$related->getName()}</h3>
+                                <p>{$related->getDescription()|strip_tags}</p>
+                            </div>
+                            <div>
+                                <p class="product-item__price flex flex-col"><em>Chỉ từ :</em>
+                                    <span><strong>{$related->getPrice()|number_format:0:",":"."}</strong>
+                                        VNĐ/{$related->getPeriod()}</span>
+                                </p>
+                                <a href="/{$related->getSlug()}" aria-label="Xem chi tiết {$related->getName()}" class="btn-custom flex center-ver center-hor">XEM CHI
+                                    TIẾT</a>
+                            </div>
+                        </div>
+                    </div>
+                    {/foreach}
+                    {/if}
+                </div>
+
+            </div>
+        </section>
+    </main>
+    {assign var=avatar value=$detailProduct->getAvatarImage($uploads)}
+    <script type="application/ld+json">
+        {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": "{$detailProduct->getName()}",
+        "image": "{if $avatar}{$rootUrl}/{$avatar->getPath()}/{$avatar->getUrlL()}{else}{$rootUrl}/upload/1/2026/rapidssl-logo_15578_l.webp{/if}",
+        "description": "{$productDescription|strip_tags|escape:'javascript'}",
+        "sku": "{$detailProduct->getSlug()}",
+        "brand": {
+        "@type": "Brand",
+        "name": "{$detailProduct->getCategoryName()}"
+        },
+        "offers": {
+        "@type": "Offer",
+        "url": "{$}/{$detailProduct->getSlug()}",
+        "priceCurrency": "VND",
+        "price": {$schemaPrice},
+        "availability": "https://schema.org/InStock",
+        "itemCondition": "https://schema.org/NewCondition"
+        }
+        }
+    </script>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

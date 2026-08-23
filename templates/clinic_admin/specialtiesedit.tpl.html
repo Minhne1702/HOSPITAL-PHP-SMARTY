@@ -1,0 +1,79 @@
+{if $userTemplate|default:'' == 'clinic'}
+  {assign var='specialty_back_url' value=$specialty_back_url|default:'/specialties'}
+  {assign var='specialty_form_action' value=$specialty_form_action|default:'/specialties?action=edit'}
+{else}
+  {assign var='specialty_back_url' value=$specialty_back_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=list'}
+  {assign var='specialty_form_action' value=$specialty_form_action|default:'/admin.php?op=clinic_admin&act=specialties&mod=edit'}
+{/if}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-pen"></i>
+      Sửa chuyên khoa
+    </h2>
+
+    <p class="page-subtitle">
+      {$item.name|default:''|escape:'html'}
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="{$specialty_back_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=list'}" class="btn-admin-secondary">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại
+    </a>
+  </div>
+</div>
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    {$error_message}
+  </div>
+{/if}
+
+<form action="{$specialty_form_action|default:'/admin.php?op=clinic_admin&act=specialties&mod=edit&id='|cat:$item.id|default:$id|default:0}" method="POST">
+  <input type="hidden" name="action" value="edit">
+  <input type="hidden" name="id" value="{$id|default:$item.id|default:0}">
+  <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3>Thông tin chuyên khoa</h3>
+    </div>
+
+    <div class="admin-card__body">
+      <div class="form-group">
+        <label>Tên chuyên khoa <span class="required">*</span></label>
+        <input
+          type="text"
+          name="category_name"
+          required
+          value="{$item.name|default:''|escape:'html'}">
+      </div>
+
+      <div class="form-group">
+        <label>Trạng thái</label>
+        <select name="is_active">
+          <option value="1" {if $item.is_active|default:1 == 1}selected{/if}>Hoạt động</option>
+          <option value="0" {if $item.is_active|default:1 == 0}selected{/if}>Vô hiệu hóa</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Mô tả</label>
+        <textarea name="description" rows="2">{$item.description|default:''|escape:'html'}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1rem">
+    <a href="{$specialty_back_url|default:'/admin.php?op=clinic_admin&act=specialties&mod=list'}" class="btn-admin-ghost">Hủy</a>
+
+    <button type="submit" name="save_specialty" value="1" class="btn-admin-primary">
+      <i class="fa-solid fa-save"></i>
+      Cập nhật
+    </button>
+  </div>
+</form>

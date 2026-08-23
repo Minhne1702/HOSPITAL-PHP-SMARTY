@@ -1,0 +1,146 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+        <section class="container-f checkout-section container-padding">
+            <div class="container-l flex gap-20px flex-wrap checkout-container">
+                <div class=" tool-page flex flex-col flex-1 gap-20px">
+                    <h1 class="checkout-right__title">Giỏ hàng của bạn</h1>
+                    <div class="flex flex-col gap-20px checkout-right__list">
+                        {if $listCartItems && $listCartItems|@count > 0}
+                        {foreach from=$listCartItems item=item}
+                        {assign var=detailProduct value=$products->getObject($item->getProductId())}
+                        <div class="checkout-right__item gap-20px flex flex-wrap jus-content"
+                            data-product-id="{$item->getProductId()}" data-year="{$item->getYear()}"
+                            data-key="{$item->getProductId()}_{$item->getYear()}">
+                            <div class="checkout-right__desc flex flex-col gap-10px">
+                                <h2>{$detailProduct->getName()}</h2>
+                                <div class="flex flex-wrap gap-20px">
+                                    <div class="checkout-right__value product-count flex gap-20px center-ver center-hor"
+                                        data-product-id="{$item->getProductId()}" data-year="{$item->getYear()}"
+                                        data-key="{$item->getProductId()}_{$item->getYear()}">
+                                        <button class="btn-minus">-</button>
+                                        <input type="number" class="qtyInput" value="{$item->getQuantity()}" min="1"
+                                            max="100">
+                                        <button class="btn-plus">+</button>
+                                    </div>
+                                    <div class="checkout-right__value flex center-ver center-hor cart-item">
+                                        <select name="year" class="yearSelect" required data-msg="chọn năm"
+                                            data-product-id="{$item->getProductId()}"
+                                            data-price-1="{$item->getPrice()}">
+                                            <option value="1" data-price="{$item->getPrice()}" {if $item->getYear() ==
+                                                1}selected{/if}>
+                                                1 năm - {$item->getPrice()|number_format:0:",":"."} VNĐ
+                                            </option>
+                                            {if !in_array($detailProduct->getCategoryId(),
+                                            $listCategoryIdInfrastructure)}
+                                            <option value="2" data-price="{$item->getPrice2Year()}" {if $item->getYear()
+                                                == 2}selected{/if}>
+                                                2 năm - {$item->getPrice2Year()|number_format:0:",":"."} VNĐ
+                                            </option>
+
+                                            <option value="3" data-price="{$item->getPrice3Year()}" {if $item->getYear()
+                                                == 3}selected{/if}>
+                                                3 năm - {$item->getPrice3Year()|number_format:0:",":"."} VNĐ
+                                            </option>
+                                            {/if}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="checkout-right__function flex flex-col  flex-1 gap-10px">
+                                <div class="flex gap-10px flex-col">
+                                    <div class="checkout-right__price flex gap-10px">
+                                        <b class="currentPrice">
+                                            {$item->getPrice()|number_format:0:",":"."}
+                                        </b>
+                                        <span class="originalPrice hidden"></span>
+                                    </div>
+
+                                    <div class="checkout-right__save">
+                                        <p class="hidden">Tiết kiệm: <span class="savePrice"></span></p>
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap gap-10px center-ver">
+                                    <p class="yearLabel"></p>
+                                    <div class="cursor-pointer btn-remove" data-product-id="{$item->getProductId()}">
+                                        <img src="/{$templatePath}/{$userTemplate}/img/icon/trash.svg" alt="xóa">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {/foreach}
+                        {else}
+                        <p>Giỏ hàng của bạn đang trống</p>
+                        {/if}
+                    </div>
+                </div>
+                <div class="checkout-right__container">
+                    <div class="checkout-right__content flex flex-col gap-20px flex-1">
+                        <h2 class="box-title">Tóm tắt đơn hàng</h2>
+                        <div class="summary-content flex-col flex gap-20px"
+                            data-vat="{$estore->getProperty('custom_vat')|default:0}">
+                            <div class="summary-item flex gap-10px jus-content">
+                                <p>Số lượng</p>
+                                <p class="summary-qty"></p>
+                            </div>
+                            <div class="summary-item flex gap-10px jus-content">
+                                <p>Tổng cộng</p>
+                                <p class="summary-subtotal"></p>
+                            </div>
+                            <div class="summary-item flex gap-10px jus-content">
+                                <p>Thuế VAT</p>
+                                <p class="summary-vat"></p>
+                            </div>
+                            <div class="summary-item flex gap-10px jus-content">
+                                <b>Thành tiền</b>
+                                <b class="text-color-primary summary-total-final"></b>
+                            </div>
+                        </div>
+                        <div class="price summary-total jus-content flex gap-10px">
+                            <span class="">Tổng cộng</span>
+                            <strong class=" summary-final"></strong>
+                        </div>
+                        <a href=" {if $listCartItems && $listCartItems|@count > 0}/thong-tin-don-hang{else}/{/if}" type="submit"
+                            class="btn-checkout__custom bg-primary text-color-white flex center-ver center-hor gap-10px">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/cart-shopping__white.svg" alt="">Tiếp tục
+                        </a>
+                        <div class="bg-gray flex flex-col gap-20px checkout-right__help">
+                            <b class="checkout-help__title">Bạn cần hỗ trợ?</b>
+                            <span class="checkout-help__decs">Chúng tôi sẵn sàng hỗ trợ <b>24/7</b></span>
+                            <div class="checkout-help__item flex center-ver gap-10px">
+                                <img class="checkout-help__img" src="./{$templatePath}/{$userTemplate}/img/icon/phone-cart.svg"
+                                    alt="">
+                                <a class="checkout-help__link" href="tel:{$estore->getTel()}">{$estore->getTel()}</a>
+                            </div>
+                            <div class="checkout-help__item flex center-ver gap-10px">
+                                <img class="checkout-help__img" src="./{$templatePath}/{$userTemplate}/img/icon/cmt-cart.svg"
+                                    alt="">
+                                <a class="checkout-help__link" href="{$estore->getProperty('custom_link_zalo')}" target="_blank">Liên hệ trợ giúp</a>
+                            </div>
+                            <div class="checkout-help__item flex center-ver gap-10px footer-email">
+                                <img class="checkout-help__img" src="./{$templatePath}/{$userTemplate}/img/icon/mail-cart.svg"
+                                    alt="">
+                                <img src="/{$templatePath}/{$userTemplate}/img/logo/img-email.jpg" alt="email" loading="lazy" width="155" height="19">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

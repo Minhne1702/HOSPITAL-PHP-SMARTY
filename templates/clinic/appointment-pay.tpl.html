@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{$page_title|default:"Thanh toán lịch hẹn"}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/{$templatePath}/clinic/css/vendor/fontawesome/css/all.min.css?v=6.5.0">
+  <link rel="stylesheet" href="/{$templatePath}/clinic/css/tailwind/tailwind-built.css?v=20260504">
+  <link rel="stylesheet" href="/{$templatePath}/clinic/css/clinic-admin.css?v=20260418r1">
+  <link rel="stylesheet" href="/{$templatePath}/clinic/css/clinic-polish.css?v=20260524r1">
+  <style>
+    body { background: #f8fafc; margin: 0; font-family: 'Be Vietnam Pro', sans-serif; }
+    .admin-main { min-height: 100vh; }
+    .admin-content { padding: 2rem 1rem; }
+    .booking-wrapper { max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
+    
+    /* Guest steps */
+    .guest-steps {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+    .g-step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #94a3b8;
+      font-weight: 500;
+    }
+    .g-step.active { color: #0284c7; }
+    .g-step.done { color: #10b981; }
+    .g-step span {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .g-step.active span {
+      background: #0284c7;
+      color: #fff;
+      border-color: #0284c7;
+    }
+    .g-step.done span {
+      background: #10b981;
+      color: #fff;
+      border-color: #10b981;
+    }
+    
+    .booking-card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 2rem;
+      border: 1px solid #f1f5f9;
+    }
+    .booking-card__title {
+      margin: 0 0 1.5rem 0;
+      font-size: 1.25rem;
+      color: #0f172a;
+      border-bottom: 1px solid #f1f5f9;
+      padding-bottom: 1rem;
+    }
+  </style>
+</head>
+<body>
+<div class="admin-main" id="adminMain">
+  <div class="admin-content">
+
+<div class="booking-wrapper">
+  <!-- Steps indicator -->
+  <div class="guest-steps">
+    <div class="g-step done"><span><i class="fa-solid fa-check"></i></span> {$messages.clinic_book_service|default:'Dịch vụ'}</div>
+    <div class="g-step done"><span><i class="fa-solid fa-check"></i></span> {$messages.clinic_guest_step2_short|default:'Bác sĩ & Giờ'}</div>
+    <div class="g-step active"><span>3</span> {$messages.clinic_appt_pay_heading|default:'Thanh toán'}</div>
+  </div>
+
+  <div class="booking-card">
+    <h3 class="booking-card__title"><i class="fa-solid fa-qrcode"></i> {$messages.clinic_appt_pay_heading}</h3>
+
+    {if $is_new}<div class="alert alert--info" style="margin-bottom:1rem;padding:12px 16px;background:#e0f2fe;border-radius:10px;color:#0369a1;">
+      {$messages.clinic_appt_pay_success_msg}
+    </div>{/if}
+
+    <p style="color:#64748b;margin:0 0 0.5rem 0;">{$messages.clinic_appt_pay_booking_code} <strong style="color:#0f172a">{$booking_code|escape}</strong></p>
+    <p style="color:#64748b;margin:0 0 1.25rem 0;">{$messages.clinic_appt_pay_amount_label} <strong style="color:#0284c7;font-size:1.25rem">{$fee_formatted} VNĐ</strong></p>
+
+    <div style="text-align:center;margin-bottom:1.5rem;">
+      <img src="{$qr_url}" alt="{$messages.clinic_appt_pay_qr_alt}" width="220" height="220" style="border:1px solid #e2e8f0;border-radius:12px;padding:8px;background:#fff;">
+      <p style="font-size:.85rem;color:#94a3b8;margin-top:.75rem;">{$messages.clinic_appt_pay_qr_desc}</p>
+    </div>
+
+    <form method="post" action="/appointment-pay?apt_id={$apt_id}">
+      <input type="hidden" name="apt_id" value="{$apt_id}">
+      <button type="submit" name="mock_payment_done" value="1" style="width:100%;padding:14px;border:none;border-radius:10px;background:linear-gradient(135deg,#10b981,#059669);color:#fff;font-weight:600;font-size:1.05rem;cursor:pointer;">
+        <i class="fa-solid fa-check"></i> {$messages.clinic_appt_pay_confirm_btn}
+      </button>
+    </form>
+
+    <p style="text-align:center;margin-top:1rem;">
+      <a href="/appointments" style="color:#64748b;font-size:.95rem;">← {$messages.clinic_appt_pay_back}</a>
+    </p>
+  </div>
+</div>
+
+  </div>
+</div>
+</body>
+</html>

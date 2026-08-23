@@ -1,0 +1,152 @@
+<style>
+  .ph-form-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ph-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ph-field--month {
+    width: 120px;
+  }
+
+  .ph-field--day {
+    width: 120px;
+  }
+
+  .ph-field--title {
+    flex: 1;
+    min-width: 260px;
+  }
+
+  .ph-field label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #334155;
+  }
+
+  .ph-field select,
+  .ph-field input {
+    height: 40px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 0 12px;
+    font-size: .85rem;
+    color: #334155;
+    outline: none;
+    background: #fff;
+    width: 100%;
+  }
+
+  .ph-field select:focus,
+  .ph-field input:focus {
+    border-color: #7dd3fc;
+    box-shadow: 0 0 0 3px rgba(14,165,233,.08);
+  }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-pen"></i>
+      Sửa ngày lễ
+    </h2>
+
+    <p class="page-subtitle">
+      Cập nhật ngày lễ công cộng áp dụng cho mọi năm.
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="{$public_holiday_back_url|default:'/admin.php?op=clinic_admin&act=public-holidays&mod=list'}"
+       class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại
+    </a>
+  </div>
+</div>
+
+{if $error|default:''}
+  {foreach from=$error item=er}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$er}
+    </div>
+  {/foreach}
+{/if}
+
+<div class="admin-card">
+  <div class="admin-card__header">
+    <h3>
+      <i class="fa-solid fa-flag"></i>
+      Thông tin ngày lễ
+    </h3>
+  </div>
+
+  <div class="admin-card__body">
+    <form method="post" action="{$public_holiday_form_action|default:'/admin.php?op=clinic_admin&act=public-holidays&mod=edit&id='|cat:$item.id|default:$id|default:0}">
+      <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+      <input type="hidden" name="submit_edit" value="1">
+      <input type="hidden" name="id" value="{$id}">
+      <input type="hidden" name="is_active" value="1">
+
+      <div class="ph-form-row">
+        <div class="ph-field ph-field--month">
+          <label>Tháng</label>
+
+          <select name="holiday_month" required>
+            {section name=m loop=12}
+              <option value="{$smarty.section.m.iteration}"
+                {if $item.month|default:0 == $smarty.section.m.iteration}selected{/if}>
+                Tháng {$smarty.section.m.iteration}
+              </option>
+            {/section}
+          </select>
+        </div>
+
+        <div class="ph-field ph-field--day">
+          <label>Ngày</label>
+
+          <select name="holiday_day" required>
+            {section name=d loop=31}
+              <option value="{$smarty.section.d.iteration}"
+                {if $item.day|default:0 == $smarty.section.d.iteration}selected{/if}>
+                {$smarty.section.d.iteration}
+              </option>
+            {/section}
+          </select>
+        </div>
+
+        <div class="ph-field ph-field--title">
+          <label>Mô tả</label>
+
+          <input
+            type="text"
+            name="title"
+            value="{$item.title|default:''|escape}"
+            placeholder="VD: Tết Dương lịch, Giỗ Tổ Hùng Vương..."
+            maxlength="200"
+            required>
+        </div>
+      </div>
+
+      <div class="form-actions" style="margin-top:1rem">
+        <a href="{$public_holiday_back_url|default:'/admin.php?op=clinic_admin&act=public-holidays&mod=list'}"
+           class="btn-admin-ghost">
+          Hủy
+        </a>
+
+        <button type="submit" class="btn-admin-primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Cập nhật
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

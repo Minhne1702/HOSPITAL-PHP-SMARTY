@@ -1,0 +1,277 @@
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_insurance_page_title|default:'Bảo hiểm'}" active_page="insurance"}
+
+<style>
+  .insurance-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .insurance-filter__row {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .insurance-search-input {
+    position: relative;
+    width: 100%;
+  }
+
+  .insurance-search-input i {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 14px;
+  }
+
+  .insurance-search-input input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbeafe;
+    border-radius: 10px;
+    padding: 0 14px 0 40px;
+    outline: none;
+    font-size: 14px;
+    background: #fff;
+    color: #0f172a;
+    transition: all .15s ease;
+  }
+
+  .insurance-search-input input:focus {
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, .08);
+    background: #fff;
+  }
+
+  .insurance-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+
+  .insurance-total {
+    font-weight: 800;
+    color: #0f172a;
+  }
+
+  .insurance-discount {
+    font-weight: 800;
+    color: var(--admin-success);
+  }
+
+  .insurance-copay {
+    font-weight: 800;
+    color: var(--admin-danger);
+  }
+
+  .insurance-pay-btn {
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .insurance-patient {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .insurance-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #e0f2fe;
+    color: #0284c7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .insurance-patient strong {
+    display: block;
+    color: #0f172a;
+  }
+
+  .insurance-patient small {
+    display: block;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .insurance-filter__row {
+      grid-template-columns: 1fr;
+    }
+
+    .insurance-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .insurance-actions button,
+    .insurance-actions a {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-shield-heart"></i>
+      {$messages.clinic_insurance_page_title|default:'Bảo hiểm'}
+    </h2>
+
+    <p class="page-subtitle">
+      {$messages.clinic_insurance_subtitle|default:'Quản lý hóa đơn có áp dụng bảo hiểm y tế'}
+    </p>
+  </div>
+</div>
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/insurance" class="insurance-filter">
+      <div class="insurance-filter__row">
+
+        <div class="insurance-search-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="text"
+            name="q"
+            placeholder="{$messages.clinic_insurance_search_placeholder|default:'Tên bệnh nhân, mã BHYT, mã bệnh nhân...'}"
+            value="{$filter.q|default:''|escape}">
+        </div>
+
+        <div class="insurance-actions">
+          <button type="submit" class="btn-admin-secondary">
+            <i class="fa-solid fa-filter"></i>
+            {$messages.clinic_insurance_filter|default:'Lọc'}
+          </button>
+
+          <a href="/insurance" class="btn-admin-ghost">
+            <i class="fa-solid fa-xmark"></i>
+            {$messages.clinic_insurance_clear_filter|default:'Xóa lọc'}
+          </a>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_insurance_patient|default:'Bệnh nhân'}</th>
+          <th>{$messages.clinic_insurance_bhyt_code|default:'Mã BHYT'}</th>
+          <th>{$messages.clinic_insurance_doctor|default:'Bác sĩ'}</th>
+          <th>{$messages.clinic_insurance_diagnosis|default:'Chẩn đoán'}</th>
+          <th>{$messages.clinic_insurance_total_fee|default:'Tổng phí'}</th>
+          <th>{$messages.clinic_insurance_bhyt_amount|default:'BHYT chi trả'}</th>
+          <th>{$messages.clinic_insurance_copay|default:'BN đồng chi trả'}</th>
+          <th>{$messages.clinic_insurance_actions|default:'Thao tác'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$insurance_bills item=bill}
+          <tr>
+            <td>
+              <div class="insurance-patient">
+                <div class="insurance-avatar">
+                  {$bill.patient_name|default:'?'|truncate:1:""|escape}
+                </div>
+
+                <div>
+                  <strong>{$bill.patient_name|default:'Bệnh nhân'|escape}</strong>
+                  <small>{$bill.patient_code|default:'—'|escape}</small>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              {if $bill.bhyt_code|default:'' neq ''}
+                <span class="badge badge--success">
+                  <i class="fa-solid fa-id-card"></i>
+                  {$bill.bhyt_code|escape}
+                </span>
+              {else}
+                <span class="badge badge--neutral"
+                      title="{$messages.clinic_insurance_select_rate_hint|default:'Chưa có thông tin BHYT'}">
+                  {$messages.clinic_insurance_no_card|default:'Không có thẻ'}
+                </span>
+              {/if}
+            </td>
+
+            <td>
+              {$bill.doctor_name|default:'—'|escape}
+            </td>
+
+            <td>
+              {$bill.diagnosis|default:'—'|truncate:35:'...'|escape}
+            </td>
+
+            <td>
+              <span class="insurance-total">
+                {$bill.subtotal|default:0|number_format:0:',':'.'}đ
+              </span>
+            </td>
+
+            <td>
+              {if $bill.bhyt_amount|default:0 > 0}
+                <span class="insurance-discount">
+                  -{$bill.bhyt_amount|number_format:0:',':'.'}đ
+                </span>
+              {else}
+                <span style="color:#94a3b8">
+                  {$messages.clinic_insurance_not_applied|default:'Chưa áp dụng'}
+                </span>
+              {/if}
+            </td>
+
+            <td>
+              <span class="insurance-copay">
+                {$bill.total_amount|default:0|number_format:0:',':'.'}đ
+              </span>
+            </td>
+
+            <td>
+              {if $can_pay|default:1}
+              <a href="/billing?id={$bill._id}"
+                 class="btn-admin-primary insurance-pay-btn">
+                <i class="fa-solid fa-cash-register"></i>
+                {$messages.clinic_insurance_pay|default:'Thanh toán'}
+              </a>
+              {/if}
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="8" class="table-empty" style="padding:3rem 0">
+              <i class="fa-solid fa-inbox"
+                 style="font-size:2rem;color:#cbd5e1;display:block;margin-bottom:8px"></i>
+              {$messages.clinic_insurance_no_bills|default:'Không có hóa đơn bảo hiểm'}
+            </td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}

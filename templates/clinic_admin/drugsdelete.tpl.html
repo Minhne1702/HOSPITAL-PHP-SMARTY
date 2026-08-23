@@ -1,0 +1,127 @@
+<div class="dd-page">
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title">
+        <i class="fa-solid fa-eye-slash"></i>
+        {$amessages.hide_drug_title|default:'Ẩn thuốc khỏi danh sách'}
+      </h2>
+      <p class="page-subtitle">
+        {$amessages.hide_drug_desc|default:'Thuốc sẽ được chuyển vào thùng rác. Dữ liệu vẫn được giữ lại trong hệ thống.'}
+      </p>
+    </div>
+
+    <div class="page-toolbar__right">
+      <a href="{$drug_back_url|default:'/admin.php?op=clinic_admin&act=drugs&mod=list'}" class="btn-admin-secondary">
+        <i class="fa-solid fa-arrow-left"></i> Quay lại
+      </a>
+    </div>
+  </div>
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i> {$error_message}
+    </div>
+  {/if}
+
+  <div class="admin-card dd-card">
+    <div class="admin-card__body dd-body">
+      <i class="fa-solid fa-eye-slash dd-icon dd-icon--warning"></i>
+
+      <h3 class="dd-title">
+        {$amessages.confirm_hide_drug|default:'Xác nhận ẩn thuốc?'}
+      </h3>
+
+      <p class="dd-desc">
+        Thuốc <strong>{$item.drug_name|default:$item.name|default:''|escape}</strong> sẽ bị ẩn khỏi danh sách thuốc đang hoạt động.<br>
+        Dữ liệu thuốc vẫn được giữ lại và có thể quản lý trong thùng rác.
+      </p>
+
+      <form action="{$drug_delete_action|default:'/admin.php?op=clinic_admin&act=drugs&mod=delete&id='|cat:$item.id|default:$id|default:0}" method="POST">
+        <input type="hidden" name="id" value="{$id|default:0}">
+        <input type="hidden" name="confirm_delete" value="1">
+        <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+        <div class="dd-actions">
+          <button type="submit" class="dd-btn-hide">
+            <i class="fa-solid fa-eye-slash"></i>
+            {$amessages.confirm_hide|default:'Xác nhận ẩn'}
+          </button>
+
+          <a href="{$drug_back_url|default:'/admin.php?op=clinic_admin&act=drugs&mod=list'}" class="btn-admin-secondary">
+            Hủy
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<style>
+.dd-page {
+  padding: 4px 0 24px;
+}
+
+.dd-card {
+  max-width: 620px;
+  margin: 24px auto 0;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+.dd-body {
+  text-align: center;
+  padding: 42px 36px;
+}
+
+.dd-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  margin-bottom: 18px;
+}
+
+.dd-icon--warning {
+  color: #d97706;
+  background: #fef3c7;
+}
+
+.dd-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 12px;
+}
+
+.dd-desc {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 26px;
+}
+
+.dd-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.dd-btn-hide {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid #f59e0b;
+  background: #f59e0b;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dd-btn-hide:hover {
+  background: #d97706;
+  border-color: #d97706;
+}
+</style>

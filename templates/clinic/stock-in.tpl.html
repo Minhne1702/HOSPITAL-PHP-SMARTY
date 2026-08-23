@@ -1,0 +1,361 @@
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_stock_in_page_title|default:'Nhập kho' active_page="stock-in"}
+
+<style>
+  .stockin-form .form-group input,
+  .stockin-form .form-group select {
+    width: 100%;
+  }
+
+  .stockin-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .stockin-table select,
+  .stockin-table input {
+    height: 36px;
+    border: 1px solid #dbe4ee;
+    border-radius: 8px;
+    padding: 0 10px;
+    font-size: 13px;
+    background: #fff;
+    box-sizing: border-box;
+  }
+
+  .stockin-drug-select {
+    width: 260px;
+    min-width: 260px;
+  }
+
+  .stockin-lot {
+    width: 120px;
+  }
+
+  .stockin-date {
+    width: 150px;
+  }
+
+  .stockin-qty {
+    width: 100px;
+  }
+
+  .stockin-unit {
+    width: 90px;
+  }
+
+  .stockin-price {
+    width: 120px;
+  }
+
+  .stockin-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .stockin-actions .action-btn {
+    flex-shrink: 0;
+  }
+
+  .stockin-submit-row {
+    display: flex;
+    gap: .75rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 900px) {
+    .form-row-2 {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-truck-ramp-box"></i>
+      {$messages.clinic_stock_in_heading|default:'Nhập kho thuốc'}
+    </h2>
+    <p class="page-subtitle">
+      {$messages.clinic_stock_in_subtitle|default:'Ghi nhận thuốc nhập về kho'}
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="/inventory" class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      {$messages.clinic_stock_in_back_to_inventory|default:'Tồn kho'}
+    </a>
+  </div>
+</div>
+
+{if isset($success_message) && $success_message}
+<div class="alert alert--success">
+  <i class="fa-solid fa-circle-check"></i>
+  {$success_message}
+</div>
+{/if}
+
+{if isset($error_message) && $error_message}
+<div class="alert alert--danger">
+  <i class="fa-solid fa-circle-exclamation"></i>
+  {$error_message}
+</div>
+{/if}
+
+<div class="admin-card">
+  <div class="admin-card__header">
+    <h3>{$messages.clinic_stock_in_form_title|default:'Phiếu nhập kho'}</h3>
+  </div>
+
+  <div class="admin-card__body">
+    {if $can_edit|default:1}
+    <form action="/stock-in" method="POST" class="appt-form stockin-form">
+      <input type="hidden" name="action" value="save">
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>{$messages.clinic_stock_in_supplier|default:'Nhà cung cấp'}</label>
+          <input type="text"
+                 name="supplier"
+                 placeholder="{$messages.clinic_stock_in_supplier_placeholder|default:'Tên nhà cung cấp'}"
+                 value="{$form.supplier|default:''}">
+        </div>
+
+        <div class="form-group">
+          <label>
+            {$messages.clinic_stock_in_import_date|default:'Ngày nhập'}
+            <span class="required">*</span>
+          </label>
+          <input type="date"
+                 name="import_date"
+                 value="{$form.import_date|default:''}"
+                 required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>{$messages.clinic_stock_in_note|default:'Ghi chú'}</label>
+        <input type="text"
+               name="note"
+               placeholder="{$messages.clinic_stock_in_note_placeholder|default:'Ghi chú phiếu nhập...'}"
+               value="{$form.note|default:''}">
+      </div>
+
+      <div style="margin-top:1.5rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;gap:1rem;flex-wrap:wrap">
+          <label style="font-size:13px;font-weight:600">
+            {$messages.clinic_stock_in_drug_list|default:'Danh sách thuốc nhập'}
+            <span class="required">*</span>
+          </label>
+
+          <button type="button" class="btn-admin-secondary" onclick="addStockRow()">
+            <i class="fa-solid fa-plus"></i>
+            {$messages.clinic_stock_in_add_drug|default:'Thêm thuốc'}
+          </button>
+        </div>
+
+        <div class="stockin-table-wrap">
+          <table class="admin-table stockin-table" id="stockTable">
+            <thead>
+              <tr>
+                <th>{$messages.clinic_stock_in_drug_name|default:'Tên thuốc'}</th>
+                <th>{$messages.clinic_stock_in_lot_number|default:'Số lô'}</th>
+                <th>{$messages.clinic_stock_in_expiry_date|default:'Hạn sử dụng'}</th>
+                <th>{$messages.clinic_stock_in_quantity|default:'Số lượng nhập'}</th>
+                <th>{$messages.clinic_stock_in_unit|default:'Đơn vị'}</th>
+                <th>{$messages.clinic_stock_in_unit_price|default:'Đơn giá'}</th>
+                <th>{$messages.clinic_actions|default:'Thao tác'}</th>
+              </tr>
+            </thead>
+
+            <tbody id="stockRows">
+              <tr id="emptyStockRow">
+                <td colspan="7" class="table-empty">
+                  {$messages.clinic_stock_in_empty_table|default:'Chưa có thuốc. Nhấn "Thêm thuốc" để bắt đầu.'}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="stockin-submit-row">
+        <button type="submit" class="btn-admin-primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+          {$messages.clinic_stock_in_save|default:'Lưu phiếu nhập kho'}
+        </button>
+
+        <a href="/inventory" class="btn-admin-ghost">
+          {$messages.clinic_stock_in_cancel|default:'Hủy'}
+        </a>
+      </div>
+    </form>
+    {/if}
+  </div>
+</div>
+
+<script>
+const drugOptions = {$drug_options_json|default:'[]'};
+const preselectedDrugId = '{$preselected_drug_id|default:''|escape:'javascript'}';
+const msgStockSelectDrug = '{$messages.clinic_stock_in_select_drug|default:"-- Chọn thuốc --"|escape:"javascript"}';
+const msgStockLotPh = '{$messages.clinic_stock_in_lot_placeholder|default:"LOT001"|escape:"javascript"}';
+
+const stockUnitOptions = `
+  <option value="vien">{$messages.clinic_unit_vien|default:'Viên'|escape:'javascript'}</option>
+  <option value="chai">{$messages.clinic_unit_chai|default:'Chai'|escape:'javascript'}</option>
+  <option value="ong">{$messages.clinic_unit_ong|default:'Ống'|escape:'javascript'}</option>
+  <option value="goi">{$messages.clinic_unit_goi|default:'Gói'|escape:'javascript'}</option>
+  <option value="hop">{$messages.clinic_unit_hop|default:'Hộp'|escape:'javascript'}</option>
+  <option value="binh">{$messages.clinic_unit_binh|default:'Bình'|escape:'javascript'}</option>
+  <option value="tuyp">{$messages.clinic_unit_tuyp|default:'Tuýp'|escape:'javascript'}</option>
+  <option value="lo">{$messages.clinic_unit_lo|default:'Lọ'|escape:'javascript'}</option>
+`;
+
+const stockDrugUnitMap = {};
+drugOptions.forEach(function(d) {
+  if (d.unit) stockDrugUnitMap[d._id] = d.unit;
+});
+
+{literal}
+function escapeHtml(value) {
+    return String(value || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function buildDrugSelect(selectedId) {
+    const opts = drugOptions.map(d => {
+        const dId = String(d._id || '');
+        const sId = String(selectedId || '');
+        const selected = dId === sId ? ' selected' : '';
+
+        return `<option value="${escapeHtml(dId)}"${selected}>${escapeHtml(d.name)}</option>`;
+    }).join('');
+
+    return `
+      <select name="drug_id[]" class="stockin-drug-select" required>
+        <option value="">${escapeHtml(msgStockSelectDrug)}</option>
+        ${opts}
+      </select>
+    `;
+}
+
+function refreshEmptyRow() {
+    const tbody = document.getElementById('stockRows');
+    const rows = tbody.querySelectorAll('tr:not(#emptyStockRow)');
+
+    if (rows.length === 0 && !document.getElementById('emptyStockRow')) {
+        const tr = document.createElement('tr');
+        tr.id = 'emptyStockRow';
+        tr.innerHTML = `<td colspan="7" class="table-empty">Chưa có thuốc. Nhấn "Thêm thuốc" để bắt đầu.</td>`;
+        tbody.appendChild(tr);
+    }
+}
+
+function removeStockRow(btn) {
+    const tr = btn.closest('tr');
+    if (tr) {
+        tr.remove();
+    }
+
+    refreshEmptyRow();
+}
+
+function addStockRow(selectedId) {
+    const emptyRow = document.getElementById('emptyStockRow');
+
+    if (emptyRow) {
+        emptyRow.remove();
+    }
+
+    const tbody = document.getElementById('stockRows');
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+      <td>${buildDrugSelect(selectedId || '')}</td>
+
+      <td>
+        <input type="text"
+               name="lot_number[]"
+               class="stockin-lot"
+               placeholder="${escapeHtml(msgStockLotPh)}"
+               required>
+      </td>
+
+      <td>
+        <input type="date"
+               name="expiry_date[]"
+               class="stockin-date"
+               required>
+      </td>
+
+      <td>
+        <input type="number"
+               name="qty[]"
+               class="stockin-qty"
+               placeholder="100"
+               min="1"
+               required>
+      </td>
+
+      <td>
+        <select name="unit[]" class="stockin-unit">
+          ${stockUnitOptions}
+        </select>
+      </td>
+
+      <td>
+        <input type="number"
+               name="unit_price[]"
+               class="stockin-price"
+               placeholder="5000"
+               min="0"
+               step="1000"
+               required>
+      </td>
+
+      <td>
+        <div class="stockin-actions">
+          <button type="button"
+                  class="action-btn action-btn--danger"
+                  onclick="removeStockRow(this)"
+                  title="Xóa">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </td>
+    `;
+
+    tbody.appendChild(tr);
+
+    var drugSelect = tr.querySelector('.stockin-drug-select');
+    var unitSelect = tr.querySelector('.stockin-unit');
+
+    if (drugSelect && unitSelect) {
+        drugSelect.addEventListener('change', function() {
+            var did = drugSelect.value;
+            if (did && stockDrugUnitMap[did]) {
+                unitSelect.value = stockDrugUnitMap[did];
+            }
+        });
+
+        if (selectedId && stockDrugUnitMap[selectedId]) {
+            unitSelect.value = stockDrugUnitMap[selectedId];
+        }
+    }
+}
+
+if (preselectedDrugId) {
+    addStockRow(preselectedDrugId);
+}
+{/literal}
+</script>
+
+{include file="layout/footer.tpl.html"}

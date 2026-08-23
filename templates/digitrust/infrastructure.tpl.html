@@ -1,0 +1,92 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+        
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        <section class="container-f container-padding bg-primary">
+            <div class="container-xs flex flex-col center-ver email-benefits__title">
+                <h1 class="hero-title text-center text-header-size text-color-white">{$webInfrastructureCate->getProperty('custom_tiile_h1')}</h1>
+                <p class="hero-desc text-center text-color-white">
+                    Trải nghiệm giải pháp Web Hosting / VPS 100% ổ cứng NVMe và Email Hosting. Đảm bảo uptime 99.9%, vận hành mượt mà và luôn có chuyên gia đồng hành cùng bạn 24/7.
+                </p>
+                <a class="btn-primary bg-white" href="{$estore->getProperty('custom_link_zalo')}" target="_blank">Tư vấn ngay</a>
+            </div>
+        </section>
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+
+        {$webInfrastructure->getDetail()}
+        
+        <section class="container-f container-padding bg-blue-white">
+            <div class="container-l infrastructure-reasons flex-col flex">
+                <h2 class="section-title text-center">Tại sao chọn Hạ tầng Digittrust</h2>
+                <div class="reason-list flex flex-wrap">
+                    <div class="reason-item flex bg-white">
+                        <div class="reason-icon">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/infra-clock.png" alt="">
+                        </div>
+                        <div class="reason-content flex flex-col">
+                            <h4 class="reason-title">Uptime 99.9%</h4>
+                            <p class="reason-desc">
+                                Hệ thống vận hành ổn định, đảm bảo uptime lên đến 99.9%.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="reason-item flex bg-white">
+                        <div class="reason-icon">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/infra-headset.png" alt="">
+                        </div>
+
+                        <div class="reason-content flex flex-col">
+                            <h4 class="reason-title">Hỗ trợ kỹ thuật 24/7</h4>
+                            <p class="reason-desc">
+                                Đội ngũ kỹ thuật luôn sẵn sàng hỗ trợ 24/7,
+                                phản hồi nhanh chóng.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="reason-item flex bg-white">
+                        <div class="reason-icon">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/infra-shield.png" alt="">
+                        </div>
+
+                        <div class="reason-content flex flex-col">
+                            <h4 class="reason-title">An toàn dữ liệu</h4>
+                            <p class="reason-desc">
+                                Dữ liệu được bảo mật và an toàn tuyệt đối
+                                theo tiêu chuẩn cao.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="reason-item flex bg-white">
+                        <div class="reason-icon">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/infra-chip.png" alt="">
+                        </div>
+
+                        <div class="reason-content flex flex-col">
+                            <h4 class="reason-title">Phần cứng hiện đại</h4>
+                            <p class="reason-desc">
+                                Hạ tầng phần cứng hiện đại, cấu hình cao,
+                                hiệu năng ổn định.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

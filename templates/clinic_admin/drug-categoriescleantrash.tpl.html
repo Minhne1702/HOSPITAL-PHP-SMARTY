@@ -1,0 +1,378 @@
+<style>
+.dcat-trash-page {
+  padding: 24px 32px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.dcat-trash-header {
+  width: 100%;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+.dcat-trash-header-body {
+  padding: 24px 28px;
+}
+
+.dcat-trash-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.dcat-trash-title i {
+  color: #0891b2;
+}
+
+.dcat-trash-desc {
+  margin: 8px 0 20px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.dcat-trash-table-card {
+  width: 100%;
+  max-width: none;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+  overflow: hidden;
+}
+
+.dcat-trash-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.dcat-trash-table th,
+.dcat-trash-table td {
+  padding: 14px 16px;
+  vertical-align: middle;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.dcat-trash-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-weight: 700;
+}
+
+.dcat-trash-table td {
+  color: #0f172a;
+  font-size: 14px;
+}
+
+.dcat-trash-table .col-name { width: 28%; }
+.dcat-trash-table .col-code { width: 18%; }
+.dcat-trash-table .col-desc { width: 38%; }
+.dcat-trash-table .col-actions {
+  width: 16%;
+  text-align: right;
+}
+
+.dcat-name {
+  font-weight: 700;
+  color: #0f172a;
+  word-break: break-word;
+}
+
+.dcat-code {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dcat-desc {
+  color: #64748b;
+  word-break: break-word;
+}
+
+.dcat-trash-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+
+.dcat-restore-btn,
+.dcat-delete-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+  background: #fff;
+}
+
+.dcat-restore-btn {
+  color: #0284c7;
+  border: 1px solid #bae6fd;
+}
+
+.dcat-restore-btn:hover {
+  background: #e0f2fe;
+}
+
+.dcat-delete-btn {
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.dcat-delete-btn:hover {
+  background: #fee2e2;
+}
+
+.dcat-empty {
+  padding: 36px;
+  text-align: center;
+  color: #64748b;
+}
+
+.dcat-clean-card {
+  max-width: 620px;
+  margin: 28px auto 0;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+}
+
+.dcat-clean-body {
+  text-align: center;
+  padding: 42px 36px;
+}
+
+.dcat-clean-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  margin-bottom: 18px;
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.dcat-clean-title {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.dcat-clean-desc {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 26px;
+}
+
+.dcat-clean-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.dcat-btn-danger {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid #ef4444;
+  background: #ef4444;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dcat-btn-danger:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+@media (max-width: 900px) {
+  .dcat-trash-page {
+    padding: 14px;
+  }
+
+  .dcat-trash-table {
+    table-layout: auto;
+  }
+
+  .dcat-trash-table th,
+  .dcat-trash-table td {
+    padding: 12px;
+  }
+}
+</style>
+
+{if $userTemplate|default:'' == 'clinic'}
+  {assign var='drug_category_back_url' value=$drug_category_back_url|default:'/drug-categories'}
+  {assign var='drug_category_cleantrash_url' value=$drug_category_cleantrash_url|default:'/drug-categories?action=cleantrash'}
+{else}
+  {assign var='drug_category_back_url' value=$drug_category_back_url|default:'/admin.php?op=clinic_admin&act=drug-categories&mod=list'}
+  {assign var='drug_category_cleantrash_url' value=$drug_category_cleantrash_url|default:'/admin.php?op=clinic_admin&act=drug-categories&mod=cleantrash'}
+{/if}
+
+<div class="dcat-trash-page">
+
+  <div class="dcat-trash-header">
+    <div class="dcat-trash-header-body">
+      <h2 class="dcat-trash-title">
+        <i class="fa-solid fa-trash-can"></i>
+        Dọn rác nhóm thuốc
+      </h2>
+
+      <p class="dcat-trash-desc">
+        Danh sách nhóm thuốc đã bị ẩn. Bạn có thể khôi phục hoặc xóa vĩnh viễn khỏi cơ sở dữ liệu.
+      </p>
+
+      <a href="{$drug_category_back_url|default:'/admin.php?op=clinic_admin&act=drug-categories&mod=list'}" class="btn-admin-secondary">
+        <i class="fa-solid fa-arrow-left"></i>
+        Quay lại danh sách
+      </a>
+    </div>
+  </div>
+
+  {if $success_message|default:''}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i>
+      {$success_message}
+    </div>
+  {/if}
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  {if $confirm_clean|default:0}
+
+    <div class="dcat-clean-card">
+      <div class="dcat-clean-body">
+        <i class="fa-solid fa-trash-can dcat-clean-icon"></i>
+
+        <h3 class="dcat-clean-title">
+          Xác nhận xóa vĩnh viễn?
+        </h3>
+
+        <p class="dcat-clean-desc">
+          Nhóm thuốc <strong>{$item.name|default:''|escape}</strong> sẽ bị xóa hẳn khỏi hệ thống.<br>
+          Các thuốc thuộc nhóm này sẽ không bị xóa, nhưng có thể bị mất thông tin phân loại.
+        </p>
+
+        <form action="{$drug_category_cleantrash_url|default:'/admin.php?op=clinic_admin&act=drug-categories&mod=cleantrash'}&id={$id|default:$item.id|default:0}" method="POST">
+          <input type="hidden" name="id" value="{$id|default:$item.id|default:0}">
+          <input type="hidden" name="do" value="confirm_delete">
+          <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+          <div class="dcat-clean-actions">
+            <button type="submit" class="dcat-btn-danger">
+              <i class="fa-solid fa-trash-can"></i>
+              Xóa vĩnh viễn
+            </button>
+
+            <a href="{$drug_category_cleantrash_url|default:'/admin.php?op=clinic_admin&act=drug-categories&mod=cleantrash'}" class="btn-admin-secondary">
+              Hủy
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  {else}
+
+    <div class="dcat-trash-table-card">
+      <table class="dcat-trash-table">
+        <thead>
+          <tr>
+            <th class="col-name">Tên nhóm</th>
+            <th class="col-code">Mã nhóm</th>
+            <th class="col-desc">Mô tả</th>
+            <th class="col-actions">Thao tác</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {foreach from=$trash_items item=trash}
+            <tr>
+              <td>
+                <div class="dcat-name">
+                  {$trash.name|default:'—'|escape}
+                </div>
+              </td>
+
+              <td>
+                <span class="dcat-code">
+                  {$trash.code|default:'—'|escape}
+                </span>
+              </td>
+
+              <td>
+                <div class="dcat-desc">
+                  {$trash.description|default:'—'|truncate:90:'...'|escape}
+                </div>
+              </td>
+
+              <td>
+                <div class="dcat-trash-actions">
+
+                  <form action="{$drug_category_cleantrash_url|default:'/admin.php?op=clinic_admin&act=drug-categories&mod=cleantrash'}" method="POST" style="display:inline;">
+                    <input type="hidden" name="id" value="{$trash.id}">
+                    <input type="hidden" name="do" value="restore">
+                    <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+                    <button type="submit"
+                            class="dcat-restore-btn"
+                            title="Khôi phục">
+                      <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                  </form>
+
+                  <a href="{$drug_category_cleantrash_url|default:'/admin.php?op=clinic_admin&act=drug-categories&mod=cleantrash'}&id={$trash.id}"
+                     class="dcat-delete-btn"
+                     title="Xóa vĩnh viễn">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </a>
+
+                </div>
+              </td>
+            </tr>
+          {foreachelse}
+            <tr>
+              <td colspan="4" class="dcat-empty">
+                <i class="fa-solid fa-circle-check"></i>
+                Thùng rác nhóm thuốc đang trống.
+              </td>
+            </tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
+
+  {/if}
+
+</div>

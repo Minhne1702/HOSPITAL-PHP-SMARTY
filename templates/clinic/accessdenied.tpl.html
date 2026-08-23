@@ -1,0 +1,20 @@
+{if $current_user_role|default:'guest' == 'guest'}
+{include file="layout/header.tpl.html" page_title=$messages.clinic_access_denied active_page="accessdenied"}
+<section class="section">
+  <div class="container">
+{else}
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_access_denied active_page="accessdenied"}
+{/if}
+
+<div class="empty-state" style="padding:3rem 1rem;text-align:center;">
+  <i class="fa-solid fa-lock" style="font-size:3rem;color:#94a3b8;margin-bottom:1rem;"></i>
+  <h2>{$messages.clinic_access_denied}</h2>
+  <p>{$error_message|default:$messages.clinic_access_denied_desc}</p>
+  <a href="/dashboard" class="btn-primary" style="display:inline-flex;margin-top:1rem;text-decoration:none;">{$messages.clinic_back_dashboard}</a>
+</div>
+
+{if $current_user_role|default:'guest' == 'guest'}
+  </div>
+</section>
+{/if}
+{include file="layout/footer.tpl.html"}

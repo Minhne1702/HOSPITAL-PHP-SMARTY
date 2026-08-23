@@ -1,0 +1,1347 @@
+﻿{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_book_title|default:'Đặt lịch khám'}"
+active_page="book"} {literal}
+<style>
+  .booking-wrapper {
+    max-width: 1000px;
+    margin: 2rem auto 4rem auto;
+    padding: 0 1.5rem;
+  }
+
+  /* --- Thanh quy trình 3 bước --- */
+  .booking-steps {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    border: 1px solid #e2e8f0;
+  }
+  .booking-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: #94a3b8;
+    font-weight: 500;
+    font-size: 0.95rem;
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .booking-step span {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+    z-index: 2;
+    border: 2px solid #e2e8f0;
+  }
+  .booking-step.active {
+    color: #0284c7;
+  }
+  .booking-step.active span {
+    background: #0284c7;
+    color: #fff;
+    border-color: #0284c7;
+    box-shadow: 0 0 0 4px #e0f2fe;
+  }
+  .booking-step.done {
+    color: #10b981;
+  }
+  .booking-step.done span {
+    background: #10b981;
+    color: #fff;
+    border-color: #10b981;
+  }
+  .booking-step-line {
+    height: 3px;
+    background: #f1f5f9;
+    flex: 2;
+    margin: 0 10px;
+    position: relative;
+    top: -14px;
+    z-index: 1;
+    border-radius: 2px;
+  }
+
+  .booking-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    border: 1px solid #e2e8f0;
+    padding: 2rem;
+    margin-bottom: 2rem;
+  }
+  .booking-card__title {
+    margin: 0 0 2rem 0;
+    font-size: 1.25rem;
+    color: #0f172a;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 1rem;
+  }
+
+  /* --- CSS Bước 1 --- */
+  .type-options {
+    display: flex;
+    gap: 1.5rem;
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  .type-option {
+    flex: 1;
+    min-width: 200px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .type-option input {
+    display: none;
+  }
+  .type-option__card {
+    flex: 1;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    background: #fff;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .type-option__card i {
+    font-size: 2.5rem;
+    color: #94a3b8;
+    margin-bottom: 1rem;
+    transition: all 0.2s;
+  }
+  .type-option__card strong {
+    display: block;
+    font-size: 1.15rem;
+    color: #334155;
+    margin-bottom: 0.5rem;
+  }
+  .type-option__card p {
+    margin: 0;
+    color: #64748b;
+    font-size: 0.9rem;
+  }
+  .type-option input:checked + .type-option__card {
+    border-color: #0284c7;
+    background: #f0f9ff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.1);
+    transform: translateY(-2px);
+  }
+  .type-option input:checked + .type-option__card i,
+  .type-option input:checked + .type-option__card strong {
+    color: #0284c7;
+  }
+
+  .specialty-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+  .specialty-option {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+  }
+  .specialty-option input {
+    display: none;
+  }
+  .specialty-option__card {
+    flex: 1;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 76px;
+    background: #fff;
+    transition: all 0.2s;
+  }
+  .specialty-option__card span {
+    color: #475569;
+    font-weight: 500;
+    font-size: 0.95rem;
+    text-align: center;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .specialty-option input:checked + .specialty-option__card {
+    border-color: #0284c7;
+    background: #f0f9ff;
+  }
+  .specialty-option input:checked + .specialty-option__card span {
+    color: #0284c7;
+  }
+
+  /* --- CSS Bước 2: THẺ BÁC SĨ --- */
+  .bc-doctor-card {
+    display: flex;
+    flex-wrap: wrap;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    background: #fff;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    transition: all 0.2s;
+  }
+  .bc-doctor-card:hover {
+    border-color: #bae6fd;
+    box-shadow: 0 8px 15px -3px rgba(2, 132, 199, 0.1);
+  }
+  .bc-doctor-left {
+    flex: 1;
+    min-width: 300px;
+    padding: 1.5rem;
+    display: flex;
+    gap: 1.5rem;
+    border-right: 1px solid #f1f5f9;
+    background: #f8fafc;
+  }
+  .bc-doctor-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #fff;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    flex-shrink: 0;
+  }
+  .bc-doctor-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .bc-doctor-info h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.15rem;
+    color: #0284c7;
+  }
+  .bc-doctor-info p {
+    margin: 0 0 0.4rem 0;
+    font-size: 0.9rem;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .bc-doctor-info .location {
+    color: #64748b;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .bc-doctor-right {
+    flex: 1.5;
+    min-width: 400px;
+    padding: 1.5rem;
+  }
+  .bc-date-select {
+    appearance: none;
+    background: #f8fafc
+      url('data:image/svg+xml;utf8,<svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg"><polyline points="30 40 70 80 110 40" stroke="%23475569" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+      no-repeat right 10px center/12px;
+    padding: 10px 35px 10px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-weight: 600;
+    color: #0f172a;
+    cursor: pointer;
+    outline: none;
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+    transition: border-color 0.2s;
+  }
+  .bc-date-select:focus {
+    border-color: #0284c7;
+    box-shadow: 0 0 0 3px #e0f2fe;
+  }
+  .bc-schedule-heading {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #334155;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-transform: uppercase;
+  }
+
+  .bc-time-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .bc-time-slot {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 8px 5px;
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 6px;
+  }
+  .bc-time-slot:hover {
+    background: #e0f2fe;
+    border-color: #38bdf8;
+    color: #0284c7;
+    transform: translateY(-1px);
+  }
+  .bc-time-slot.bc-time-slot--selected {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(2, 132, 199, 0.18);
+  }
+  .bc-time-slot.bc-time-slot--disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+    background: #f8fafc;
+    color: #94a3b8;
+  }
+
+  .bc-hint {
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .bc-slot-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: -0.25rem 0 1.25rem;
+  }
+  .bc-slot-next {
+    border: none;
+    background: #10b981;
+    color: #fff;
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .bc-slot-next:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .bc-address-block {
+    border-top: 1px dashed #e2e8f0;
+    padding-top: 1.25rem;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .bc-address-info h5,
+  .bc-price-info h5 {
+    margin: 0 0 5px 0;
+    font-size: 0.85rem;
+    color: #64748b;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .bc-address-info p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #0f172a;
+  }
+  .bc-price-info strong {
+    color: #ef4444;
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 768px) {
+    .bc-doctor-left {
+      border-right: none;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .bc-doctor-right {
+      min-width: 100%;
+    }
+    .type-options {
+      flex-direction: column;
+    }
+  }
+</style>
+{/literal}
+
+<div class="booking-wrapper">
+  <div class="page-toolbar" data-animate="fade-up" style="margin-bottom: 2rem; text-align: center">
+    <h2
+      class="page-title"
+      style="margin: 0; font-size: 2rem; color: #0f172a; font-weight: 700"
+    >
+      {$messages.clinic_book_title|default:'Đặt lịch khám'}
+    </h2>
+  </div>
+
+  {if $need_profile}
+  <div
+    id="booking-alert-profile"
+    style="
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 20px 22px;
+      margin-bottom: 1.5rem;
+      color: #dc2626;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 14px;
+      "
+    >
+      <i
+        class="fa-solid fa-circle-exclamation"
+        style="font-size: 1.3rem; margin-top: 2px; flex-shrink: 0"
+      ></i>
+      <div>
+        <strong style="display: block; font-size: 1rem; margin-bottom: 4px"
+          >{$messages.clinic_book_complete_profile|default:'Cần hoàn thiện hồ sơ cá nhân'}</strong
+        >
+        <span style="font-size: 0.9rem; color: #7f1d1d"
+          >{$messages.clinic_book_complete_profile_desc}</span
+        >
+      </div>
+    </div>
+    <a
+      href="/profile"
+      style="
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: #dc2626;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 0.95rem;
+      "
+    >
+      <i class="fa-solid fa-user-pen"></i> {$messages.clinic_book_complete_now}
+    </a>
+  </div>
+  {elseif $error_message}
+  <div
+    id="booking-alert-error"
+    data-animate="fade-up"
+    style="
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 1.5rem;
+      color: #dc2626;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    "
+  >
+    <i
+      class="fa-solid fa-circle-exclamation"
+      style="margin-top: 2px; flex-shrink: 0"
+    ></i>
+    <span>{$error_message|escape:'html'}</span>
+  </div>
+  {/if}
+
+  <div class="booking-steps">
+    <div class="booking-step active" id="step-ind-1">
+      <span>1</span>
+      <div style="margin-top: 8px">{$messages.clinic_book_service|default:'Dịch vụ'}</div>
+    </div>
+    <div class="booking-step-line"></div>
+    <div class="booking-step" id="step-ind-2">
+      <span>2</span>
+      <div style="margin-top: 8px">{$messages.clinic_book_doctor_time|default:'Bác sĩ & Thời gian'}</div>
+    </div>
+    <div class="booking-step-line"></div>
+    <div class="booking-step" id="step-ind-3">
+      <span>3</span>
+      <div style="margin-top: 8px">{$messages.clinic_book_confirm_tab|default:'Xác nhận'}</div>
+    </div>
+  </div>
+
+  <form action="/book" method="POST" id="bookingForm">
+    <input type="hidden" name="action" value="submit" />
+    <input type="hidden" name="doctor_id" id="input_doctor_id" />
+    <input type="hidden" name="doctor_name" id="input_doctor_name" />
+    <input type="hidden" name="date" id="input_date" />
+    <input type="hidden" name="time" id="input_time" />
+    <input type="hidden" name="timeslot_id" id="input_timeslot_id" value="" />
+    <input type="hidden" name="timeslot_ids" id="input_timeslot_ids" value="" />
+    <input type="hidden" name="slot_start" id="input_slot_start" value="" />
+    <input type="hidden" name="slot_starts" id="input_slot_starts" value="" />
+
+    <div class="booking-pane active" id="step-1">
+      <div class="booking-card" data-animate="fade-up">
+        <h3 class="booking-card__title">
+          {$messages.clinic_book_step1_title|default:'Bước 1: Hình thức khám & Chuyên khoa'}
+        </h3>
+
+        <div class="form-group" style="margin-bottom: 2.5rem">
+          <label
+            for="exam_type"
+            style="
+              font-size: 1rem;
+              font-weight: 600;
+              margin-bottom: 1rem;
+              display: block;
+              color: #0f172a;
+            "
+            >{$messages.clinic_book_exam_type|default:'Hình thức khám'} <span style="color: #ef4444">*</span></label
+          >
+          <div class="type-options" id="exam_type">
+            <label class="type-option">
+              <input type="radio" name="type" value="offline" checked />
+              <div class="type-option__card">
+                <i class="fa-solid fa-hospital"></i>
+                <strong>{$messages.clinic_book_onsite|default:'Khám trực tiếp'}</strong>
+                <p>{$messages.clinic_book_onsite_desc|default:'Đến phòng khám theo lịch hẹn'}</p>
+              </div>
+            </label>
+            <label class="type-option">
+              <input type="radio" name="type" value="online" />
+              <div class="type-option__card">
+                <i class="fa-solid fa-video"></i>
+                <strong>{$messages.clinic_book_online|default:'Khám từ xa'}</strong>
+                <p>{$messages.clinic_book_online_desc|default:'Tư vấn trực tuyến qua Video'}</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 1.5rem">
+          <label
+            for="specialty_selection"
+            style="
+              font-size: 1rem;
+              font-weight: 600;
+              margin-bottom: 1rem;
+              display: block;
+              color: #0f172a;
+            "
+            >{$messages.clinic_book_specialty_needed|default:'Chuyên khoa cần khám'} <span style="color: #ef4444">*</span></label
+          >
+          <div class="specialty-grid" id="specialty_selection">
+            {if isset($specialties) && $specialties|@count > 0} {foreach
+            from=$specialties item=spec}
+            <label class="specialty-option">
+              <input
+                type="radio"
+                name="specialty_id"
+                value="{$spec.value|default:$spec._id|escape:'html'}"
+                required
+              />
+              <div class="specialty-option__card">
+                <span class="spec-name">{$spec.name}</span>
+              </div>
+            </label>
+            {/foreach} {else}
+            <div style="grid-column: 1 / -1; padding: 1rem 0; color: #64748b">
+              {$messages.clinic_book_no_specialty|default:'Hiện chưa có chuyên khoa nào được cấu hình trong hệ thống.'}
+            </div>
+            {/if}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="booking-pane" id="step-2" style="display: none">
+      <div style="margin-bottom: 1.5rem">
+        <button
+          type="button"
+          onclick="goToStep(1)"
+          style="
+            border: none;
+            background: transparent;
+            color: #64748b;
+            padding: 0;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.2s;
+          "
+        >
+          <i class="fa-solid fa-arrow-left"></i> {$messages.clinic_book_back_specialty|default:'Quay lại chọn Chuyên khoa'}
+        </button>
+      </div>
+
+      <div id="doctor-list-container">
+        {if isset($doctors) && $doctors|@count > 0} {foreach from=$doctors
+        item=doc}
+        <div
+          class="bc-doctor-card"
+          data-specialty="{$doc.specialty_value|default:$doc.specialty|escape:'html'}"
+          data-fee-vnd="{$doc.fee_hint_vnd|default:0}"
+        >
+          <div class="bc-doctor-left">
+            <div class="bc-doctor-avatar">
+              <img
+                src="{$doc.avatar|default:'https://ui-avatars.com/api/?name=Doctor'}"
+                alt="Avatar"
+              />
+            </div>
+            <div class="bc-doctor-info">
+              <h4>{$doc.degree|default:$doctor_label} {$doc.full_name}</h4>
+              <p>{$messages.clinic_book_specialty_label|default:'Chuyên khoa:'} <strong>{$doc.specialty}</strong></p>
+              <p>
+                {if isset($doc.bio) && $doc.bio}
+                {$doc.bio|truncate:120:"..."}
+                {else}
+                {$messages.clinic_book_doctor_desc|default:'Bác sĩ giàu kinh nghiệm thăm khám và tư vấn điều trị theo chuyên khoa.'}
+                {/if}
+              </p>
+            </div>
+          </div>
+          <div class="bc-doctor-right">
+            <select
+              class="bc-date-select"
+              id="date_picker_{$doc._id|default:$doc.id}"
+            >
+              {if isset($available_dates) && $available_dates|@count > 0}
+              {foreach from=$available_dates item=dt}
+              <option value="{$dt.value}">{$dt.weekday} - {$dt.label}</option>
+              {/foreach} {else}
+              <option value="{'tomorrow'|date_format:'%Y-%m-%d'}">
+                {$messages.clinic_book_tomorrow|default:'Ngày mai -'} {'tomorrow'|date_format:'%d/%m'}
+              </option>
+              {/if}
+            </select>
+
+            <div class="bc-schedule-heading">
+              <i class="fa-solid fa-calendar-days" style="color: #0284c7"></i>
+              {$messages.clinic_book_exam_hours}
+            </div>
+            <div class="bc-time-grid" id="time_grid_{$doc._id|default:$doc.id}">
+              <div class="bc-hint">{$messages.clinic_book_loading_slots|default:'Đang tải lịch khám...'}</div>
+            </div>
+            <!-- <p class="bc-hint">
+              <i class="fa-solid fa-hand-pointer" style="color: #38bdf8"></i>
+              {$messages.clinic_book_slot_hold_time|default:'Chọn 1 ca 30 phút. Hệ thống giữ chỗ'} <strong>{$booking_hold_minutes|default:15} phút</strong> {$messages.clinic_book_slot_hold_suffix|default:'để bạn thanh toán.'}
+            </p> -->
+            <div class="bc-slot-actions">
+              <button
+                type="button"
+                class="bc-slot-next"
+                id="proceed_slots_{$doc._id|default:$doc.id}"
+                disabled
+              >
+                {$messages.clinic_book_continue_with_slot}
+              </button>
+            </div>
+
+            <div class="bc-address-block">
+              <div class="bc-address-info">
+                <h5>{$messages.clinic_book_exam_address|default:'ĐỊA CHỈ KHÁM'}</h5>
+                <p style="font-weight: 600">{$messages.clinic_book_clinic_name|default:'Phòng khám Đa khoa MedicalCare'}</p>
+                <p>{$messages.clinic_book_clinic_addr|default:'123 Đường ABC, Quận XYZ, Hà Nội'}</p>
+              </div>
+              <div class="bc-price-info">
+                <h5>{$messages.clinic_book_est_fee|default:'PHÍ KHÁM (ƯỚC TÍNH):'}</h5>
+                {if isset($doc.fee_hint_holiday_vnd) && $doc.fee_hint_holiday_vnd}
+                <strong>{$messages.clinic_book_fee_base|default:'Cơ bản'}: {($doc.fee_hint_vnd|default:0)|number_format:0:",":"."}đ · {$messages.clinic_book_fee_holiday|default:'Lễ/ngoài giờ'}: {$doc.fee_hint_holiday_vnd|number_format:0:",":"."}đ</strong>
+                {else}
+                <strong>{($doc.fee_hint_vnd|default:0)|number_format:0:",":"."}đ</strong>
+                {/if}
+              </div>
+            </div>
+          </div>
+        </div>
+        {/foreach} {else}
+        <div class="bc-doctor-card" style="padding: 1.5rem">
+          <div class="bc-doctor-info">
+            <h4>{$messages.clinic_book_no_doctor|default:'Chưa có bác sĩ khả dụng'}</h4>
+            <p>
+              {$messages.clinic_book_no_doctor_desc}
+            </p>
+          </div>
+        </div>
+        {/if}
+      </div>
+    </div>
+
+    <div class="booking-pane" id="step-3" style="display: none">
+      <div class="booking-card">
+        <h3 class="booking-card__title">{$messages.clinic_book_step3_title|default:'Bước 3: Xác nhận thông tin'}</h3>
+
+        <div
+          style="
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 2rem;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 12px;
+              border-bottom: 1px dashed #cbd5e1;
+              padding-bottom: 8px;
+            "
+          >
+            <span style="color: #64748b; font-weight: 500">{$messages.clinic_book_exam_method|default:'Hình thức:'}</span
+            ><strong id="conf-type" style="color: #0f172a">—</strong>
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 12px;
+              border-bottom: 1px dashed #cbd5e1;
+              padding-bottom: 8px;
+            "
+          >
+            <span style="color: #64748b; font-weight: 500">{$messages.clinic_book_specialty_label|default:'Chuyên khoa:'}</span
+            ><strong id="conf-specialty" style="color: #0f172a">—</strong>
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 12px;
+              border-bottom: 1px dashed #cbd5e1;
+              padding-bottom: 8px;
+            "
+          >
+            <span style="color: #64748b; font-weight: 500">{$messages.clinic_book_doctor_label|default:'Bác sĩ:'}</span
+            ><strong id="conf-doctor" style="color: #0284c7; font-size: 1.05rem"
+              >—</strong
+            >
+          </div>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 12px;
+              border-bottom: 1px dashed #cbd5e1;
+              padding-bottom: 8px;
+            "
+          >
+            <span style="color: #64748b; font-weight: 500">{$messages.clinic_book_est_fee_label|default:'Ước tính phí khám:'}</span
+            ><strong id="conf-fee" style="color: #0f172a">—</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between">
+            <span style="color: #64748b; font-weight: 500"
+              >{$messages.clinic_book_exam_time|default:'Thời gian khám:'}</span
+            >
+            <strong style="color: #10b981; font-size: 1.05rem"
+              ><span id="conf-time"></span>, {$messages.clinic_book_day|default:'ngày'} <span id="conf-date"></span
+            ></strong>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 2rem">
+          <label
+            for="symptoms"
+            style="
+              font-weight: 600;
+              margin-bottom: 8px;
+              display: block;
+              color: #0f172a;
+            "
+            >{$messages.clinic_book_reason|default:'Lý do khám (Triệu chứng của bạn)'}</label
+          >
+          <textarea
+            id="symptoms"
+            name="symptoms"
+            rows="4"
+            placeholder="{$messages.clinic_book_reason_placeholder|default:'Ghi chú chi tiết để bác sĩ có thể chuẩn bị tốt nhất cho bạn...'}"
+            style="
+              width: 100%;
+              padding: 1rem;
+              border: 1px solid #cbd5e1;
+              border-radius: 10px;
+              font-family: inherit;
+              resize: vertical;
+              font-size: 0.95rem;
+            "
+          ></textarea>
+        </div>
+
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+          "
+        >
+          <button
+            type="button"
+            onclick="goToStep(2)"
+            style="
+              padding: 0.85rem 1.5rem;
+              border-radius: 8px;
+              border: 1px solid #cbd5e1;
+              background: #fff;
+              cursor: pointer;
+              color: #475569;
+              font-weight: 600;
+              transition: all 0.2s;
+            "
+          >
+            <i class="fa-solid fa-arrow-left"></i> {$messages.clinic_book_reselect|default:'Chọn lại Giờ/Bác sĩ'}
+          </button>
+          <button
+            id="bookingSubmitBtn"
+            type="submit"
+            style="
+              padding: 0.85rem 2.5rem;
+              border-radius: 8px;
+              background: #10b981;
+              border: none;
+              color: white;
+              font-weight: 600;
+              font-size: 1.05rem;
+              cursor: pointer;
+              box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.3);
+              transition: all 0.2s;
+            "
+          >
+            {$messages.clinic_book_confirm|default:'Xác nhận Đặt lịch'}
+            <i class="fa-solid fa-check" style="margin-left: 5px"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+{include file="layout/footer.tpl.html"}
+
+<div
+  id="bk-post-data"
+  style="display: none"
+  data-doctor-id="{$post_doctor_id|default:0}"
+  data-date="{$post_date|default:''}"
+  data-time="{$post_time|default:''}"
+  data-doctor-name="{$post_doctor_name|default:''}"
+  data-slot-start="{$post_slot_start|default:''}"
+  data-type="{$post_type|default:'offline'}"
+></div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdEPzIbg4Tdo38onRXLBU1E2jAzFNacMU",
+    authDomain: "clinic-php.firebaseapp.com",
+    databaseURL: "https://clinic-php-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "clinic-php",
+    storageBucket: "clinic-php.firebasestorage.app",
+    messagingSenderId: "148145808371",
+    appId: "1:148145808371:web:977693dd2580e6a2bb2886",
+    measurementId: "G-MJKHSESBWQ"
+  };
+
+  window.clinicEmitReceptionistAppointmentEvent = function (payload) {
+    if (!firebaseConfig.apiKey || !firebaseConfig.databaseURL) {
+      return Promise.resolve();
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    return set(ref(db, "clinic_events/appointments/receptionist"), Object.assign({
+      type: "appointment_created",
+      status: "pending_confirmation",
+      updated_at: Date.now()
+    }, payload || {}));
+  };
+</script>
+
+<script>
+{assign var="doctor_label" value=$messages.clinic_doctor_default|default:'Bác sĩ'}
+var _bmsg = {
+  loading_slots: "{$messages.clinic_book_loading_slots|default:'Đang tải lịch khám...'|escape:'javascript'}",
+  no_slots: "{$messages.clinic_book_no_slots|default:'Không có lịch trống cho ngày đã chọn.'|escape:'javascript'}",
+  load_slots_error: "{$messages.clinic_book_load_slots_error|default:'Không tải được khung giờ. Vui lòng thử lại.'|escape:'javascript'}",
+  select_specialty: "{$messages.clinic_book_select_specialty|default:'Vui lòng chọn Chuyên khoa để tiếp tục.'|escape:'javascript'}",
+  hold_failed: "{$messages.clinic_book_hold_failed|default:'Không giữ được chỗ. Vui lòng chọn ca khác.'|escape:'javascript'}",
+  network_error: "{$messages.clinic_book_network_error|default:'Lỗi mạng khi giữ chỗ. Vui lòng thử lại.'|escape:'javascript'}",
+  holding: "{$messages.clinic_book_holding|default:'Đang giữ chỗ...'|escape:'javascript'}",
+  online_label: "{$messages.clinic_book_online|default:'Khám từ xa'|escape:'javascript'}",
+  onsite_label: "{$messages.clinic_book_onsite|default:'Khám trực tiếp'|escape:'javascript'}",
+  holiday: "{$messages.clinic_holiday|default:'lễ'|escape:'javascript'}",
+  off_hours: "{$messages.clinic_off_hours|default:'ngoài giờ'|escape:'javascript'}",
+  fee_base_label: "{$messages.clinic_book_fee_base_label|default:'Cơ bản'|escape:'javascript'}",
+  fee_holiday_label: "{$messages.clinic_book_fee_holiday_label|default:'Lễ/ngoài giờ'|escape:'javascript'}",
+  doctor_prefix: "{$messages.clinic_book_doctor_prefix|default:'Bác sĩ #'|escape:'javascript'}"
+};
+  {literal}
+    var selectedBookingSlots = {};
+
+    function clinicBookingAfterLayoutChange() {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          if (typeof ScrollTrigger !== 'undefined') {
+            ScrollTrigger.refresh();
+          }
+        });
+      });
+    }
+
+    function bookingStepEnterMotion(stepNum) {
+      if (
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ) {
+        return;
+      }
+      if (typeof gsap === 'undefined') return;
+
+      requestAnimationFrame(function () {
+        if (stepNum === 2) {
+          var list = document.getElementById('doctor-list-container');
+          if (!list) return;
+          var doctors = list.querySelectorAll('.bc-doctor-card');
+          if (!doctors.length) return;
+          gsap.fromTo(
+            doctors,
+            { autoAlpha: 0, y: 14 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.42,
+              stagger: 0.055,
+              ease: 'power2.out',
+            }
+          );
+        } else if (stepNum === 3) {
+          var pane = document.getElementById('step-3');
+          var card = pane ? pane.querySelector('.booking-card') : null;
+          if (card) {
+            gsap.fromTo(
+              card,
+              { autoAlpha: 0, y: 18 },
+              { autoAlpha: 1, y: 0, duration: 0.48, ease: 'power2.out' }
+            );
+          }
+        }
+      });
+    }
+
+    function fetchSlots(doctorId, doctorName) {
+      const dateSelect = document.getElementById('date_picker_' + doctorId);
+      const timeGrid = document.getElementById('time_grid_' + doctorId);
+      if (!dateSelect || !timeGrid) return;
+
+      const selectedDate = dateSelect.value;
+      timeGrid.innerHTML = '<div class="bc-hint">' + _bmsg.loading_slots + '</div>';
+      selectedBookingSlots[doctorId] = [];
+      var proceedBtn = document.getElementById('proceed_slots_' + doctorId);
+      if (proceedBtn) {
+        proceedBtn.disabled = true;
+      }
+
+      fetch('/ajax.php?op=clinic_booking&act=slots&doctor_id=' + encodeURIComponent(doctorId) + '&date=' + encodeURIComponent(selectedDate))
+        .then(resp => resp.json())
+        .then(raw => {
+          var slots = Array.isArray(raw)
+            ? raw
+            : (raw && Array.isArray(raw.slots) ? raw.slots : []);
+          if (!slots || slots.length === 0) {
+            timeGrid.innerHTML = '<div class="bc-hint">' + _bmsg.no_slots + '</div>';
+            clinicBookingAfterLayoutChange();
+            return;
+          }
+          var feeBaseFromApi = null;
+          if (raw && raw.consult_fee_base_vnd != null && raw.consult_fee_base_vnd !== '') {
+            var nb = Number(raw.consult_fee_base_vnd);
+            if (!isNaN(nb) && nb >= 0) feeBaseFromApi = nb;
+          }
+          if (feeBaseFromApi == null && raw && raw.consult_fee_vnd != null && raw.consult_fee_vnd !== '') {
+            var n0 = Number(raw.consult_fee_vnd);
+            if (!isNaN(n0) && n0 >= 0) feeBaseFromApi = n0;
+          }
+          var cardRoot = document.getElementById('date_picker_' + doctorId)
+            ? document.getElementById('date_picker_' + doctorId).closest('.bc-doctor-card')
+            : null;
+          if (feeBaseFromApi != null && cardRoot) {
+            cardRoot.setAttribute('data-fee-base-vnd', String(feeBaseFromApi));
+            cardRoot.setAttribute('data-fee-vnd', String(feeBaseFromApi));
+            var prEl = cardRoot.querySelector('.bc-price-info strong');
+            if (prEl) {
+              var minF = null;
+              var maxF = null;
+              slots.forEach(function (s) {
+                var fv = s.fee_vnd != null && s.fee_vnd !== '' ? Number(s.fee_vnd) : NaN;
+                if (!isNaN(fv) && fv >= 0) {
+                  if (minF === null || fv < minF) minF = fv;
+                  if (maxF === null || fv > maxF) maxF = fv;
+                }
+              });
+              var baseStr = feeBaseFromApi.toLocaleString('vi-VN') + 'đ';
+              if (minF != null && maxF != null && (minF !== feeBaseFromApi || maxF !== feeBaseFromApi)) {
+                prEl.textContent = _bmsg.fee_base_label + ': ' + baseStr + ' · ' + _bmsg.fee_holiday_label + ': ' + minF.toLocaleString('vi-VN') + '–' + maxF.toLocaleString('vi-VN') + 'đ';
+              } else {
+                prEl.textContent = baseStr;
+              }
+            }
+          }
+          timeGrid.innerHTML = '';
+          slots.forEach(function (slot) {
+            const startTime = slot.start || slot.start_time || '';
+            const endTime = slot.end || slot.end_time || '';
+            const label = String(startTime).slice(0, 5) + ' - ' + String(endTime).slice(0, 5);
+            const slotIso = String(slot.slot_start || '');
+            const avail = slot.available == null ? true : Number(slot.available) === 1;
+            const hintParts = [];
+            if (Number(slot.needs_special) === 1) hintParts.push(_bmsg.holiday || 'lễ');
+            if (Number(slot.outside_standard_hours) === 1) hintParts.push(_bmsg.off_hours || 'ngoài giờ');
+            const hint = hintParts.length ? (' · ' + hintParts.join('/')) : '';
+            var cardFeeFallback = 0;
+            if (cardRoot && cardRoot.getAttribute('data-fee-vnd')) {
+              var cf = Number(cardRoot.getAttribute('data-fee-vnd'));
+              if (!isNaN(cf) && cf >= 0) cardFeeFallback = cf;
+            }
+            const feeSlot = (slot.fee_vnd != null && slot.fee_vnd !== '')
+              ? Number(slot.fee_vnd)
+              : (feeBaseFromApi != null ? feeBaseFromApi : cardFeeFallback);
+            const el = document.createElement('div');
+            el.className = 'bc-time-slot' + (avail ? '' : ' bc-time-slot--disabled');
+            el.textContent = label + hint;
+            if (avail) {
+              el.setAttribute('data-fee-vnd', String(!isNaN(feeSlot) && feeSlot >= 0 ? feeSlot : 0));
+              el.addEventListener('click', function () {
+                var fv = this.getAttribute('data-fee-vnd');
+                var feePick = fv != null && fv !== '' ? Number(fv) : NaN;
+                var timeslotId = slot.timeslot_id || slot.id || '';
+                toggleSlotSelection(doctorId, {
+                  doctorName: doctorName,
+                  label: label,
+                  slotStart: slotIso,
+                  fee: !isNaN(feePick) ? feePick : 0,
+                  timeslotId: timeslotId,
+                  element: this
+                });
+              });
+            }
+            timeGrid.appendChild(el);
+          });
+          clinicBookingAfterLayoutChange();
+        })
+        .catch(() => {
+          timeGrid.innerHTML = '<div class="bc-hint">' + _bmsg.load_slots_error + '</div>';
+          clinicBookingAfterLayoutChange();
+        });
+    }
+
+    function filterDoctorsBySpecialty() {
+      const selected = document.querySelector('input[name="specialty_id"]:checked');
+      const cards = document.querySelectorAll('.bc-doctor-card[data-specialty]');
+      if (!selected) {
+        cards.forEach(card => card.style.display = '');
+        clinicBookingAfterLayoutChange();
+        return;
+      }
+
+      const selectedName = selected.value.trim().toLowerCase();
+      cards.forEach(card => {
+        const doctorSpecialty = (card.getAttribute('data-specialty') || '').trim().toLowerCase();
+        card.style.display = (doctorSpecialty === selectedName) ? '' : 'none';
+      });
+
+      clinicBookingAfterLayoutChange();
+    }
+
+    function toggleSlotSelection(doctorId, slotData) {
+      if (!selectedBookingSlots[doctorId]) selectedBookingSlots[doctorId] = [];
+      var picked = selectedBookingSlots[doctorId];
+      var current = picked.length ? picked[0] : null;
+
+      if (current && String(current.timeslotId) === String(slotData.timeslotId)) {
+        if (current.element) current.element.classList.remove('bc-time-slot--selected');
+        selectedBookingSlots[doctorId] = [];
+      } else {
+        picked.forEach(function (s) {
+          if (s.element) s.element.classList.remove('bc-time-slot--selected');
+        });
+        slotData.element.classList.add('bc-time-slot--selected');
+        selectedBookingSlots[doctorId] = [slotData];
+      }
+
+      var btn = document.getElementById('proceed_slots_' + doctorId);
+      if (btn) {
+        btn.disabled = (selectedBookingSlots[doctorId] || []).length <= 0;
+      }
+    }
+
+    function proceedSelectedSlots(doctorId, doctorName) {
+      var picked = selectedBookingSlots[doctorId] || [];
+      if (!picked.length) {
+        alert(_bmsg.hold_failed);
+        return;
+      }
+      var slot = picked[0];
+      selectTimeAndProceed(doctorId, doctorName, slot.label, slot.slotStart, Number(slot.fee) || 0, slot.timeslotId);
+    }
+
+    function selectTimeAndProceed(doctorId, doctorName, displayLabel, slotStartIso, feeFromSlot, timeslotId) {
+      const dateSelect = document.getElementById('date_picker_' + doctorId);
+      const cardRoot = dateSelect ? dateSelect.closest('.bc-doctor-card') : null;
+      let feeVnd = 0;
+      if (feeFromSlot != null && feeFromSlot !== '' && !isNaN(Number(feeFromSlot))) {
+        feeVnd = Number(feeFromSlot);
+      } else if (cardRoot && cardRoot.getAttribute('data-fee-vnd')) {
+        feeVnd = Number(cardRoot.getAttribute('data-fee-vnd'));
+      }
+      const feeFmt = feeVnd > 0
+        ? (feeVnd.toLocaleString('vi-VN') + 'đ')
+        : '—';
+
+      if (!dateSelect) {
+        console.error('Không tìm thấy picker cho ID: ' + doctorId);
+        return;
+      }
+
+      const selectedDate = dateSelect.value;
+
+      const fd = new FormData();
+      fd.append('doctor_id', doctorId);
+      var slotStart = Array.isArray(slotStartIso) ? slotStartIso[0] : slotStartIso;
+      var timeslotIdValue = Array.isArray(timeslotId) ? timeslotId[0] : timeslotId;
+      fd.append('slot_start', slotStart || '');
+
+      timeGridBusy(doctorId, true);
+
+      fetch('/ajax.php?op=clinic_booking&act=reserve', { method: 'POST', body: fd })
+        .then(r => r.json())
+        .then(data => {
+          timeGridBusyEnd(doctorId);
+          if (!data || !(data.ok || data.success)) {
+            alert((data && (data.error || data.message)) ? (data.error || data.message) : _bmsg.hold_failed);
+            try {
+              fetchSlots(doctorId, doctorName);
+            } catch (e) {}
+            return;
+          }
+
+          var startOnly = String(displayLabel.split('-')[0] || '').trim();
+
+          document.getElementById('input_doctor_id').value = doctorId;
+          document.getElementById('input_doctor_name').value = doctorName;
+          document.getElementById('input_date').value = selectedDate;
+          document.getElementById('input_time').value = startOnly;
+          document.getElementById('input_timeslot_id').value = timeslotIdValue || '';
+          document.getElementById('input_timeslot_ids').value = timeslotIdValue || '';
+          document.getElementById('input_slot_start').value = slotStart || '';
+          document.getElementById('input_slot_starts').value = slotStart || '';
+
+          const typeRadio = document.querySelector('input[name="type"]:checked');
+          document.getElementById('conf-type').textContent =
+            typeRadio && typeRadio.value === 'online' ? _bmsg.online_label + ' (Video)' : _bmsg.onsite_label;
+
+          const specRadio = document.querySelector('input[name="specialty_id"]:checked');
+          if (specRadio) {
+            document.getElementById('conf-specialty').textContent = specRadio
+              .closest('.specialty-option')
+              .querySelector('.spec-name').textContent;
+          }
+
+          document.getElementById('conf-doctor').textContent = doctorName;
+          var confFee = document.getElementById('conf-fee');
+          if (confFee) confFee.textContent = feeFmt;
+
+          let d = new Date(selectedDate);
+          if (isNaN(d)) {
+            let parts = selectedDate.split('-');
+            d = new Date(parts[0], parts[1] - 1, parts[2]);
+          }
+          document.getElementById('conf-date').textContent = `${d
+            .getDate()
+            .toString()
+            .padStart(2, '0')}/${(d.getMonth() + 1).toString().padStart(2, '0')}/${d.getFullYear()}`;
+          document.getElementById('conf-time').textContent = displayLabel;
+
+          goToStep(3);
+        })
+        .catch(() => {
+          timeGridBusyEnd(doctorId);
+          alert(_bmsg.network_error);
+        });
+    }
+
+    function timeGridBusy(doctorId, on) {
+      const timeGrid = document.getElementById('time_grid_' + doctorId);
+      if (!timeGrid) return;
+      if (on) {
+        timeGrid.setAttribute('data-prev-html', timeGrid.innerHTML);
+        timeGrid.innerHTML = '<div class="bc-hint">' + _bmsg.holding + '</div>';
+      }
+    }
+
+    function timeGridBusyEnd(doctorId) {
+      const timeGrid = document.getElementById('time_grid_' + doctorId);
+      if (!timeGrid) return;
+      timeGrid.removeAttribute('data-prev-html');
+    }
+
+    function goToStep(n) {
+      document.querySelectorAll('.booking-pane').forEach(p => p.style.display = 'none');
+
+      document.querySelectorAll('.booking-step').forEach((s, i) => {
+        s.classList.toggle('active', i + 1 === n);
+        s.classList.toggle('done', i + 1 < n);
+      });
+
+      const targetPane = document.getElementById('step-' + n);
+      if(targetPane) {
+        targetPane.style.display = 'block';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      clinicBookingAfterLayoutChange();
+      bookingStepEnterMotion(n);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('[id^="date_picker_"]').forEach(sel => {
+        const doctorId = sel.id.replace('date_picker_', '');
+        const doctorNameEl = sel.closest('.bc-doctor-card').querySelector('.bc-doctor-info h4');
+        const doctorName = doctorNameEl ? doctorNameEl.textContent.replace(/^Bác sĩ\s+/i, '').trim() : '';
+        const proceedBtn = document.getElementById('proceed_slots_' + doctorId);
+        fetchSlots(doctorId, doctorName);
+        sel.addEventListener('change', function () {
+          fetchSlots(doctorId, doctorName);
+        });
+        if (proceedBtn) {
+          proceedBtn.addEventListener('click', function () {
+            proceedSelectedSlots(doctorId, doctorName);
+          });
+        }
+      });
+
+      document.querySelectorAll('input[name="specialty_id"]').forEach(function (radio) {
+        radio.addEventListener('change', function () {
+          filterDoctorsBySpecialty();
+          goToStep(2);
+        });
+      });
+
+      var bookingForm = document.getElementById('bookingForm');
+      if (bookingForm) {
+        bookingForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+
+          var doctorId = document.getElementById('input_doctor_id').value;
+          var date = document.getElementById('input_date').value;
+          var timeslotId = document.getElementById('input_timeslot_id').value;
+
+          if (!doctorId || !date || !timeslotId) {
+            alert(_bmsg.hold_failed);
+            goToStep(2);
+            return;
+          }
+
+          var submitBtn = document.getElementById('bookingSubmitBtn');
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.setAttribute('data-original-text', submitBtn.innerHTML);
+            submitBtn.innerHTML = _bmsg.holding;
+          }
+
+          var fd = new FormData(bookingForm);
+          fetch('/ajax.php?op=clinic_booking&act=create', { method: 'POST', body: fd })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (data && (data.success || data.ok)) {
+                var redirectUrl = data.redirect || '/appointments';
+                var emitRealtime = window.clinicEmitReceptionistAppointmentEvent || function () { return Promise.resolve(); };
+                emitRealtime({
+                  appointment_id: data.appointment_id || data.id || '',
+                  booking_code: data.booking_code || ''
+                }).finally(function () {
+                  window.location.href = redirectUrl;
+                });
+                return;
+              }
+
+              alert((data && (data.message || data.error)) ? (data.message || data.error) : _bmsg.hold_failed);
+              goToStep(3);
+            })
+            .catch(function () {
+              alert(_bmsg.network_error);
+              goToStep(3);
+            })
+            .finally(function () {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = submitBtn.getAttribute('data-original-text') || submitBtn.innerHTML;
+              }
+            });
+        });
+      }
+
+      // Khôi phục step 3 nếu POST bị lỗi — đọc từ data attributes (không dùng Smarty var trong literal)
+      try {
+        var bkEl = document.getElementById('bk-post-data');
+        var postDoctorId   = bkEl ? bkEl.getAttribute('data-doctor-id')   : '';
+        var postDate       = bkEl ? bkEl.getAttribute('data-date')         : '';
+        var postTime       = bkEl ? bkEl.getAttribute('data-time')         : '';
+        var postSlotStart  = bkEl ? bkEl.getAttribute('data-slot-start')   : '';
+        var postDoctorName = bkEl ? bkEl.getAttribute('data-doctor-name')  : '';
+        var postType       = bkEl ? bkEl.getAttribute('data-type')         : 'offline';
+
+        if (postDoctorId && postDoctorId !== '0' && postDate && postTime) {
+          document.getElementById('input_doctor_id').value   = postDoctorId;
+          document.getElementById('input_doctor_name').value = postDoctorName;
+          document.getElementById('input_date').value        = postDate;
+          document.getElementById('input_time').value        = postTime;
+          if (postSlotStart) document.getElementById('input_slot_start').value = postSlotStart;
+
+          document.getElementById('conf-doctor').textContent = postDoctorName || (_bmsg.doctor_prefix + postDoctorId);
+          document.getElementById('conf-type').textContent   = (postType === 'online') ? _bmsg.online_label + ' (Video)' : _bmsg.onsite_label;
+          document.getElementById('conf-time').textContent   = postTime;
+
+          var parts = postDate.split('-');
+          if (parts.length === 3) {
+            document.getElementById('conf-date').textContent = parts[2] + '/' + parts[1] + '/' + parts[0];
+          }
+          var confSpec = document.getElementById('conf-specialty');
+          if (confSpec) confSpec.textContent = '—';
+
+          goToStep(3);
+
+          var alertEl = document.getElementById('booking-alert-profile') || document.getElementById('booking-alert-error');
+          if (alertEl) setTimeout(function() { alertEl.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200);
+        }
+      } catch(e) {}
+    });
+  {/literal}
+</script>

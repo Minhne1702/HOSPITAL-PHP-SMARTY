@@ -1,0 +1,54 @@
+<footer class="container-f bg-white center-ver">
+    <div class="container-l footer-container container-padding">
+        <div class="container-f flex bg-white footer-top jus-content">
+            <img src="/{$templatePath}/{$userTemplate}/img/logo/LOGO.webp" alt="Digitrust">
+        </div>
+
+        <div class="container-f flex footer-bottom">
+
+            <div class="flex flex-col footer-bottom__content">
+                <h3>CÔNG TY TNHH DIGITRUST</h3>
+                <p>{$estore->getProperty('custom_address')}</p>
+                <p>ĐT: {$estore->getTel()}</p>
+                <p>Thời gian hoạt động: {$estore->getProperty('custom_open')}</p>
+                <p class="flex footer-email center-ver">Email:
+                    <img src="/templates/digitrust/img/logo/img-email.jpg" alt="email">
+                </p>
+            </div>
+
+            <div class="flex flex-col footer-bottom__content">
+                <h3>Thông tin công ty</h3>
+                <a href="/ve-chung-toi">Về chúng tôi</a>
+                <!-- <a href="#">Thông tin công ty</a>
+                <a href="#">Tên miền</a>
+                <a href="#">Điều kiện kinh doanh</a> -->
+            </div>
+
+            <div class="flex flex-col footer-bottom__content">
+                <h3>Sản phẩm</h3>
+                <a href="/giai-phap-bao-mat">Giải pháp bảo mật</a>
+                <a href="/ha-tang">Hạ tầng web</a>
+                <!-- <a href="#">EV SSL</a>          
+                <a href="#">Cloud Web Server</a>
+                <a href="#">Web Hosting</a>
+                <a href="#">Secure Site Pro</a> -->
+            </div>
+            <div class="flex flex-col footer-bottom__content">
+                <h3>Hỗ trợ </h3>
+                <a href="/lien-he">Liên hệ</a>
+                <!-- <a href="#">Hệ thống ticket</a>
+                <a href="#">Liên hệ hỗ trợ</a>
+                <a href="#">Hỗ trợ / trợ giúp về máy chủ</a> -->
+            </div>
+
+            <div class="flex flex-col footer-bottom__content">
+                <h3>Nhóm chính sách & Pháp lý</h3>
+                <a href="/dieu-khoan-su-dung">Điều khoản sử dụng</a>
+                <a href="/chinh-sach-bao-mat">Chính sách bảo mật</a>
+                <a href="/chinh-sach-phap-ly">Chính sách pháp lý</a>
+                <!-- <img src="/{$templatePath}/{$userTemplate}/img/logo/bo-cong-thuong.webp" alt="logo bộ công thương"> -->
+            </div>
+
+        </div>
+    </div>
+</footer>

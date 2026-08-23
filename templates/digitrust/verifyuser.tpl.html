@@ -1,0 +1,57 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+
+        <!-- Breadcrumb -->
+        <section class="flex bg-gray container-f">
+            <div class="container-l nav-bar__container">
+                {if $topNav}
+                {foreach from=$topNav item=item}
+                <a href="{$item['url']}" class="nav-bar__item">{$item['name']}</a>
+                {/foreach}
+                {/if}
+            </div>
+        </section>
+
+        <!-- VERIFY RESULT -->
+        <section class="container-f flex center-ver container-padding">
+            <div class="auth-section container-xxs flex flex-col center-ver">
+
+                <div class="auth-section__logo">
+                    <img src="/{$templatePath}/{$userTemplate}/img/logo/LOGO.webp" alt="Logo">
+                </div>
+
+                <h1 class="auth-title">Xác nhận tài khoản</h1>
+
+                {if $success}
+                    <p class="auth-desc success-text">{$success}</p>
+
+                    <a href="/dang-nhap" class="btn-primary">
+                        Đăng nhập ngay
+                    </a>
+
+                {elseif $error}
+                    {foreach from=$error item=err}
+                        <p class="auth-desc error-text">{$err}</p>
+                    {/foreach}
+
+                    <a href="/dang-ky" class="btn-primary">
+                        Đăng ký lại
+                    </a>
+                {/if}
+
+            </div>
+        </section>
+
+    </main>
+
+    {include file='footer.tpl.html' title='footer-component'}
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+    {include file='script.tpl.html' title='script'}
+
+</body>
+</html>

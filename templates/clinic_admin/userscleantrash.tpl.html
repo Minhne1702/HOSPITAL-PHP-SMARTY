@@ -1,0 +1,149 @@
+﻿<div class="dd-page dd-page--wide">
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title">
+        <i class="fa-solid fa-trash-can"></i> {$amessages.clean_trash|default:'Dọn rác tài khoản'}
+      </h2>
+      <p class="page-subtitle">
+        {$amessages.clean_trash_users_desc|default:'Tài khoản đã ẩn sẽ nằm ở đây. Bạn có thể khôi phục hoặc xóa hẳn khỏi DB.'}
+      </p>
+    </div>
+
+    <div class="page-toolbar__right">
+      <a href="/admin/users/list" class="btn-admin-secondary">
+        <i class="fa-solid fa-arrow-left"></i> {$amessages.back_to_list|default:'Quay lại danh sách'}
+      </a>
+    </div>
+  </div>
+
+  {if isset($success_message) && $success_message}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i> {$success_message}
+    </div>
+  {/if}
+
+  {if isset($error_message) && $error_message}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-triangle-exclamation"></i> {$error_message}
+    </div>
+  {/if}
+
+  {* Có item thì hiện màn xác nhận clean 1 tài khoản *}
+  {if isset($item) && $item}
+    <div class="admin-card dd-card">
+      <div class="admin-card__body dd-body">
+        <i class="fa-solid fa-triangle-exclamation dd-icon" style="color:#7c3aed"></i>
+
+        <h3 class="dd-title">{$amessages.confirm_clean_user|default:'Xác nhận xóa tài khoản này?'}</h3>
+
+        <p class="dd-desc">
+          <strong>{$item->getFullName()|default:''|escape:'html'}</strong><br>
+          <span>{$item->getEmail()|default:''|escape:'html'}</span><br><br>
+          {$amessages.clean_user_warning|default:'Sau khi clean, tài khoản sẽ bị xóa hẳn khỏi cơ sở dữ liệu và không thể khôi phục.'}
+        </p>
+
+        <form action="/admin/users/cleantrash?id={$id}" method="POST">
+          <input type="hidden" name="id" value="{$id|default:0}">
+          <input type="hidden" name="confirm_clean" value="1">
+          <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+          <div class="dd-actions">
+            <button type="submit" class="dd-btn-clean">
+              <i class="fa-solid fa-trash"></i>
+              {$amessages.confirm_clean|default:'Xác nhận xóa'}
+            </button>
+
+            <a href="/admin/users/cleantrash" class="btn-admin-secondary">
+              {$amessages.cancel|default:'Hủy'}
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  {* Không có item thì hiện danh sách dọn rác *}
+  {else}
+    <div class="admin-card">
+      <div class="admin-card__body p-0" style="overflow-x:auto">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th style="width:70px;">#</th>
+              <th>{$amessages.user|default:'Tài khoản'}</th>
+              <th>{$amessages.phone|default:'Số điện thoại'}</th>
+              <th>{$amessages.role|default:'Vai trò'}</th>
+              <th>{$amessages.created_at|default:'Ngày tạo'}</th>
+              <th>{$amessages.status|default:'Trạng thái'}</th>
+              <th style="text-align:right;">{$amessages.actions|default:'Thao tác'}</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {if isset($users) && $users|@count > 0}
+              {foreach from=$users item=user key=index}
+                <tr>
+                  <td>{$index+1}</td>
+
+                  <td>
+                    <div class="table-user">
+                      <div class="table-avatar">
+                        {$user.full_name|truncate:1:''|upper|escape:'html'}
+                      </div>
+                      <div>
+                        <strong>{$user.full_name|escape:'html'}</strong>
+                        <small>{$user.email|escape:'html'}</small>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>{$user.phone|default:'—'|escape:'html'}</td>
+
+                  <td>
+                    <span class="badge badge--{$user.role|escape:'html'}">
+                      {$user.role_label|escape:'html'}
+                    </span>
+                  </td>
+
+                  <td>{$user.created_at|escape:'html'}</td>
+
+                  <td>
+                    <span class="badge badge--danger">
+                      <i class="fa-solid fa-ban"></i> {$amessages.inactive|default:'Vô hiệu hóa'}
+                    </span>
+                  </td>
+
+                  <td>
+                    <div class="table-actions" style="justify-content:flex-end">
+                      <a href="/admin/users/cleantrash?action=restore&id={$user.id}"
+                         class="act-btn act-btn--cal"
+                         title="{$amessages.restore|default:'Khôi phục'}">
+                        <i class="fa-solid fa-rotate-left"></i>
+                      </a>
+
+                      <a href="/admin/users/cleantrash?id={$user.id}"
+                         class="act-btn act-btn--del"
+                         title="{$amessages.clean_db|default:'Xóa vĩnh viễn'}">
+                        <i class="fa-solid fa-trash"></i>
+                      </a>
+                    </div>
+                  </td>
+                </tr>
+              {/foreach}
+            {else}
+              <tr>
+                <td colspan="7" class="table-empty">
+                  <i class="fa-solid fa-trash-can"></i><br>
+                  {$amessages.no_users_in_trash|default:'Không có tài khoản nào trong dọn rác.'}
+                </td>
+              </tr>
+            {/if}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {if isset($pagination) && $pagination}
+      {$pagination}
+    {/if}
+  {/if}
+</div>

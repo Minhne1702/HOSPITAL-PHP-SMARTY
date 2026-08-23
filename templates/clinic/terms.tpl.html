@@ -1,0 +1,152 @@
+{include file="layout/header.tpl.html" page_title=$pageTitle active_page="terms"}
+
+<section class="page-hero page-hero--legal">
+  <div class="container">
+    <div class="page-hero__inner" data-animate="fade-up">
+      <p class="section-eyebrow">{$messages.clinic_terms_eyebrow}</p>
+      <h1 class="page-hero__title">{$messages.clinic_terms_title}</h1>
+      <p class="page-hero__desc">{$messages.clinic_terms_desc}</p>
+    </div>
+  </div>
+</section>
+
+<div class="legal-page">
+  <div class="container">
+    <div class="legal-layout">
+
+      <!-- Sidebar / Table of Contents -->
+      <aside class="legal-sidebar" aria-label="Table of Contents">
+        <nav class="legal-toc">
+          <p class="legal-toc__title">Mục lục</p>
+          <ul class="legal-toc__list">
+            <li><a href="#intro" class="legal-toc__link"><span>{$messages.clinic_terms_intro_title}</span></a></li>
+            <li><a href="#sec1" class="legal-toc__link"><span>{$messages.clinic_terms_sec1_title}</span></a></li>
+            <li><a href="#sec2" class="legal-toc__link"><span>{$messages.clinic_terms_sec2_title}</span></a></li>
+            <li><a href="#sec3" class="legal-toc__link"><span>{$messages.clinic_terms_sec3_title}</span></a></li>
+            <li><a href="#sec4" class="legal-toc__link"><span>{$messages.clinic_terms_sec4_title}</span></a></li>
+            <li><a href="#sec5" class="legal-toc__link"><span>{$messages.clinic_terms_sec5_title}</span></a></li>
+            <li><a href="#sec6" class="legal-toc__link"><span>{$messages.clinic_terms_sec6_title}</span></a></li>
+            <li><a href="#sec7" class="legal-toc__link"><span>{$messages.clinic_terms_sec7_title}</span></a></li>
+            <li><a href="#sec8" class="legal-toc__link"><span>{$messages.clinic_terms_sec8_title}</span></a></li>
+            <li><a href="#sec9" class="legal-toc__link"><span>{$messages.clinic_terms_sec9_title}</span></a></li>
+            <li><a href="#sec10" class="legal-toc__link"><span>{$messages.clinic_terms_sec10_title}</span></a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="legal-content" data-animate="fade-up">
+
+        <!-- Section 0: Introduction -->
+        <section class="legal-section legal-section--highlight" id="intro">
+          <h2 class="legal-section__title">{$messages.clinic_terms_intro_title}</h2>
+          <p>{$messages.clinic_terms_intro_p1}</p>
+          <p>{$messages.clinic_terms_intro_p2}</p>
+        </section>
+
+        <!-- Section 1 -->
+        <section class="legal-section" id="sec1">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec1_title}</h2>
+          <p>{$messages.clinic_terms_sec1_p1}</p>
+          <p>{$messages.clinic_terms_sec1_p2}</p>
+        </section>
+
+        <!-- Section 2 -->
+        <section class="legal-section" id="sec2">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec2_title}</h2>
+          <p>{$messages.clinic_terms_sec2_p1}</p>
+        </section>
+
+        <!-- Section 3 -->
+        <section class="legal-section" id="sec3">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec3_title}</h2>
+          <p>{$messages.clinic_terms_sec3_p1}</p>
+          <p>{$messages.clinic_terms_sec3_p2}</p>
+        </section>
+
+        <!-- Section 4 -->
+        <section class="legal-section" id="sec4">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec4_title}</h2>
+          <p class="legal-label">{$messages.clinic_terms_sec4_label}</p>
+          <ul>
+            <li>{$messages.clinic_terms_sec4_item1}</li>
+            <li>{$messages.clinic_terms_sec4_item2}</li>
+            <li>{$messages.clinic_terms_sec4_item3}</li>
+          </ul>
+          <p class="legal-note">{$messages.clinic_terms_sec4_refund}</p>
+        </section>
+
+        <!-- Section 5 -->
+        <section class="legal-section" id="sec5">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec5_title}</h2>
+          <p>{$messages.clinic_terms_sec5_p1}</p>
+          <ul>
+            <li>{$messages.clinic_terms_sec5_item1}</li>
+            <li>{$messages.clinic_terms_sec5_item2}</li>
+            <li>{$messages.clinic_terms_sec5_item3}</li>
+            <li>{$messages.clinic_terms_sec5_item4}</li>
+          </ul>
+        </section>
+
+        <!-- Section 6 -->
+        <section class="legal-section" id="sec6">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec6_title}</h2>
+          <p>{$messages.clinic_terms_sec6_p1}</p>
+          <ul>
+            <li>{$messages.clinic_terms_sec6_item1}</li>
+            <li>{$messages.clinic_terms_sec6_item2}</li>
+            <li>{$messages.clinic_terms_sec6_item3}</li>
+            <li>{$messages.clinic_terms_sec6_item4}</li>
+          </ul>
+        </section>
+
+        <!-- Section 7: Emergency (Warning) -->
+        <section class="legal-section legal-section--warning" id="sec7">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec7_title}</h2>
+          <p>{$messages.clinic_terms_sec7_p1}</p>
+        </section>
+
+        <!-- Section 8 -->
+        <section class="legal-section" id="sec8">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec8_title}</h2>
+          <p>{$messages.clinic_terms_sec8_p1}</p>
+        </section>
+
+        <!-- Section 9 -->
+        <section class="legal-section" id="sec9">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec9_title}</h2>
+          <p>{$messages.clinic_terms_sec9_p1}</p>
+          <ul class="legal-contact">
+            <li>
+              <i class="fa-solid fa-envelope"></i>
+              <span><strong>{$messages.clinic_terms_sec9_item_email}</strong> {$messages.clinic_terms_sec9_val_email}</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-phone"></i>
+              <span><strong>{$messages.clinic_terms_sec9_item_hotline}</strong> {$messages.clinic_terms_sec9_val_hotline}</span>
+            </li>
+            <li>
+              <i class="fa-solid fa-clock"></i>
+              <span><strong>{$messages.clinic_terms_sec9_item_hours}</strong> {$messages.clinic_terms_sec9_val_hours}</span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Section 10 -->
+        <section class="legal-section" id="sec10">
+          <h2 class="legal-section__title">{$messages.clinic_terms_sec10_title}</h2>
+          <p>{$messages.clinic_terms_sec10_p1}</p>
+        </section>
+
+        <!-- Footer Note -->
+        <div class="legal-footer-note">
+          <p><i class="fa-solid fa-clock-rotate-left"></i> <em>{$messages.clinic_terms_updated}</em></p>
+          <p>{$messages.clinic_terms_footer}</p>
+        </div>
+
+      </main>
+    </div>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}

@@ -1,0 +1,12 @@
+{
+  "name": "clinic-tailwind",
+  "private": true,
+  "description": "Tailwind build (cùng thư mục): input.css → tailwind-built.css",
+  "scripts": {
+    "tw:build": "tailwindcss -c ./tailwind.config.js -i ./input.css -o ./tailwind-built.css --minify",
+    "tw:watch": "tailwindcss -c ./tailwind.config.js -i ./input.css -o ./tailwind-built.css --watch"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.17"
+  }
+}

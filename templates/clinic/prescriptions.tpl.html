@@ -1,0 +1,911 @@
+﻿{assign var="role" value=$current_user_role|default:''}
+<style>
+  .rx-filter-card {
+    background: #fff;
+    border-radius: 14px;
+  }
+
+  .rx-filter-card .admin-card__body {
+    padding: 14px 16px;
+  }
+
+  .rx-filter-form {
+    width: 100%;
+  }
+
+  .rx-filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .rx-search-input {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid #dbe4ee;
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
+
+  .rx-search-input i {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .rx-search-input input {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 13px;
+    color: #334155;
+    min-width: 0;
+  }
+
+  .rx-search-input input:focus {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .rx-search-input input::placeholder {
+    color: #64748b;
+  }
+
+  .rx-date-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #dbe4ee;
+    border-radius: 10px;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  .rx-filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .rx-filter-btn {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 10px;
+  }
+</style>
+
+{* ==========================================================
+   DOCTOR - Đơn thuốc bác sĩ đã kê
+   Filter: q, date_from, date_to, status
+   ========================================================== *}
+{if $role == 'doctor'}
+
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_prescriptions|default:'Đơn thuốc' active_page="prescriptions"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-prescription"></i>
+      {$messages.clinic_prescribed_rx|default:'Đơn thuốc đã kê'}
+    </h2>
+    <p class="page-subtitle">
+      {$messages.clinic_rx_history|default:'Lịch sử đơn thuốc do bác sĩ kê cho bệnh nhân.'}
+    </p>
+  </div>
+</div>
+
+<div class="status-tabs mb-1">
+  {assign var="cur" value=$filter.status|default:''}
+  {assign var="qv" value=$filter.q|default:''}
+  {assign var="df" value=$filter.date_from|default:''}
+  {assign var="dt" value=$filter.date_to|default:''}
+
+  <a href="/prescriptions?q={$qv|escape:'url'}&amp;date_from={$df|escape:'url'}&amp;date_to={$dt|escape:'url'}"
+     class="status-tab {if $cur==''}active{/if}">
+    {$messages.clinic_apt_all|default:'Tất cả'}
+    <span class="tab-count">{$count.all|default:0}</span>
+  </a>
+
+  <a href="/prescriptions?status=pending&amp;q={$qv|escape:'url'}&amp;date_from={$df|escape:'url'}&amp;date_to={$dt|escape:'url'}"
+     class="status-tab {if $cur=='pending'}active{/if}">
+    {$messages.clinic_pharm_waiting_dispense|default:'Chờ phát thuốc'}
+    <span class="tab-count tab-count--warning">{$count.pending|default:0}</span>
+  </a>
+
+  <a href="/prescriptions?status=dispensing&amp;q={$qv|escape:'url'}&amp;date_from={$df|escape:'url'}&amp;date_to={$dt|escape:'url'}"
+     class="status-tab {if $cur=='dispensing'}active{/if}">
+    {$messages.clinic_pharm_dispensing|default:'Đang phát'}
+    <span class="tab-count tab-count--blue">{$count.dispensing|default:0}</span>
+  </a>
+
+  <a href="/prescriptions?status=done&amp;q={$qv|escape:'url'}&amp;date_from={$df|escape:'url'}&amp;date_to={$dt|escape:'url'}"
+     class="status-tab {if $cur=='done'}active{/if}">
+    {$messages.clinic_prescriptions_dispensed|default:'Đã phát'}
+    <span class="tab-count tab-count--success">{$count.done|default:0}</span>
+  </a>
+</div>
+
+<div class="admin-card mb-1 rx-filter-card">
+  <div class="admin-card__body">
+    <form method="GET" action="/prescriptions" class="rx-filter-form">
+      <div class="rx-filter-group">
+
+        <div class="rx-search-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text"
+                 name="q"
+                 placeholder="{$messages.clinic_rx_search_ph|default:'Tìm đơn thuốc...'}"
+                 value="{$filter.q|default:''}">
+        </div>
+
+        <input class="rx-date-input" type="date" name="date_from" value="{$filter.date_from|default:''}">
+        <input class="rx-date-input" type="date" name="date_to" value="{$filter.date_to|default:''}">
+
+        {if $filter.status|default:'' neq ''}
+          <input type="hidden" name="status" value="{$filter.status|default:''}">
+        {/if}
+
+        <div class="rx-filter-actions">
+          <button type="submit" class="btn-admin-secondary rx-filter-btn">
+            <i class="fa-solid fa-filter"></i>
+            {$messages.clinic_apt_filter|default:'Lọc'}
+          </button>
+
+          {if $filter.q|default:'' neq '' || $filter.date_from|default:'' neq '' || $filter.date_to|default:'' neq ''}
+            <a href="/prescriptions{if $filter.status|default:'' neq ''}?status={$filter.status|default:''}{/if}"
+               class="btn-admin-secondary rx-filter-btn" style="color:#64748b">
+              <i class="fa-solid fa-xmark"></i>
+              Xóa lọc
+            </a>
+          {/if}
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_rx_code|default:'Mã đơn'}</th>
+          <th>{$messages.clinic_patients|default:'Bệnh nhân'}</th>
+          <th>{$messages.clinic_diagnosis_col|default:'Chẩn đoán'}</th>
+          <th>{$messages.clinic_rx_date|default:'Ngày kê'}</th>
+          <th>{$messages.clinic_drug_count|default:'Số thuốc'}</th>
+          <th>{$messages.clinic_dispense_status|default:'Trạng thái phát thuốc'}</th>
+          <th>{$messages.clinic_actions|default:'Thao tác'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$prescriptions|default:[] item=rx}
+        <tr>
+          <td>
+            <span class="code-tag">{$rx.code|default:'—'}</span>
+          </td>
+
+          <td>
+            <strong>{$rx.patient_name|default:'—'}</strong>
+          </td>
+
+          <td>
+            {$rx.diagnosis|default:'—'|truncate:40:'...'}
+          </td>
+
+          <td>
+            {if $rx.date|default:''}
+              {$rx.date|date_format:"%d/%m/%Y"}
+            {else}
+              —
+            {/if}
+          </td>
+
+          <td>
+            <span class="badge badge--blue">
+              {$rx.drug_count|default:0} {$messages.clinic_drug_suffix|default:'thuốc'}
+            </span>
+          </td>
+
+          <td>
+            {if $rx.status|default:'' == 'done'}
+              <span class="badge badge--success">
+                <i class="fa-solid fa-check"></i>
+                {$messages.clinic_pharm_dispensed|default:'Đã phát'}
+              </span>
+            {elseif $rx.status|default:'' == 'dispensing'}
+              <span class="badge badge--blue">
+                {$messages.clinic_pharm_dispensing|default:'Đang phát'}
+              </span>
+            {elseif $rx.status|default:'' == 'pending'}
+              <span class="badge badge--warning">
+                {$messages.clinic_pharm_waiting_dispense|default:'Chờ phát thuốc'}
+              </span>
+            {else}
+              <span class="badge badge--neutral">
+                {$rx.status|default:'—'}
+              </span>
+            {/if}
+          </td>
+
+          <td>
+            <div class="table-actions">
+              <a href="/prescriptions?id={$rx._id|default:$rx.id|default:''}"
+                 class="action-btn"
+                 title="{$messages.clinic_view_details|default:'Xem chi tiết'}">
+                <i class="fa-solid fa-eye"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        {foreachelse}
+        <tr>
+          <td colspan="7" class="table-empty">
+            {$messages.clinic_no_rx|default:'Không có đơn thuốc nào.'}
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}
+
+
+{* ==========================================================
+   PATIENT - Đơn thuốc của bệnh nhân
+   ========================================================== *}
+{elseif $role == 'patient'}
+
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_dash_my_prescriptions|default:'Đơn thuốc của tôi' active_page="prescriptions"}
+
+<style>
+  .prescriptions-wrapper { max-width: 1000px; margin: 2rem auto 4rem auto; padding: 0 1.5rem; }
+  .page-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; }
+  .page-title { margin: 0; font-size: 1.8rem; color: #0f172a; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .page-subtitle { margin: 0.5rem 0 0 0; color: #64748b; font-size: 0.95rem; }
+  .dashboard-card { background: #fff; border-radius: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid #e2e8f0; overflow: hidden; }
+  .rx-table-wrapper { overflow-x: auto; }
+  .rx-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem; }
+  .rx-table th { padding: 1.25rem 1rem; color: #475569; font-weight: 600; background: #f8fafc; border-bottom: 2px solid #e2e8f0; white-space: nowrap; }
+  .rx-table td { padding: 1.25rem 1rem; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  .rx-table tr:hover { background: #f8fafc; }
+  .badge { padding: 5px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .badge--neutral { background: #f1f5f9; color: #475569; }
+  .badge--success { background: #dcfce7; color: #15803d; }
+  .badge--warning { background: #fef3c7; color: #d97706; }
+  .action-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; background: #e0f2fe; color: #0284c7; text-decoration: none; transition: all 0.2s; }
+  .action-btn:hover { background: #0284c7; color: #fff; transform: translateY(-2px); }
+  .rx-print-area { max-width: 800px; margin: 0 auto; padding: 3rem; background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05); }
+  .rx-header { display: flex; justify-content: space-between; border-bottom: 2px solid #0284c7; padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+  .rx-patient-info { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; }
+  .rx-info-row { font-size: 0.95rem; }
+  .rx-info-row span { color: #64748b; margin-right: 5px; }
+  .rx-info-row strong { color: #0f172a; }
+  .btn-outline { padding: 0.75rem 1.25rem; border: 1px solid #cbd5e1; border-radius: 8px; text-decoration: none; color: #475569; display: inline-flex; align-items: center; gap: 0.5rem; background: #fff; font-weight: 600; transition: all 0.2s; }
+  .btn-outline:hover { background: #f1f5f9; color: #0f172a; }
+  .btn-primary { padding: 0.75rem 1.25rem; border-radius: 8px; background: #0284c7; color: #fff; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s; box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.2); }
+  .btn-primary:hover { background: #0369a1; transform: translateY(-2px); }
+
+  @media print {
+    body { background: #fff !important; }
+    .sidebar, .admin-topnav, .page-toolbar, .btn-outline, .btn-primary { display: none !important; }
+    .admin-main { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    .prescriptions-wrapper { padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+    .rx-print-area { box-shadow: none !important; border: none !important; width: 100% !important; padding: 0 !important; }
+    .rx-print-area table { border: 1px solid #000; }
+    .rx-print-area th, .rx-print-area td { border: 1px solid #000 !important; padding: 8px !important; }
+    .rx-patient-info { border: 1px solid #000 !important; background: transparent !important; }
+  }
+.filter-input{
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #dbe4ee;
+  border-radius: 9px;
+  box-sizing: border-box;
+}
+
+.filter-input i{
+  color: #94a3b8;
+  font-size: 13px;
+  margin-right: 6px;
+}
+
+.filter-input input{
+  flex: 1;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  font-size: 13px;
+  padding: 0;
+}
+.filter-input input.form-control{
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+</style>
+
+<div class="prescriptions-wrapper">
+
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title">
+        <i class="fa-solid fa-prescription-bottle-medical" style="color:#0284c7;"></i>
+        {$messages.clinic_dash_my_prescriptions|default:'Đơn thuốc của tôi'}
+      </h2>
+      <p class="page-subtitle">
+        {$messages.clinic_rx_manage_desc|default:'Xem danh sách và chi tiết đơn thuốc đã được kê.'}
+      </p>
+    </div>
+
+    {if isset($prescription) && $prescription}
+    <div class="page-toolbar__right" style="display:flex;gap:1rem;">
+      <a href="/prescriptions" class="btn-outline">
+        <i class="fa-solid fa-arrow-left"></i>
+        {$messages.clinic_back|default:'Quay lại'}
+      </a>
+      <button class="btn-primary" onclick="window.print()">
+        <i class="fa-solid fa-print"></i>
+        {$messages.clinic_print_rx|default:'In đơn thuốc'}
+      </button>
+    </div>
+    {/if}
+  </div>
+
+  {if isset($prescription) && $prescription}
+
+  <div class="rx-print-area">
+    <div class="rx-header">
+      <div class="rx-header__clinic">
+        <div style="display:flex;align-items:center;gap:.6rem;margin-bottom:.5rem">
+          <div style="width:36px;height:36px;font-size:16px;background:linear-gradient(135deg,#0891b2,#06b6d4);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff">
+            <i class="fa-solid fa-heart-pulse"></i>
+          </div>
+          <strong style="font-size:1.3rem;color:#0284c7;text-transform:uppercase;">
+            {$messages.clinic_prescriptions_brand|default:'MedicalCare'}
+          </strong>
+        </div>
+        <p style="font-size:13px;color:#475569;margin:0 0 0.2rem 0;">
+          {$messages.clinic_book_clinic_addr|default:'Phòng khám MedicalCare'}
+        </p>
+        <p style="font-size:13px;color:#475569;margin:0;">
+          {$messages.clinic_prescriptions_hotline_text|default:'Hotline: 1900 0000'}
+        </p>
+      </div>
+
+      <div class="rx-header__title" style="text-align:right;">
+        <h2 style="margin:0 0 0.5rem 0;color:#0f172a;font-size:1.8rem;">
+          {$messages.clinic_rx_title|default:'ĐƠN THUỐC'}
+        </h2>
+        <p style="margin:0;color:#475569;font-size:14px;">
+          {$messages.clinic_rx_code|default:'Mã đơn'}:
+          <strong style="color:#0f172a;">{$prescription.code|default:'—'}</strong>
+        </p>
+        <p style="margin:0.2rem 0 0 0;color:#475569;font-size:14px;">
+          {$messages.clinic_rx_date|default:'Ngày kê'}:
+          <strong style="color:#0f172a;">
+            {if $prescription.date|default:''}{$prescription.date|date_format:"%d/%m/%Y"}{else}—{/if}
+          </strong>
+        </p>
+      </div>
+    </div>
+
+    <div class="rx-patient-info">
+      <div class="rx-info-row">
+        <span style="display:inline-block;width:80px;">{$messages.clinic_full_name|default:'Họ tên'}:</span>
+        <strong style="font-size:16px;text-transform:uppercase;">{$prescription.patient_name|default:'—'}</strong>
+      </div>
+
+      <div class="rx-info-row">
+        <span style="display:inline-block;width:80px;">{$messages.clinic_gender|default:'Giới tính'}:</span>
+        <strong>
+          {if $prescription.patient_gender|default:'' == 'male'}
+            {$messages.clinic_gender_male|default:'Nam'}
+          {elseif $prescription.patient_gender|default:'' == 'female'}
+            {$messages.clinic_gender_female|default:'Nữ'}
+          {else}
+            —
+          {/if}
+        </strong>
+      </div>
+
+      <div class="rx-info-row">
+        <span style="display:inline-block;width:80px;">{$messages.clinic_birthday|default:'Ngày sinh'}:</span>
+        <strong>
+          {if $prescription.patient_birthday|default:''}
+            {$prescription.patient_birthday|date_format:"%d/%m/%Y"}
+          {else}
+            —
+          {/if}
+        </strong>
+      </div>
+
+      <div class="rx-info-row">
+        <span style="display:inline-block;width:80px;">{$messages.clinic_diagnosis|default:'Chẩn đoán'}:</span>
+        <strong>{$prescription.diagnosis|default:'—'}</strong>
+      </div>
+    </div>
+
+    <div style="margin-bottom:2rem;">
+      <table style="width:100%;border-collapse:collapse;text-align:left;font-size:14px;">
+        <thead style="background:#f1f5f9;border-bottom:2px solid #cbd5e1;">
+          <tr>
+            <th style="padding:0.75rem;width:40px;text-align:center;">{$messages.clinic_no|default:'STT'}</th>
+            <th style="padding:0.75rem;">{$messages.clinic_drug_ingredient|default:'Thuốc / hoạt chất'}</th>
+            <th style="padding:0.75rem;">{$messages.clinic_drug_strength|default:'Hàm lượng'}</th>
+            <th style="padding:0.75rem;text-align:center;">{$messages.clinic_quantity|default:'Số lượng'}</th>
+            <th style="padding:0.75rem;">{$messages.clinic_usage|default:'Cách dùng'}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {if isset($prescription.drugs) && $prescription.drugs|@count > 0}
+            {foreach from=$prescription.drugs item=drug name=dloop}
+            <tr style="border-bottom:1px solid #e2e8f0;">
+              <td style="padding:1rem 0.75rem;text-align:center;vertical-align:top;">
+                {$smarty.foreach.dloop.iteration}
+              </td>
+              <td style="padding:1rem 0.75rem;vertical-align:top;">
+                <strong style="color:#0f172a;display:block;font-size:15px;margin-bottom:4px;">
+                  {$drug.name|default:'—'}
+                </strong>
+                <span style="color:#64748b;font-size:12px;">
+                  {$drug.active_ingredient|default:'—'}
+                </span>
+              </td>
+              <td style="padding:1rem 0.75rem;vertical-align:top;">
+                {$drug.concentration|default:'—'}
+              </td>
+              <td style="padding:1rem 0.75rem;text-align:center;vertical-align:top;">
+                <strong style="color:#0284c7;font-size:15px;">
+                  {$drug.qty|default:0} {$drug.unit|default:''}
+                </strong>
+              </td>
+              <td style="padding:1rem 0.75rem;vertical-align:top;">
+                <div style="margin-bottom:0.4rem;font-weight:500;">
+                  {$drug.dosage|default:'—'}
+                </div>
+                <em style="color:#475569;font-size:13px;line-height:1.4;display:block;">
+                  {$drug.instruction|default:'—'}
+                </em>
+              </td>
+            </tr>
+            {/foreach}
+          {else}
+            <tr>
+              <td colspan="5" style="padding:3rem;text-align:center;color:#94a3b8;font-style:italic;">
+                {$messages.clinic_no_drugs_in_rx|default:'Không có thuốc trong đơn.'}
+              </td>
+            </tr>
+          {/if}
+        </tbody>
+      </table>
+    </div>
+
+    {if isset($prescription.prescription_note) && $prescription.prescription_note}
+    <div style="margin-top:1.5rem;padding:1.25rem;background:#f0f9ff;border-radius:8px;border-left:4px solid #0284c7;">
+      <strong style="font-size:14px;color:#0369a1;display:flex;align-items:center;gap:6px;">
+        <i class="fa-solid fa-user-doctor"></i>
+        {$messages.clinic_doctor_advice_label|default:'Lời dặn của bác sĩ'}
+      </strong>
+      <p style="font-size:14px;margin:0.5rem 0 0 0;color:#334155;line-height:1.6;">
+        {$prescription.prescription_note|escape:'html'}
+      </p>
+    </div>
+    {/if}
+
+    <div class="rx-footer" style="display:flex;justify-content:space-between;margin-top:2.5rem;padding-top:1.5rem;border-top:1px dashed #cbd5e1;">
+      <div>
+        <p style="font-size:14px;color:#475569;margin:0 0 0.5rem 0;">
+          {$messages.clinic_followup_after|default:'Tái khám sau'}
+          <strong style="color:#0f172a;">
+            {$prescription.followup_days|default:'—'} {$messages.clinic_book_day|default:'ngày'}
+          </strong>
+        </p>
+        <p style="font-size:14px;color:#475569;margin:0;">
+          {$messages.clinic_followup_date|default:'Ngày tái khám'}
+          <strong style="color:#0f172a;">
+            {if $prescription.followup_date|default:''}{$prescription.followup_date|date_format:"%d/%m/%Y"}{else}—{/if}
+          </strong>
+        </p>
+      </div>
+
+      <div style="text-align:center;min-width:250px;">
+        <p style="font-size:14px;color:#475569;margin:0;font-weight:600;">
+          {$messages.clinic_treating_doctor|default:'Bác sĩ điều trị'}
+        </p>
+        <p style="font-size:12px;color:#94a3b8;margin:0 0 5rem 0;font-style:italic;">
+          {$messages.clinic_sign_name|default:'Ký và ghi rõ họ tên'}
+        </p>
+        <p style="margin:0;font-weight:700;font-size:16px;color:#0f172a;">
+          BS. {$prescription.doctor_name|default:'—'}
+        </p>
+        <p style="font-size:13px;color:#64748b;margin:0.2rem 0 0 0;">
+          {$messages.clinic_specialty|default:'Chuyên khoa'} {$prescription.specialty|default:'—'}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  {else}
+
+  <div class="dashboard-card">
+    <div class="rx-table-wrapper">
+      <table class="rx-table">
+        <thead>
+          <tr>
+            <th style="padding-left:1.5rem;">{$messages.clinic_rx_code|default:'Mã đơn'}</th>
+            <th>{$messages.clinic_rx_date|default:'Ngày kê'}</th>
+            <th>{$messages.clinic_treating_doctor|default:'Bác sĩ điều trị'}</th>
+            <th>{$messages.clinic_diagnosis_col|default:'Chẩn đoán'}</th>
+            <th style="text-align:center;">{$messages.clinic_quantity|default:'Số lượng'}</th>
+            <th>{$messages.clinic_status|default:'Trạng thái'}</th>
+            <th style="text-align:center;padding-right:1.5rem;">{$messages.clinic_prescriptions_actions|default:'Thao tác'}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {if isset($prescriptions) && $prescriptions|@count > 0}
+            {foreach from=$prescriptions item=rx}
+            <tr>
+              <td style="padding-left:1.5rem;">
+                <code style="background:#f1f5f9;padding:4px 8px;border-radius:6px;font-weight:600;color:#0f172a;border:1px solid #e2e8f0;">
+                  {$rx.code|default:'—'}
+                </code>
+              </td>
+              <td>
+                <span style="font-weight:500;color:#334155;">
+                  {if $rx.date|default:''}{$rx.date|date_format:"%d/%m/%Y"}{else}—{/if}
+                </span>
+              </td>
+              <td style="font-weight:600;color:#0284c7;">
+                BS. {$rx.doctor_name|default:'—'}
+              </td>
+              <td style="color:#475569;">
+                {$rx.diagnosis|default:$messages.clinic_prescriptions_not_updated|default:'Chưa cập nhật'|truncate:35:'...'}
+              </td>
+              <td style="text-align:center;">
+                <span class="badge badge--neutral">
+                  {$rx.drug_count|default:0} {$messages.clinic_type_unit|default:'loại'}
+                </span>
+              </td>
+              <td>
+                {if isset($rx.dispensed) && $rx.dispensed}
+                  <span class="badge badge--success">
+                    <i class="fa-solid fa-check-circle"></i>
+                    {$messages.clinic_drug_collected|default:'Đã nhận thuốc'}
+                  </span>
+                {else}
+                  <span class="badge badge--warning">
+                    <i class="fa-solid fa-clock"></i>
+                    {$messages.clinic_waiting_collect|default:'Chờ nhận thuốc'}
+                  </span>
+                {/if}
+              </td>
+              <td style="text-align:center;padding-right:1.5rem;">
+                <a href="/prescriptions?id={$rx.id|default:$rx._id|default:''}"
+                   class="action-btn"
+                   title="{$messages.clinic_view_rx_detail|default:'Xem chi tiết'}">
+                  <i class="fa-solid fa-eye"></i>
+                </a>
+              </td>
+            </tr>
+            {/foreach}
+          {else}
+            <tr>
+              <td colspan="7" style="padding:5rem 2rem;text-align:center;">
+                <i class="fa-solid fa-prescription-bottle" style="font-size:3rem;color:#cbd5e1;margin-bottom:1.5rem;display:block;"></i>
+                <h3 style="margin:0 0 0.5rem 0;color:#0f172a;font-size:1.25rem;">
+                  {$messages.clinic_empty_profile|default:'Chưa có đơn thuốc'}
+                </h3>
+                <p style="color:#64748b;margin:0;">
+                  {$messages.clinic_no_rx_desc|default:'Bạn chưa có đơn thuốc nào trong hệ thống.'}
+                </p>
+              </td>
+            </tr>
+          {/if}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {/if}
+</div>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}
+
+
+{* ==========================================================
+   PHARMACIST - Đơn thuốc chờ phát
+   Filter: q, date, status
+   ========================================================== *}
+{elseif $role == 'pharmacist'}
+
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_incoming_rx|default:'Đơn thuốc cần phát' active_page="prescriptions"}
+<script type="module">
+{literal}
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdEPzIbg4Tdo38onRXLBU1E2jAzFNacMU",
+    authDomain: "clinic-php.firebaseapp.com",
+    databaseURL: "https://clinic-php-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "clinic-php",
+    storageBucket: "clinic-php.firebasestorage.app",
+    messagingSenderId: "148145808371",
+    appId: "1:148145808371:web:977693dd2580e6a2bb2886",
+    measurementId: "G-MJKHSESBWQ"
+  };
+
+  const app = initializeApp(firebaseConfig, "clinic-prescriptions-realtime");
+  const db = getDatabase(app);
+  const clinicUserId = "{/literal}{$clinic_user_id|default:0}{literal}";
+
+  if (clinicUserId && Number(clinicUserId) > 0) {
+    const rxRef = ref(db, "clinic_events/role_pharmacist/user_" + clinicUserId);
+    const pageLoadedAt = Date.now();
+    const lastEventKey = 'pharm_last_evt_' + clinicUserId;
+
+    onValue(rxRef, function(snapshot) {
+      const data = snapshot.val();
+      if (data && data.event_type === 'ready_dispense') {
+        const eventTime = data.timestamp ? Date.parse(data.timestamp) : 0;
+        if (eventTime > 0 && eventTime < pageLoadedAt) {
+          return;
+        }
+        const curId = data.event_id || String(eventTime);
+        const lastId = sessionStorage.getItem(lastEventKey);
+        if (lastId && lastId === curId) {
+          return;
+        }
+        sessionStorage.setItem(lastEventKey, curId);
+
+        const toast = document.getElementById('toast-container');
+        if (toast) {
+          toast.innerHTML = '<div class="toast toast--success" style="position:fixed;top:20px;right:20px;z-index:9999;padding:12px 20px;background:#10b981;color:#fff;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:slideIn 0.3s ease;"><i class="fa-solid fa-capsules"></i> Có đơn thuốc mới cần phát!</div>';
+          setTimeout(function() {
+            location.reload();
+          }, 1500);
+        } else {
+          location.reload();
+        }
+      }
+    });
+  }
+{/literal}
+</script>
+<style>
+@keyframes slideIn {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+</style>
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-prescription"></i>
+      {$messages.clinic_incoming_rx|default:'Đơn thuốc cần phát'}
+    </h2>
+    <p class="page-subtitle">
+      {$messages.clinic_rx_to_dispense|default:'Danh sách đơn thuốc đang chờ nhà thuốc xử lý.'}
+    </p>
+  </div>
+</div>
+
+<div class="status-tabs mb-1">
+  {assign var="cur" value=$filter.status|default:''}
+  {assign var="qv" value=$filter.q|default:''}
+  {assign var="dv" value=$filter.date|default:''}
+
+  <a href="/prescriptions?q={$qv|escape:'url'}&amp;date={$dv|escape:'url'}"
+     class="status-tab {if $cur==''}active{/if}">
+    {$messages.clinic_apt_all|default:'Tất cả'}
+    <span class="tab-count">{$count.all|default:0}</span>
+  </a>
+
+  <a href="/prescriptions?status=pending&amp;q={$qv|escape:'url'}&amp;date={$dv|escape:'url'}"
+     class="status-tab {if $cur=='pending'}active{/if}">
+    {$messages.clinic_pharm_waiting_dispense|default:'Chờ phát'}
+    <span class="tab-count tab-count--warning">{$count.pending|default:0}</span>
+  </a>
+
+  <a href="/prescriptions?status=dispensing&amp;q={$qv|escape:'url'}&amp;date={$dv|escape:'url'}"
+     class="status-tab {if $cur=='dispensing'}active{/if}">
+    {$messages.clinic_pharm_dispensing|default:'Đang phát'}
+    <span class="tab-count tab-count--blue">{$count.dispensing|default:0}</span>
+  </a>
+
+  <a href="/prescriptions?status=done&amp;q={$qv|escape:'url'}&amp;date={$dv|escape:'url'}"
+     class="status-tab {if $cur=='done'}active{/if}">
+    {$messages.clinic_prescriptions_dispensed|default:'Đã phát'}
+    <span class="tab-count tab-count--success">{$count.done|default:0}</span>
+  </a>
+</div>
+
+<div class="admin-card mb-1 rx-filter-card">
+  <div class="admin-card__body">
+    <form method="GET" action="/prescriptions" class="rx-filter-form">
+      <div class="rx-filter-group">
+
+        <div class="rx-search-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text"
+                 name="q"
+                 placeholder="{$messages.clinic_rx_search_ph2|default:'Tìm đơn thuốc...'}"
+                 value="{$filter.q|default:''}">
+        </div>
+
+        <input class="rx-date-input" type="date" name="date" value="{$filter.date|default:''}">
+
+        {if $filter.status|default:'' neq ''}
+          <input type="hidden" name="status" value="{$filter.status|default:''}">
+        {/if}
+
+        <div class="rx-filter-actions">
+          <button type="submit" class="btn-admin-secondary rx-filter-btn">
+            <i class="fa-solid fa-filter"></i>
+            {$messages.clinic_apt_filter|default:'Lọc'}
+          </button>
+
+          {if $filter.q|default:'' neq '' || $filter.date|default:'' neq ''}
+            <a href="/prescriptions{if $filter.status|default:'' neq ''}?status={$filter.status|default:''}{/if}"
+               class="btn-admin-secondary rx-filter-btn" style="color:#64748b">
+              <i class="fa-solid fa-xmark"></i>
+              Xóa lọc
+            </a>
+          {/if}
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_rx_code|default:'Mã đơn'}</th>
+          <th>{$messages.clinic_patients|default:'Bệnh nhân'}</th>
+          <th>{$messages.clinic_pharm_prescribing_dr|default:'Bác sĩ kê đơn'}</th>
+          <th>{$messages.clinic_diagnosis_col|default:'Chẩn đoán'}</th>
+          <th>{$messages.clinic_time|default:'Thời gian'}</th>
+          <th>{$messages.clinic_drug_count|default:'Số thuốc'}</th>
+          <th>{$messages.clinic_status|default:'Trạng thái'}</th>
+          <th>{$messages.clinic_actions|default:'Thao tác'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$prescriptions|default:[] item=rx}
+        <tr>
+          <td>
+            <span class="code-tag">{$rx.code|default:'—'}</span>
+          </td>
+
+          <td>
+            <div class="table-user">
+              <div class="table-avatar">
+                {$rx.patient_name|default:'?'|truncate:1:""}
+              </div>
+              <div>
+                <strong>{$rx.patient_name|default:'—'}</strong>
+                <small>{$rx.patient_code|default:''}</small>
+              </div>
+            </div>
+          </td>
+
+          <td>{$rx.doctor_name|default:'—'}</td>
+
+          <td>{$rx.diagnosis|default:'—'|truncate:35:'...'}</td>
+
+          <td>
+            {if $rx.created_at|default:''}
+              {$rx.created_at|date_format:"%H:%M %d/%m/%Y"}
+            {else}
+              —
+            {/if}
+          </td>
+
+          <td>
+            <span class="badge badge--blue">
+              {$rx.drug_count|default:0} {$messages.clinic_drug_suffix|default:'thuốc'}
+            </span>
+          </td>
+
+          <td>
+            {if $rx.status|default:'' == 'pending'}
+              <span class="badge badge--warning">
+                {$messages.clinic_pharm_waiting_dispense|default:'Chờ phát'}
+              </span>
+            {elseif $rx.status|default:'' == 'dispensing'}
+              <span class="badge badge--blue">
+                {$messages.clinic_pharm_dispensing|default:'Đang phát'}
+              </span>
+            {elseif $rx.status|default:'' == 'done'}
+              <span class="badge badge--success">
+                {$messages.clinic_pharm_dispensed|default:'Đã phát'}
+              </span>
+            {else}
+              <span class="badge badge--neutral">
+                {$rx.status|default:'—'}
+              </span>
+            {/if}
+          </td>
+
+          <td>
+            <div class="table-actions">
+              {if $can_dispense_perm|default:0}
+              <a href="/dispensing?id={$rx._id|default:$rx.id|default:''}"
+                 class="btn-admin-primary"
+                 style="font-size:12px;padding:.35rem .75rem">
+                <i class="fa-solid fa-capsules"></i>
+                {$messages.clinic_pharm_dispense|default:'Phát thuốc'}
+              </a>
+              {/if}
+
+              <a href="/dispensing?id={$rx._id|default:$rx.id|default:''}"
+                 class="action-btn"
+                 title="{$messages.clinic_view_details|default:'Xem chi tiết'}">
+                <i class="fa-solid fa-eye"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        {foreachelse}
+        <tr>
+          <td colspan="8" class="table-empty">
+            {$messages.clinic_no_rx|default:'Không có đơn thuốc nào.'}
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+
+
+{* ==========================================================
+   ROLE KHÁC
+   ========================================================== *}
+{else}
+
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_prescriptions|default:'Đơn thuốc' active_page="prescriptions"}
+
+<div class="empty-state" style="padding:2rem;">
+  {$messages.clinic_no_rx_for_role|default:'Không có nội dung đơn thuốc cho vai trò hiện tại.'}
+</div>
+
+{include file="layout/footer.tpl.html"}
+
+{/if}

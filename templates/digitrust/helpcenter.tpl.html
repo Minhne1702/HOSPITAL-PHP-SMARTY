@@ -1,0 +1,132 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+        <section class="container-f container-padding">
+            <div class="container-l help-center-hero flex flex-col center-ver">
+                <h1 class="help-center-title text-center">Trung tâm trợ giúp</h1>
+
+                <div class="container-xs help-center-search bg-white flex center-hor">
+                    <input type="text" class="search-input" placeholder="Thông tin bạn muốn tìm" />
+                </div>
+
+                <p class="help-center-subtitle text-center">
+                    Hãy tìm kiếm câu trả lời trong kho kiến thức của chúng tôi.
+                </p>
+                <div class=" help-category-list flex flex-wrap center-hor">
+
+                    <div class="help-category-item flex flex-col center-ver cursor-pointer active">
+                        <div class="category-icon flex center-ver center-hor bg-blue-white">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/help-rocket.png" alt="">
+                        </div>
+                        <h4 class="category-title text-center">Getting started</h4>
+                    </div>
+
+                    <div class="help-category-item flex flex-col center-ver cursor-pointer">
+                        <div class="category-icon flex center-ver center-hor bg-blue-white">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/help-lock.png" alt="">
+                        </div>
+                        <h4 class="category-title text-center">SSL Certificates</h4>
+                    </div>
+
+                    <div class="help-category-item flex flex-col center-ver cursor-pointer">
+                        <div class="category-icon flex center-ver center-hor bg-blue-white">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/help-server.png" alt="">
+                        </div>
+                        <h4 class="category-title text-center">Web Hosting & Servers</h4>
+                    </div>
+
+                    <div class="help-category-item flex flex-col center-ver cursor-pointer">
+                        <div class="category-icon flex center-ver center-hor bg-blue-white">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/help-mail.png" alt="">
+                        </div>
+                        <h4 class="category-title text-center">Email Services</h4>
+                    </div>
+
+                    <div class="help-category-item flex flex-col center-ver cursor-pointer">
+                        <div class="category-icon flex center-ver center-hor bg-blue-white">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/help-card.png" alt="">
+                        </div>
+                        <h4 class="category-title text-center">Billing & Account</h4>
+                    </div>
+
+                    <div class="help-category-item flex flex-col center-ver cursor-pointer">
+                        <div class="category-icon flex center-ver center-hor bg-blue-white">
+                            <img src="/{$templatePath}/{$userTemplate}/img/icon/help-tool.png" alt="">
+                        </div>
+                        <h4 class="category-title text-center">Troubleshooting</h4>
+                    </div>
+                </div>
+                <p class="help-center-subtitle text-center">
+                    Thông tin liên quan
+                </p>
+                <div class="flex gap-20px help-category__container">
+                    <a href="#" class="flex gap-20px col-2 help-category__news flex-wrap">
+                        <div class="help-category__img ">
+                            <img src="/{$templatePath}/{$userTemplate}/img/banner/banner-no-image.webp" alt="">
+                            
+                        </div>
+                        <div class="help-category__content  flex flex-col gap-20px jus-content">
+                            <h5>Help category title</h5>
+                            <p>Digitrust Vietnam được thành lập với sứ mệnh kiến tạo niềm tin số cho doanh nghiệp Việt
+                                trong kỷ nguyên chuyển đổi số mạnh mẽ. Ngay từ những ngày đầu, Digitrust đã xác định bảo
+                                mật thông tin và chứng thực số không chỉ là một dịch vụ kỹ thuật, mà còn là nền tảng cốt
+                                lõi giúp doanh nghiệp xây dựng uy tín, bảo vệ thương hiệu và phát triển bền vững trong
+                                môi trường số.</p>
+                            <button class="bg-primary help-category__btn">Xem thêm</button>
+                        </div>
+                    </a>
+                    <a href="#" class="flex gap-20px col-2 help-category__news flex-wrap">
+                        <div class="help-category__img ">
+                            <img src="/{$templatePath}/{$userTemplate}/img/banner/banner-no-image.webp" alt="">
+                        </div>
+                        <div class="help-category__content  flex flex-col gap-20px jus-content">
+                            <h5>Help category title</h5>
+                            <p>Digitrust Vietnam được thành lập với sứ mệnh kiến tạo niềm tin số cho doanh nghiệp Việt
+                                trong kỷ nguyên chuyển đổi số mạnh mẽ. Ngay từ những ngày đầu, Digitrust đã xác định bảo
+                                mật thông tin và chứng thực số không chỉ là một dịch vụ kỹ thuật, mà còn là nền tảng cốt
+                                lõi giúp doanh nghiệp xây dựng uy tín, bảo vệ thương hiệu và phát triển bền vững trong
+                                môi trường số.</p>
+                            <button class="bg-primary help-category__btn">Xem thêm</button>
+                        </div>
+                    </a>
+                </div>
+                <div class="pagination flex center-hor gap-10">
+                    <a href="#" class="text-center btn-custom-fit custom-item pagination-btn__custom bg-white">←</a>
+                    <a href="#" class="text-center btn-custom-fit custom-item pagination-btn__custom bg-white active">
+                        1
+                    </a>
+                    <a href="#" class="text-center btn-custom-fit custom-item pagination-btn__custom bg-white ">
+                        2
+                    </a>
+                    <a href="#" class="text-center btn-custom-fit custom-item pagination-btn__custom bg-white">→</a>
+                </div>
+            </div>
+        </section>
+        </section>
+        <section class="container-f container-padding">
+            <div class="container-l latest-articles flex flex-col">
+                <h2 class="section-title">Bài viết mới nhất</h2>
+                <div class="link-guide__container flex flex-wrap gap-20px">
+                    {if $listHelpCenter}
+                    {foreach from=$listHelpCenter item=item}
+                    <a href="{$item->getSlug()}" class="link-guide__item">{$item->getTitle()|escape}</a>
+                    {/foreach}
+                    {/if}
+                </div>
+            </div>
+        </section>
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

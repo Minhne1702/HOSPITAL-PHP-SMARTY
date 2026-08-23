@@ -1,0 +1,118 @@
+{include file="layout/sidebar.tpl.html" page_title="Báo cáo & Thống kê" active_page="reports"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left"><h2 class="page-title"><i class="fa-solid fa-chart-bar"></i> Báo cáo & Thống kê</h2></div>
+</div>
+
+<div class="stats-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px">
+  <div class="admin-card" style="border-left:4px solid #0ea5e9;padding:18px 20px"><p style="font-size:.8rem;color:#64748b;margin:0 0 4px">Tổng bệnh nhân</p><h3 style="font-size:1.6rem;margin:0 0 2px">{$stats.total_patients|default:0}</h3><span style="font-size:.75rem;color:#94a3b8">{$stats.patients_change_text|default:''}</span></div>
+  <div class="admin-card" style="border-left:4px solid #10b981;padding:18px 20px"><p style="font-size:.8rem;color:#64748b;margin:0 0 4px">Lịch hẹn tháng</p><h3 style="font-size:1.6rem;margin:0 0 2px">{$stats.month_appointments|default:0}</h3><span style="font-size:.75rem;color:#94a3b8">{$stats.appointments_change_text|default:''}</span></div>
+  <div class="admin-card" style="border-left:4px solid #f59e0b;padding:18px 20px"><p style="font-size:.8rem;color:#64748b;margin:0 0 4px">Doanh thu tháng</p><h3 style="font-size:1.6rem;margin:0 0 2px">{$stats.month_revenue|default:"0đ"}</h3><span style="font-size:.75rem;color:#94a3b8">{$stats.revenue_change_text|default:''}</span></div>
+  <div class="admin-card" style="border-left:4px solid #8b5cf6;padding:18px 20px"><p style="font-size:.8rem;color:#64748b;margin:0 0 4px">Đơn thuốc tháng</p><h3 style="font-size:1.6rem;margin:0 0 2px">{$stats.month_prescriptions|default:0}</h3><span style="font-size:.75rem;color:#94a3b8">{$stats.prescriptions_change_text|default:''}</span></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+  <div class="admin-card"><div class="admin-card__header"><h3><i class="fa-solid fa-chart-line"></i> Doanh thu 7 ngày</h3></div><div class="admin-card__body"><div style="height:260px"><canvas id="revenueChart"></canvas></div></div></div>
+  <div class="admin-card"><div class="admin-card__header"><h3><i class="fa-solid fa-chart-pie"></i> Theo chuyên khoa</h3></div><div class="admin-card__body"><div style="height:260px"><canvas id="specialtyChart"></canvas></div></div></div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  <div class="admin-card"><div class="admin-card__header"><h3><i class="fa-solid fa-ranking-star"></i> Top bác sĩ</h3></div><div class="admin-card__body p-0">
+    <table class="admin-table"><thead><tr><th>Bác sĩ</th><th>Chuyên khoa</th><th>Lượt khám</th></tr></thead><tbody>
+      {foreach from=$top_doctors item=doc}<tr><td><strong>{$doc.name}</strong></td><td>{$doc.specialty}</td><td><span class="badge badge--blue">{$doc.count}</span></td></tr>
+      {foreachelse}<tr><td colspan="3" class="table-empty">Chưa có dữ liệu</td></tr>{/foreach}
+    </tbody></table>
+  </div></div>
+  <div class="admin-card"><div class="admin-card__header"><h3><i class="fa-solid fa-pills"></i> Top thuốc kê nhiều</h3></div><div class="admin-card__body p-0">
+    <table class="admin-table"><thead><tr><th>Tên thuốc</th><th>SL kê</th></tr></thead><tbody>
+      {foreach from=$top_drugs item=drug}<tr><td><strong>{$drug.name}</strong></td><td><span class="badge badge--warning">{$drug.count}</span></td></tr>
+      {foreachelse}<tr><td colspan="2" class="table-empty">Chưa có dữ liệu</td></tr>{/foreach}
+    </tbody></table>
+  </div></div>
+</div>
+
+{include file="layout/footer.tpl.html"}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script>
+var rL = {$chart_labels|default:'[]'};
+var rD = {$chart_revenues|default:'[]'};
+var sL = {$specialty_labels|default:'[]'};
+var sD = {$specialty_data|default:'[]'};
+
+{literal}
+if (rL.length) {
+    new Chart(document.getElementById('revenueChart'), {
+        type: 'line',
+        data: {
+            labels: rL,
+            datasets: [{
+                label: 'Doanh thu',
+                data: rD,
+                borderColor: '#0891b2',
+                backgroundColor: 'rgba(8,145,178,0.06)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    ticks: {
+                        callback: function(v) {
+                            return (v / 1000000).toFixed(1) + 'M';
+                        }
+                    },
+                    grid: {
+                        color: '#f1f5f9'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+} else {
+    document.getElementById('revenueChart').parentElement.innerHTML =
+        '<p style="text-align:center;padding:3rem 0;color:#94a3b8">Chưa có dữ liệu</p>';
+}
+
+if (sL.length) {
+    new Chart(document.getElementById('specialtyChart'), {
+        type: 'doughnut',
+        data: {
+            labels: sL,
+            datasets: [{
+                data: sD,
+                backgroundColor: ['#0891b2', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            },
+            cutout: '65%'
+        }
+    });
+} else {
+    document.getElementById('specialtyChart').parentElement.innerHTML =
+        '<p style="text-align:center;padding:3rem 0;color:#94a3b8">Chưa có dữ liệu</p>';
+}
+{/literal}
+</script>

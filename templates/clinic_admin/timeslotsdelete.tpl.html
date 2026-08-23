@@ -1,0 +1,213 @@
+<style>
+.ts-delete-page {
+  padding: 24px;
+}
+
+.ts-delete-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.ts-delete-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ts-delete-subtitle {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.ts-delete-card {
+  max-width: 560px;
+  margin: 28px auto 0;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+}
+
+.ts-delete-body {
+  text-align: center;
+  padding: 42px 36px;
+}
+
+.ts-delete-icon {
+  width: 76px;
+  height: 76px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  margin-bottom: 18px;
+  color: #dc2626;
+  background: #fee2e2;
+}
+
+.ts-delete-heading {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.ts-delete-desc {
+  color: #64748b;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 22px;
+}
+
+.ts-delete-info {
+  margin: 0 auto 24px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+  color: #334155;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.ts-delete-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ts-btn-danger {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid #ef4444;
+  background: #ef4444;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ts-btn-danger:hover {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+
+@media (max-width: 768px) {
+  .ts-delete-page {
+    padding: 14px;
+  }
+
+  .ts-delete-toolbar {
+    flex-direction: column;
+  }
+
+  .ts-delete-body {
+    padding: 32px 20px;
+  }
+
+  .ts-delete-actions {
+    flex-wrap: wrap;
+  }
+}
+</style>
+
+<div class="ts-delete-page">
+
+  <div class="ts-delete-toolbar">
+    <div>
+      <h2 class="ts-delete-title">
+        <i class="fa-solid fa-trash"></i>
+        Xóa khung giờ khám
+      </h2>
+
+      <p class="ts-delete-subtitle">
+        Khung giờ sẽ được chuyển vào thùng rác, chưa xóa vĩnh viễn khỏi cơ sở dữ liệu.
+      </p>
+    </div>
+
+    <a href="{$timeslot_back_url|default:'/admin.php?op=clinic_admin&act=timeslots&mod=list'}" class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại
+    </a>
+  </div>
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  <div class="ts-delete-card">
+    <div class="ts-delete-body">
+
+      <div class="ts-delete-icon">
+        <i class="fa-solid fa-trash"></i>
+      </div>
+
+      <h3 class="ts-delete-heading">
+        Xác nhận xóa khung giờ?
+      </h3>
+
+      <p class="ts-delete-desc">
+        Hành động này sẽ chuyển khung giờ vào thùng rác.
+        Bạn có thể khôi phục lại trong mục Dọn rác.
+      </p>
+
+      <div class="ts-delete-info">
+        <div>
+          <strong>Tên hiển thị:</strong>
+          {$item.label|default:''|escape}
+        </div>
+
+        <div>
+          <strong>Khoảng giờ:</strong>
+          {$item.start_time|default:''|escape}
+          -
+          {$item.end_time|default:''|escape}
+        </div>
+
+        <div>
+          <strong>Trạng thái hiện tại:</strong>
+          {if $item.is_active|default:1 == 1}
+            Hiệu lực
+          {else}
+            Tắt
+          {/if}
+        </div>
+      </div>
+
+      <form method="POST"
+            action="{$timeslot_delete_action|default:'/admin.php?op=clinic_admin&act=timeslots&mod=delete&id='|cat:$item.id|default:$id|default:0}">
+
+        <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+        <input type="hidden" name="id" value="{$id|default:$item.id|default:0}">
+        <input type="hidden" name="confirm_delete" value="1">
+
+        <div class="ts-delete-actions">
+          <button type="submit"
+                  class="ts-btn-danger"
+                   onclick="">
+            <i class="fa-solid fa-trash"></i>
+            Xác nhận xóa
+          </button>
+
+          <a href="{$timeslot_back_url|default:'/admin.php?op=clinic_admin&act=timeslots&mod=list'}" class="btn-admin-ghost">
+            Hủy
+          </a>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+
+</div>

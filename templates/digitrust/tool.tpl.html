@@ -1,0 +1,53 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+        {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+        <section class="container-f container-padding">
+            <div class="container-l flex flex-col tool__container">
+                <h1 class="text-header-size">Công cụ & hướng dẫn kỹ thuật</h1>
+                <div class="tool-guide__content flex flex-wrap">
+                    {foreach from=$toolArticle item=article}
+                        {assign var=avatar value=$uploads->getObject($article->getProperty('avatarId'))}
+                        <div class="tool-guide__item flex flex-col">
+                            <div class="tool-item__image">
+                                {if $avatar}
+                                    <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" alt="{$article->getTitle()|escape}">
+                                {else}
+                                    <img src="/{$templatePath}/{$userTemplate}/img/404/no-image.webp" alt="{$article->getTitle()|escape}">
+                                {/if}
+                            </div>
+                            <h5>{$article->getTitle()|escape}</h5>
+                            <p>{$article->getDescription()|escape}</p>
+                            <a class="tool-btn btn-active flex center-hor" target="_blank" href="{$article->getProperty('custom_brand_link')|default:'#'}">
+                                Truy cập công cụ của hãng
+                            </a>
+                            <a class="tool-btn flex center-hor" href="{$article->getProperty('custom_article_tool_link')|default:'#'}">
+                                Xem hướng dẫn sử dụng
+                            </a>
+                        </div>
+                    {/foreach}
+                </div>
+                <h2>Hướng dẫn kỹ thuật phổ biến</h2>
+                <div class="link-guide__container flex flex-wrap">
+                    {if $popularTechnicalGuide}
+                        {foreach from=$popularTechnicalGuide item=guide}
+                            <a href="{$guide->getSlug()}" class="link-guide__item">{$guide->getTitle()|escape}</a>
+                        {/foreach}
+                    {/if}
+                </div>
+            </div>
+        </section>
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

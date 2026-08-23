@@ -1,0 +1,212 @@
+{include file="layout/head.tpl.html"}
+
+{assign var="is_logged_in" value=!empty($CustomerId)}
+{assign var="is_patient" value=$is_logged_in}
+
+<div class="topbar" data-animate="fade-up">
+  <div class="container topbar__inner">
+    <div class="topbar__links">
+      {if !$is_patient}
+        <a href="/about" class="topbar__link">
+          <i class="fa-regular fa-building"></i>
+          <span>{$messages.clinic_nav_about|default:'Về chúng tôi'}</span>
+        </a>
+        <a href="/contact" class="topbar__link">
+          <i class="fa-regular fa-envelope"></i>
+          <span>{$messages.clinic_nav_contact|default:'Liên hệ'}</span>
+        </a>
+      {else}
+        <a href="/dashboard" class="topbar__link">
+          <i class="fa-solid fa-house-user"></i>
+          <span>{$messages.clinic_dash_greeting|default:'Cổng bệnh nhân'}</span>
+        </a>
+      {/if}
+      <a href="tel:1900xxxx" class="topbar__link topbar__link--phone">
+        <i class="fa-solid fa-phone-volume"></i>
+        <span>{$messages.clinic_hotline_label|default:'Hotline'}: 1900 xxxx</span>
+      </a>
+    </div>
+    <div class="topbar__lang">
+      <a href="?lang=vn" class="lang-switch{if !$lang || $lang == 'vn'} lang-switch--active{/if}"
+         title="{$messages.clinic_lang_vn_title|default:'Tiếng Việt'}"
+         aria-label="Switch to Vietnamese">VN</a>
+      <span class="lang-divider">|</span>
+      <a href="?lang=en" class="lang-switch{if $lang == 'en'} lang-switch--active{/if}"
+         title="{$messages.clinic_lang_en_title|default:'English'}"
+         aria-label="Switch to English">EN</a>
+    </div>
+    <div class="topbar__controls">
+      <div class="topbar__auth">
+        {if $is_logged_in}
+          <div class="topbar__user">
+            <i class="fa-solid fa-user-circle"></i>
+            <span class="topbar__welcome">
+              {$messages.clinic_dash_greeting|default:'Xin chào'},
+              <strong class="topbar__username">{$customerName|default:$messages.clinic_role_patient|default:'Khách hàng'}</strong>
+            </span>
+          </div>
+          <a href="/logout" class="btn-topbar btn-topbar--outline" aria-label="Đăng xuất">
+            <i class="fa-solid fa-sign-out-alt"></i>
+            <span class="btn-topbar__text">{$messages.clinic_logout|default:'Đăng xuất'}</span>
+          </a>
+        {else}
+          <a href="/login" class="btn-topbar" aria-label="Đăng nhập">
+            <i class="fa-solid fa-sign-in-alt"></i>
+            <span class="btn-topbar__text">{$messages.clinic_login|default:'Đăng nhập'}</span>
+          </a>
+          <a href="/register" class="btn-topbar btn-topbar--primary" aria-label="Đăng ký">
+            <i class="fa-solid fa-user-plus"></i>
+            <span class="btn-topbar__text">{$messages.register|default:'Đăng ký'}</span>
+          </a>
+        {/if}
+      </div>
+    </div>
+  </div>
+</div>
+
+<header class="header" id="main-header" data-animate="fade-up">
+  <div class="container header__inner">
+
+    <a href="/" class="header__logo" aria-label="MedicalCare - Trang chủ">
+      <div class="logo-icon">
+        <i class="fa-solid fa-heart-pulse"></i>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">MedicalCare</span>
+        <span class="logo-sub">{$messages.clinic_platform_name|default:'Phòng khám đa khoa'}</span>
+      </div>
+    </a>
+
+    <nav class="header__nav" id="main-nav" role="navigation" aria-label="Main navigation">
+      {if $is_patient}
+        <a href="/dashboard" class="nav-link {if $active_page == 'dashboard'}active{/if}"
+           aria-current="{if $active_page == 'dashboard'}page{/if}">
+          <i class="fa-solid fa-house"></i>
+          <span>{$messages.clinic_dashboard|default:'Tổng quan'}</span>
+        </a>
+        {* Public booking: header guest/patient dùng /appointments để giữ flow cũ, không vào /book trực tiếp. *}
+        <a href="/appointments" class="nav-link {if $active_page == 'appointments'}active{/if}"
+           aria-current="{if $active_page == 'appointments'}page{/if}">
+          <i class="fa-solid fa-calendar-days"></i>
+          <span>{$messages.clinic_appointments|default:'Lịch hẹn'}</span>
+        </a>
+        <a href="/records" class="nav-link {if $active_page == 'records'}active{/if}"
+           aria-current="{if $active_page == 'records'}page{/if}">
+          <i class="fa-solid fa-file-medical"></i>
+          <span>{$messages.clinic_dash_my_records|default:'Hồ sơ bệnh án'}</span>
+        </a>
+        <a href="/prescriptions" class="nav-link {if $active_page == 'prescriptions'}active{/if}"
+           aria-current="{if $active_page == 'prescriptions'}page{/if}">
+          <i class="fa-solid fa-prescription"></i>
+          <span>{$messages.clinic_prescriptions|default:'Đơn thuốc'}</span>
+        </a>
+        <a href="/test-results" class="nav-link {if $active_page == 'test-results'}active{/if}"
+           aria-current="{if $active_page == 'test-results'}page{/if}">
+          <i class="fa-solid fa-vial"></i>
+          <span>{$messages.clinic_dash_my_results|default:'Xét nghiệm'}</span>
+        </a>
+        <a href="/profile" class="nav-link {if $active_page == 'profile'}active{/if}"
+           aria-current="{if $active_page == 'profile'}page{/if}">
+          <i class="fa-solid fa-user"></i>
+          <span>{$messages.clinic_nav_profile|default:'Cá nhân'}</span>
+        </a>
+      {else}
+        <a href="/" class="nav-link {if $active_page == 'home'}active{/if}"
+           aria-current="{if $active_page == 'home'}page{/if}">
+          <i class="fa-solid fa-home"></i>
+          <span>{$messages.clinic_nav_home|default:'Trang chủ'}</span>
+        </a>
+        <a href="/doctors" class="nav-link {if $active_page == 'doctors'}active{/if}"
+           aria-current="{if $active_page == 'doctors'}page{/if}">
+          <i class="fa-solid fa-user-doctor"></i>
+          <span>{$messages.clinic_doctors|default:'Bác sĩ'}</span>
+        </a>
+        <a href="/services" class="nav-link {if $active_page == 'services'}active{/if}"
+           aria-current="{if $active_page == 'services'}page{/if}">
+          <i class="fa-solid fa-stethoscope"></i>
+          <span>{$messages.clinic_nav_services|default:'Dịch vụ'}</span>
+        </a>
+        {* Public booking: khách bấm Đặt lịch sẽ vào trang chọn lịch public. *}
+        <a href="/appointments" class="nav-link {if $active_page == 'appointments'}active{/if}"
+           aria-current="{if $active_page == 'appointments'}page{/if}">
+          <i class="fa-solid fa-calendar-plus"></i>
+          <span>{$messages.clinic_book|default:'Đặt lịch'}</span>
+        </a>
+        <a href="/contact" class="nav-link {if $active_page == 'contact'}active{/if}"
+           aria-current="{if $active_page == 'contact'}page{/if}">
+          <i class="fa-solid fa-phone"></i>
+          <span>{$messages.clinic_nav_contact|default:'Liên hệ'}</span>
+        </a>
+      {/if}
+    </nav>
+
+    <div class="header__actions">
+      {* Public booking CTA: dùng /appointments thay vì /book để khách không bị yêu cầu login sớm. *}
+      <a href="/appointments" class="btn-book" aria-label="{$messages.clinic_book_now|default:'Đặt lịch ngay'}">
+        <i class="fa-solid fa-calendar-check"></i>
+        <span>{$messages.clinic_book_now|default:'Đặt lịch ngay'}</span>
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false" aria-controls="mobile-nav">
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+    </div>
+
+  </div>
+</header>
+
+<div class="mobile-nav-overlay" id="mobile-overlay" aria-hidden="true"></div>
+<nav class="mobile-nav" id="mobile-nav" role="navigation" aria-label="Mobile navigation">
+  <div class="mobile-nav__header">
+    <span class="logo-name">MedicalCare</span>
+    <button class="mobile-nav__close" id="mobile-close" aria-label="Close menu">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <div class="mobile-nav__links">
+    {if $is_patient}
+      <a href="/dashboard" class="mobile-nav__link">
+        <i class="fa-solid fa-house"></i>
+        <span>{$messages.clinic_dashboard|default:'Tổng quan'}</span>
+      </a>
+      {* Mobile booking/history link giữ flow /appointments. *}
+      <a href="/appointments" class="mobile-nav__link">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>{$messages.clinic_apt_my_appointments|default:'Lịch hẹn của tôi'}</span>
+      </a>
+      <a href="/records" class="mobile-nav__link">
+        <i class="fa-solid fa-file-medical"></i>
+        <span>{$messages.clinic_dash_my_records|default:'Hồ sơ khám bệnh'}</span>
+      </a>
+      <a href="/profile" class="mobile-nav__link">
+        <i class="fa-solid fa-user"></i>
+        <span>{$messages.clinic_nav_profile|default:'Thông tin cá nhân'}</span>
+      </a>
+    {else}
+      <a href="/" class="mobile-nav__link">
+        <i class="fa-solid fa-home"></i>
+        <span>{$messages.clinic_nav_home|default:'Trang chủ'}</span>
+      </a>
+      <a href="/doctors" class="mobile-nav__link">
+        <i class="fa-solid fa-user-doctor"></i>
+        <span>{$messages.clinic_doctors|default:'Bác sĩ'}</span>
+      </a>
+      <a href="/services" class="mobile-nav__link">
+        <i class="fa-solid fa-stethoscope"></i>
+        <span>{$messages.clinic_nav_services|default:'Dịch vụ'}</span>
+      </a>
+      <a href="/contact" class="mobile-nav__link">
+        <i class="fa-solid fa-phone"></i>
+        <span>{$messages.clinic_nav_contact|default:'Liên hệ'}</span>
+      </a>
+    {/if}
+    {* Mobile CTA cũng đi /appointments cho khách. *}
+    <a href="/appointments" class="mobile-nav__cta">
+      <i class="fa-solid fa-calendar-check"></i>
+      <span>{$messages.clinic_book_now|default:'Đặt lịch ngay'}</span>
+    </a>
+  </div>
+</nav>
+
+<main class="main-content">

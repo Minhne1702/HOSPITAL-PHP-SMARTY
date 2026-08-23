@@ -1,0 +1,268 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+
+    {include file='header.tpl.html' title='header'}
+
+    <main id="intro-content" class="container-f flex flex-col center-hor">
+        <section class="container-f slide-container">
+
+            {foreach from=$aboutUsBanner item=banner}
+
+            {assign var=avatar value=$uploads->getObject($banner->getAvatar())}
+            {if $avatar && $avatar->getPath() && $avatar->getUrlO()}
+            <div>
+                <img src="{$avatar->getPath()}/{$avatar->getUrlO()}" alt="{$banner->getName()|default:''}">
+            </div>
+            {/if}
+
+            {foreach from=$banner->getFileImages($uploads) item=img}
+            {if $img && $img->getPath() && $img->getUrlO()}
+            <div>
+                <img src="{$img->getPath()}/{$img->getUrlO()}" alt="{$banner->getName()|default:''}">
+            </div>
+            {/if}
+            {/foreach}
+
+            {/foreach}
+        </section>
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+        {$aboutUsStatic->getDetail()|default:''}
+        <!-- <section class="container-f container-padding">
+            <div class="container-l flex flex-col flex-wrap about-timeline">
+                <h1 class="text-header-size text-center">Câu chuyện của chúng tôi</h1>
+                <div class="flex flex-wrap about-timeline__content">
+                    <div class="timeline-left flex">
+                        <img src="/{$templatePath}/{$userTemplate}/img/icon/intro-timeline.png" alt="">
+                        <div class="timeline-item__content flex flex-col">
+                            <h4>Tầm nhìn</h4>
+                            <p>
+                                Digitust hướng đến trở thành đơn vị hàng đầu trong lĩnh vực
+                                bảo mật và chứng thực số tại Việt Nam.
+                            </p>
+                            <h4>2007 – 2026</h4>
+                            <p>
+                                Giai đoạn hình thành và phát triển nền tảng, mở rộng thị
+                                trường trong và ngoài nước.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="timeline-right flex flex-col">
+                        <h4>Digitrust hôm nay</h4>
+                        <p>
+                            Digitrust Vietnam được thành lập với sứ mệnh kiến tạo niềm tin số cho doanh nghiệp Việt
+                            trong kỷ
+                            nguyên chuyển đổi số mạnh mẽ. Ngay từ những ngày đầu, Digitrust đã xác định bảo mật thông
+                            tin và
+                            chứng thực số không chỉ là một dịch vụ kỹ thuật, mà còn là nền tảng cốt lõi giúp doanh
+                            nghiệp
+                            xây dựng uy tín, bảo vệ thương hiệu và phát triển bền vững trong môi trường số.
+                        </p>
+                        <p>
+                            Trải qua nhiều năm hình thành và phát triển, Digitrust từng bước khẳng định vị thế của mình
+                            thông qua việc cung cấp các giải pháp bảo mật đạt chuẩn quốc tế, đáp ứng nhu cầu ngày càng
+                            cao
+                            của doanh nghiệp trong và ngoài nước. Từ những dự án ban đầu, Digitrust không ngừng mở rộng
+                            năng
+                            lực, hoàn thiện quy trình và nâng cao chất lượng dịch vụ để mang đến trải nghiệm tốt nhất
+                            cho
+                            khách hàng.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="container-f container-padding bg-primary">
+            <div class="container-l flex flex-col partner-certifications__container">
+                <h2 class=" text-center text-color-white">Chứng nhận năng lực</h2>
+                <div class="flex flex-wrap partner-certifications">
+                    <div class="partner-item">
+                        <img src="/{$templatePath}/{$userTemplate}/img/partner/digicert.png" alt="">
+                    </div>
+                    <div class="partner-item">
+                        <img src="/{$templatePath}/{$userTemplate}/img/partner/geotrust.png" alt="">
+                    </div>
+                    <div class="partner-item">
+                        <img src="/{$templatePath}/{$userTemplate}/img/partner/thawte.png" alt="">
+                    </div>
+                    <div class="partner-item">
+                        <img src="/{$templatePath}/{$userTemplate}/img/partner/rapidssl.png" alt="">
+                    </div>
+                </div>
+                </divc>
+        </section>
+        <section class="container-f container-padding">
+            <div class="container-l flex flex-wrap core-values">
+                <div class="core-left flex ">
+                    <img src="/{$templatePath}/{$userTemplate}/img/icon/shield-lock.png" alt="">
+                    <div class="core-left__content flex flex-col">
+                        <div class="core-item">
+                            <h4>Bảo mật</h4>
+                            <p>Cam kết bảo vệ dữ liệu khách hàng và hệ thống doanh nghiệp.</p>
+                        </div>
+
+                        <div class="core-item">
+                            <h4>Tốc độ</h4>
+                            <p>Triển khai nhanh chóng, tối ưu hiệu quả vận hành.</p>
+                        </div>
+
+                        <div class="core-item">
+                            <h4>Tận tâm</h4>
+                            <p>Đồng hành cùng khách hàng trong suốt quá trình sử dụng.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="core-right flex flex-col">
+                    <div class="core-progress">
+                        <span>Nhân sự</span>
+                        <div class="progress-bar" data-percent="75"></div>
+                    </div>
+
+                    <div class="core-progress">
+                        <span>Tốc độ</span>
+                        <div class="progress-bar" data-percent="50"></div>
+                    </div>
+
+                    <div class="core-progress">
+                        <span>Bảo mật</span>
+                        <div class="progress-bar" data-percent="65"></div>
+                    </div>
+
+                    <div class="core-progress">
+                        <span>Tận tâm</span>
+                        <div class="progress-bar" data-percent="80"></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+        <section class="container-f container-padding bg-blue-white">
+            <div class="container-l flex flex-wrap value-cards__container center-hor">
+
+                <div class="value-card flex flex-col bg-white center-ver">
+                    <div class="value-icon bg-blue-white">
+                        <img src="/{$templatePath}/{$userTemplate}/img/icon/help-lock.png" alt="">
+                    </div>
+                    <h4 class="text-center">Bảo mật</h4>
+                    <p class="text-center">Digitrust Vietnam cam kết đồng hành lâu dài cùng khách hàng bằng sự tận tâm
+                        và chuyên nghiệp. Đội
+                        ngũ chuyên gia luôn sẵn sàng tư vấn.</p>
+                </div>
+
+                <div class="value-card flex flex-col bg-white center-ver">
+                    <div class="value-icon bg-blue-white">
+                        <img src="/{$templatePath}/{$userTemplate}/img/icon/help-rocket.png" alt="">
+                    </div>
+                    <h4 class="text-center">Tốc độ</h4>
+                    <p class="text-center">Digitrust tối ưu quy trình và ứng dụng công nghệ hiện đại để triển khai nhanh
+                        chóng, giúp doanh
+                        nghiệp vận hành ổn định và hạn chế gián đoạn hệ thống.</p>
+                </div>
+
+                <div class="value-card flex flex-col bg-white center-ver">
+                    <div class="value-icon bg-blue-white">
+                        <img src="/{$templatePath}/{$userTemplate}/img/icon/handshake.png" alt="">
+                    </div>
+                    <h4 class="text-center">Tận tâm</h4>
+                    <p class="text-center">Đội ngũ Digitrust luôn chủ động hỗ trợ, tư vấn rõ ràng và đồng hành lâu dài,
+                        mang đến sự an tâm
+                        trong suốt quá trình sử dụng dịch vụ.</p>
+                </div>
+
+            </div>
+        </section>
+        <section class="container-f container-padding bg-primary">
+            <div class="container-l flex flex-col center-hor about-stats__container">
+                <h2 class="text-color-white text-header-size text-center">Con số biết nói</h2>
+                <div class=" flex flex-wrap about-stats">
+                    <div class="stat-item flex flex-col center-ver">
+                        <h3 class="text-color-white">10+</h3>
+                        <p class="text-color-white">Năm kinh nghiệm</p>
+                    </div>
+
+                    <div class="stat-item flex flex-col center-ver">
+                        <h3 class="text-color-white">1000+</h3>
+                        <p class="text-color-white">Khách hàng doanh nghiệp</p>
+                    </div>
+
+                    <div class="stat-item flex flex-col center-ver">
+                        <h3 class="text-color-white">5000+</h3>
+                        <p class="text-color-white">Chứng chỉ đã cấp</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <section class="container-l flex flex-col why-us__container gap-30px bg-white custom-item__low">
+            <h2>Tại sao nên chọn Digitrust?</h2>
+            <div class="flex flex-wrap gap-20px why-us__content">
+                <div class="flex flex-col gap-10px col-3">
+                    <strong class="flex center-ver gap-10px"><span>•</span> Cam kết giá thấp nhất</strong>
+                    <p>Chúng tôi cung cấp chứng chỉ SSL với mức giá cạnh tranh nhờ nhập số lượng lớn và làm việc
+                        trực tiếp với các nhà cung cấp. Nếu bạn tìm thấy mức giá thấp hơn, chúng tôi sẵn sàng khớp
+                        giá cho bạn.</p>
+                </div>
+                <div class="flex flex-col gap-10px col-3">
+                    <strong class="flex center-ver gap-10px"><span>•</span> Hỗ trợ chuyên gia 24/7</strong>
+                    <p>Đội ngũ chuyên gia SSL của chúng tôi luôn sẵn sàng hỗ trợ qua live chat, email và điện thoại,
+                        giúp bạn triển khai bảo mật nhanh chóng và hiệu quả.</p>
+                </div>
+                <div class="flex flex-col gap-10px col-3">
+                    <strong class="flex center-ver gap-10px"><span>•</span> Hoàn tiền trong 30 ngày</strong>
+                    <p>Nếu không hài lòng với dịch vụ, bạn có thể yêu cầu hoàn tiền đầy đủ trong vòng 30 ngày. Sự an
+                        tâm và bảo mật của khách hàng luôn là ưu tiên hàng đầu.</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap center-ver center-hor gap-30px logo-partner">
+                <span>TRUSTED BY</span>
+                <img src="/templates/digitrust/img/logo/sacombank.png" alt="">
+                <img src="/templates/digitrust/img/logo/eximbank.png" alt="">
+                <img src="/templates/digitrust/img/logo/aeon.png" alt="">
+            </div>
+        </section> -->
+
+        <!-- <section class="container-f flex flex-col  bg-white ">
+            <div class="container-l flex flex-col why-us__container custom-item__low gap-30px ">
+                <h2 class="text-center">Tại sao nên chọn Digitrust?</h2>
+                <div class="flex flex-wrap gap-20px why-us__content center-hor">
+                    <div class=" col-3 why-us__item flex flex-col gap-10px">
+                        <strong class="flex center-ver gap-10px">Cam kết giá thấp nhất</strong>
+                        <p>Chúng tôi cung cấp chứng chỉ SSL với mức giá cạnh tranh nhờ nhập số lượng lớn và làm việc
+                            trực tiếp với các nhà cung cấp. Nếu bạn tìm thấy mức giá thấp hơn, chúng tôi sẵn sàng khớp
+                            giá cho bạn.</p>
+                    </div>
+                    <div class=" col-3 why-us__item flex flex-col gap-10px">
+                        <strong class="flex center-ver gap-10px">Hỗ trợ chuyên gia 24/7</strong>
+                        <p>Đội ngũ chuyên gia SSL của chúng tôi luôn sẵn sàng hỗ trợ qua live chat, email và điện thoại,
+                            giúp bạn triển khai bảo mật nhanh chóng và hiệu quả.</p>
+                    </div>
+                    <div class=" col-3 why-us__item flex flex-col gap-10px">
+                        <strong class="flex center-ver gap-10px">Hoàn tiền trong 30 ngày</strong>
+                        <p>Nếu không hài lòng với dịch vụ, bạn có thể yêu cầu hoàn tiền đầy đủ trong vòng 30 ngày. Sự an
+                            tâm và bảo mật của khách hàng luôn là ưu tiên hàng đầu.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="container-f flex flex-col center-ver gap-30px logo-partner">
+                <span>TRUSTED BY</span>
+                <div class=" container-l logo-partner__container">
+                    <div class="logo-partner__img">
+                        <img src="/templates/digitrust/img/logo/sacombank.png" alt="">
+                    </div>
+                </div>
+            </div>
+        </section> -->
+
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

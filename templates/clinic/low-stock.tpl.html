@@ -1,0 +1,27 @@
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_low_stock_page_title}" active_page="low-stock"}
+<div class="page-toolbar">
+  <div class="page-toolbar__left"><h2 class="page-title"><i class="fa-solid fa-triangle-exclamation"></i> {$messages.clinic_low_stock_title}</h2><p class="page-subtitle">{$messages.clinic_low_stock_subtitle}</p></div>
+  <div class="page-toolbar__right">{if $can_edit|default:0}<a href="/stock-in" class="btn-admin-primary"><i class="fa-solid fa-truck-ramp-box"></i> {$messages.clinic_low_stock_stock_in_btn}</a>{/if}</div>
+</div>
+<div class="admin-card"><div class="admin-card__body p-0">
+  <table class="admin-table">
+    <thead><tr><th>{$messages.clinic_low_stock_drug_name}</th><th>{$messages.clinic_low_stock_category}</th><th>{$messages.clinic_low_stock_current_stock}</th><th>{$messages.clinic_low_stock_min_level}</th><th>{$messages.clinic_low_stock_needed}</th><th>{$messages.clinic_low_stock_actions}</th></tr></thead>
+    <tbody>
+      {foreach from=$low_stock_drugs item=drug}
+      <tr>
+        <td><strong>{$drug.name}</strong><br><small class="text-muted">{$drug.active_ingredient|default:'—'}</small></td>
+        <td>{$drug.category_name|default:'—'}</td>
+        <td>
+          {if $drug.stock_qty <= 0}<span class="badge badge--danger">{$messages.clinic_low_stock_out_of_stock}</span>
+          {else}<span class="badge badge--warning">{$drug.stock_qty} {$drug.unit}</span>{/if}
+        </td>
+        <td>{$drug.min_qty} {$drug.unit}</td>
+        <td><strong class="text-danger">{$drug.min_qty - $drug.stock_qty} {$drug.unit}</strong></td>
+        <td>{if $can_edit|default:0}<a href="/stock-in?drug_id={$drug._id}" class="btn-admin-primary" style="font-size:12px;padding:.35rem .75rem"><i class="fa-solid fa-plus"></i> {$messages.clinic_low_stock_import_btn}</a>{/if}</td>
+      </tr>
+      {foreachelse}<tr><td colspan="6" class="table-empty">{$messages.clinic_low_stock_all_good}</td></tr>
+      {/foreach}
+    </tbody>
+  </table>
+</div></div>
+{include file="layout/footer.tpl.html"}

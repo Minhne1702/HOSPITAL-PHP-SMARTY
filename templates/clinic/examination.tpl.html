@@ -1,0 +1,687 @@
+﻿{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_examination_exam}" active_page="examination"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-notes-medical"></i> {$messages.clinic_examination_exam}</h2>
+    {if $patient}<p class="page-subtitle">{$messages.clinic_examination_patient}: <strong>{$patient.full_name}</strong> — #{$patient.patient_code}</p>{/if}
+  </div>
+  <div class="page-toolbar__right">
+    <a href="/queue" class="btn-admin-ghost"><i class="fa-solid fa-arrow-left"></i> {$messages.clinic_examination_queue}</a>
+  </div>
+</div>
+
+{if $success_message}<div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message}</div>{/if}
+{if $error_message}<div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message}</div>{/if}
+
+{if $patient}
+<div class="exam-layout">
+
+  <div class="exam-patient-panel">
+    <div class="admin-card">
+      <div class="admin-card__header"><h3><i class="fa-solid fa-hospital-user"></i> {$messages.clinic_examination_patient_info}</h3></div>
+      <div class="admin-card__body">
+        <div style="text-align:center;margin-bottom:1rem">
+          <div class="table-avatar" style="width:60px;height:60px;font-size:22px;margin:0 auto .5rem">{$patient.full_name|truncate:1:""}</div>
+          <strong style="font-size:15px">{$patient.full_name}</strong>
+          <p class="text-muted" style="font-size:12px">#{$patient.patient_code}</p>
+        </div>
+        <div class="emr-section"><label>{$messages.clinic_examination_birthday}</label><p>{$patient.birthday|date_format:"%d/%m/%Y"|default:'—'}</p></div>
+        <div class="emr-section"><label>{$messages.clinic_examination_gender}</label><p>{if $patient.gender=='male'}{$messages.clinic_examination_gender_male}{elseif $patient.gender=='female'}{$messages.clinic_examination_gender_female}{else}—{/if}</p></div>
+        <div class="emr-section"><label>{$messages.clinic_examination_blood_type}</label><p>{$patient.blood_type|default:'—'}</p></div>
+        <div class="emr-section"><label>{$messages.clinic_examination_bhyt}</label><p>{$patient.bhyt_code|default:$messages.clinic_examination_bhyt_none}</p></div>
+        
+        {if $patient.drug_allergies}
+        <div class="emr-section" style="background:#fef2f2;padding:.75rem;border-radius:8px;border-left:3px solid var(--admin-danger)">
+          <label style="color:var(--admin-danger)"><i class="fa-solid fa-triangle-exclamation"></i> {$messages.clinic_examination_drug_allergy}</label>
+          <p style="color:#991b1b;font-weight:500">{$patient.drug_allergies}</p>
+        </div>
+        {/if}
+        
+        {if $patient.medical_history}
+        <div class="emr-section"><label>{$messages.clinic_examination_medical_history}</label><p style="font-size:13px">{$patient.medical_history}</p></div>
+        {/if}
+      </div>
+    </div>
+
+    <div class="admin-card" style="margin-top:1rem">
+      <div class="admin-card__header"><h3><i class="fa-solid fa-clock-rotate-left"></i> {$messages.clinic_examination_nav_history}</h3></div>
+      <div class="admin-card__body p-0">
+        {foreach from=$recent_records item=rec}
+        <div class="record-item">
+          <div class="record-item__icon"><i class="fa-solid fa-notes-medical"></i></div>
+          <div class="record-item__info">
+            <strong style="font-size:13px">{$rec.diagnosis|default:'—'|truncate:30:'...'}</strong>
+            <p>{$rec.date|date_format:"%d/%m/%Y"} · {$rec.doctor_name}</p>
+          </div>
+          <a href="/records?id={$rec._id}" class="action-btn" title="{$messages.clinic_examination_view_details}"><i class="fa-solid fa-eye"></i></a>
+        </div>
+        {foreachelse}
+        <div class="table-empty">{$messages.clinic_examination_no_exam_history}</div>
+        {/foreach}
+      </div>
+    </div>
+  </div>
+  <div class="exam-form-area">
+    {if $can_edit|default:1}
+    <form action="" method="POST" id="examForm">
+      <input type="hidden" name="role" value="doctor">
+      <input type="hidden" name="page" value="examination">
+      <input type="hidden" name="action" value="save">
+      <input type="hidden" name="patient_id" value="{$patient.id}">
+      <input type="hidden" name="queue_id" value="{$queue_id|default:''}">
+      <input type="hidden" name="appointment_id" value="{$appointment_id|default:''}">
+
+      <div class="admin-card mb-1">
+        <div class="admin-card__header"><h3><i class="fa-solid fa-heart-pulse"></i> {$messages.clinic_examination_vitals}</h3></div>
+        <div class="admin-card__body">
+          <div class="vitals-grid">
+            <div class="form-group"><label>{$messages.clinic_examination_blood_pressure}</label><input type="text" name="blood_pressure" placeholder="VD: 120/80" value="{$exam.blood_pressure|default:''}"></div>
+            <div class="form-group"><label>{$messages.clinic_examination_pulse}</label><input type="number" name="pulse" placeholder="VD: 72" value="{$exam.pulse|default:''}"></div>
+            <div class="form-group"><label>{$messages.clinic_examination_temperature}</label><input type="number" name="temperature" step="0.1" placeholder="VD: 36.5" value="{$exam.temperature|default:''}"></div>
+            <div class="form-group"><label>{$messages.clinic_examination_spo2}</label><input type="number" name="spo2" placeholder="VD: 98" value="{$exam.spo2|default:''}"></div>
+            <div class="form-group"><label>{$messages.clinic_examination_weight}</label><input type="number" name="weight" placeholder="" value="{$patient.weight|default:''}"></div>
+            <div class="form-group"><label>{$messages.clinic_examination_respiration}</label><input type="number" name="respiration" placeholder="VD: 16" value="{$exam.respiration|default:''}"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card mb-1">
+        <div class="admin-card__header"><h3><i class="fa-solid fa-virus"></i> {$messages.clinic_examination_symptoms_diagnosis}</h3></div>
+        <div class="admin-card__body">
+          <div class="form-group">
+            <label>{$messages.clinic_examination_exam_reason} <span class="required">*</span></label>
+            <textarea name="symptoms" rows="3" required placeholder="{$messages.clinic_examination_symptoms_placeholder}">{$exam.symptoms|default:$queue_symptoms|default:''}</textarea>
+          </div>
+          <div class="form-group">
+            <label>{$messages.clinic_examination_clinical_exam}</label>
+            <textarea name="clinical_exam" rows="3" placeholder="{$messages.clinic_examination_clinical_exam_ph}">{$exam.clinical_exam|default:''}</textarea>
+          </div>
+          
+          <div class="form-group">
+            <label>{$messages.clinic_examination_diagnosis_primary} <span class="required">*</span></label>
+            <p class="text-muted" style="font-size:11px;margin:0 0 6px"><i class="fa-solid fa-circle-info"></i> Gõ tên bệnh và chọn từ danh sách. Có thể chọn nhiều bệnh.</p>
+            
+            <div id="diseaseChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:28px">
+            </div>
+            
+            <div style="position:relative">
+              <input type="text" id="diagInput" placeholder="{$messages.clinic_examination_disease_search_ph}" autocomplete="off"
+                style="width:100%;padding:10px 14px;border:2px solid #0891b2;border-radius:8px;font-size:14px;outline:none">
+              <div id="diagSuggestions" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:999;background:#fff;border:1px solid #0891b2;border-radius:6px;max-height:240px;overflow-y:auto;box-shadow:0 6px 16px rgba(0,0,0,.15);margin-top:2px"></div>
+            </div>
+            <input type="hidden" name="diagnosis_primary" id="diagnosisPrimaryHidden" value="{$exam.diagnosis_primary|default:''}">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>{$messages.clinic_examination_icd10_label}</label>
+              <input type="text" name="icd_code" placeholder="VD: J06.9" value="{$exam.icd_code|default:''}" id="icdInput" readonly style="background:#f8fafc">
+            </div>
+            <div class="form-group">
+              <label>{$messages.clinic_examination_differential_diagnosis}</label>
+              <input type="text" name="diagnosis_secondary" placeholder="{$messages.clinic_examination_differential_diagnosis_ph}" value="{$exam.diagnosis_secondary|default:''}">
+            </div>
+          </div>
+
+          <div id="drugSuggestionPanel" style="display:none;margin-top:.75rem;border:1px solid #bae6fd;border-radius:10px;overflow:hidden">
+            <div style="background:#0891b2;padding:10px 16px;display:flex;align-items:center;justify-content:space-between">
+              <span style="color:#fff;font-size:13px;font-weight:600">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Gợi ý thuốc theo bệnh đã chọn
+              </span>
+              <button type="button" onclick="document.getElementById('drugSuggestionPanel').style.display='none'"
+                style="background:none;border:none;cursor:pointer;color:#fff;font-size:18px;line-height:1">&times;</button>
+            </div>
+            <div id="drugSuggestionBody" style="background:#f0f9ff;padding:12px 16px">
+              <p id="noSuggestionMsg" style="display:none;font-size:13px;color:#64748b;margin:0">
+                {$messages.clinic_examination_no_drug_mapping}
+              </p>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>{$messages.clinic_examination_doctor_note}</label>
+            <textarea name="doctor_note" rows="2" placeholder="{$messages.clinic_examination_doctor_note_ph}">{$exam.doctor_note|default:''}</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="admin-card mb-1">
+        <div class="admin-card__header">
+          <h3><i class="fa-solid fa-prescription"></i> {$messages.clinic_examination_prescribe_drugs}</h3>
+          <button type="button" class="btn-admin-secondary" onclick="addDrugRow()"><i class="fa-solid fa-plus"></i> {$messages.clinic_examination_add_drug}</button>
+        </div>
+        <div class="admin-card__body">
+          <div class="table-responsive">
+            <table class="admin-table" id="drugTable" style="min-width:950px">
+              <thead><tr>
+                <th style="min-width:140px">{$messages.clinic_examination_drug_name}</th>
+                <th style="width:75px">Hàm lượng</th>
+                <th style="width:65px">Đơn vị</th>
+                <th style="width:75px">Liều dùng</th>
+                <th style="width:130px">Cách dùng</th>
+                <th style="width:55px">Ngày</th>
+                <th style="width:65px">Số lượng</th>
+                <th style="width:40px"></th>
+              </tr></thead>
+              <tbody id="drugRows">
+                {if $exam.prescription_drugs}
+                  {foreach from=$exam.prescription_drugs item=drug}
+                  <tr>
+                    <td><input type="text" name="drug_name[]" value="{$drug.name}" placeholder="{$messages.clinic_examination_drug_name_ph}" class="drug-input" required></td>
+                    <td><input type="text" name="drug_concentration[]" value="{$drug.concentration}" placeholder="500mg" class="drug-conc"></td>
+                    <td><select name="drug_unit[]" class="drug-unit-select"><option value="vien" {if $drug.unit=='vien'}selected{/if}>Viên</option><option value="chai" {if $drug.unit=='chai'}selected{/if}>Chai</option><option value="ong" {if $drug.unit=='ong'}selected{/if}>Ống</option><option value="goi" {if $drug.unit=='goi'}selected{/if}>Gói</option><option value="hop" {if $drug.unit=='hop'}selected{/if}>Hộp</option><option value="binh" {if $drug.unit=='binh'}selected{/if}>Bình</option><option value="tuyp" {if $drug.unit=='tuyp'}selected{/if}>Tuýp</option><option value="lo" {if $drug.unit=='lo'}selected{/if}>Lọ</option></select></td>
+                    <td><input type="text" name="drug_dosage[]" value="{$drug.dosage}" placeholder="1 viên" class="drug-dosage"></td>
+                    <td>
+                      <label style="font-size:11px;display:flex;align-items:center;gap:2px"><input type="checkbox" class="drug-usage" value="Sáng" {if $drug.instruction|strstr:'Sáng'}checked{/if}>S</label>
+                      <label style="font-size:11px;display:flex;align-items:center;gap:2px"><input type="checkbox" class="drug-usage" value="Trưa" {if $drug.instruction|strstr:'Trưa'}checked{/if}>T</label>
+                      <label style="font-size:11px;display:flex;align-items:center;gap:2px"><input type="checkbox" class="drug-usage" value="Chiều" {if $drug.instruction|strstr:'Chiều'}checked{/if}>C</label>
+                      <label style="font-size:11px;display:flex;align-items:center;gap:2px"><input type="checkbox" class="drug-usage" value="Tối" {if $drug.instruction|strstr:'Tối'}checked{/if}>Tối</label>
+                      <input type="hidden" name="drug_instruction[]" value="{$drug.instruction}" class="drug-instruction-hidden">
+                    </td>
+                    <td><input type="number" name="drug_days[]" value="{$drug.days}" placeholder="7" min="1" class="drug-days"></td>
+                    <td><input type="number" name="drug_qty[]" value="{$drug.qty}" class="drug-qty" readonly style="background:#f0fdf4;font-weight:700;color:#15803d"></td>
+                    <td><button type="button" class="action-btn action-btn--danger" onclick="this.closest('tr').remove()"><i class="fa-solid fa-trash"></i></button></td>
+                  </tr>
+                  {/foreach}
+                {else}
+                  <tr id="emptyDrugRow"><td colspan="8" class="table-empty">{$messages.clinic_examination_no_drugs_msg}</td></tr>
+                {/if}
+              </tbody>
+            </table>
+          </div>
+          <div class="form-group" style="margin-top:1rem">
+            <label>{$messages.clinic_examination_followup_note}</label>
+            <textarea name="prescription_note" rows="2" placeholder="{$messages.clinic_examination_followup_note_ph}">{$exam.prescription_note|default:''}</textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card mb-1">
+        <div class="admin-card__header">
+          <h3><i class="fa-solid fa-flask"></i> {$messages.clinic_examination_lab_orders}</h3>
+          <button type="button" class="btn-admin-secondary" onclick="addLabRow()"><i class="fa-solid fa-plus"></i> {$messages.clinic_examination_add}</button>
+        </div>
+        <div class="admin-card__body">
+          <div id="labRows" style="display: flex; flex-direction: column; gap: 10px;">
+            {if $exam.lab_orders}
+              {foreach from=$exam.lab_orders item=lab}
+              <div class="lab-row" style="display: flex; gap: 10px; align-items: center;">
+                <input type="text" name="lab_name[]" value="{$lab.name}" placeholder="{$messages.clinic_examination_lab_name_ph}" style="flex:1" class="form-control">
+                <input type="text" name="lab_note[]" value="{$lab.note}" placeholder="{$messages.clinic_examination_lab_note_ph}" style="flex:1" class="form-control">
+                <button type="button" class="action-btn action-btn--danger" onclick="this.closest('.lab-row').remove()"><i class="fa-solid fa-trash"></i></button>
+              </div>
+              {/foreach}
+            {else}
+              <p class="text-muted" style="font-size:13px" id="emptyLabMsg">{$messages.clinic_examination_no_lab_orders}</p>
+            {/if}
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <div class="admin-card__body" style="display:flex;gap:1rem;justify-content:flex-end;flex-wrap:wrap; background-color: #f8fafc;">
+          <button type="submit" name="exam_status" value="draft" class="btn-admin-secondary">
+            <i class="fa-regular fa-floppy-disk"></i> {$messages.clinic_examination_save_draft}
+          </button>
+          
+          <button type="submit" name="exam_status" value="completed" class="btn-admin-primary">
+            <i class="fa-solid fa-check-double"></i> {$messages.clinic_examination_complete_exam_btn}
+          </button>
+        </div>
+      </div>
+
+    </form>
+    {else}
+    <div class="admin-card">
+      <div class="admin-card__body">
+        <p class="text-muted" style="margin:0">Bạn chỉ có quyền xem hồ sơ khám này, không thể chỉnh sửa.</p>
+      </div>
+    </div>
+    {/if}
+  </div>
+</div>
+
+{else}
+<div class="empty-state admin-card" style="padding:4rem; text-align: center;">
+  <div style="font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem;"><i class="fa-solid fa-user-doctor"></i></div>
+  <h3>{$messages.clinic_examination_no_patient}</h3>
+  <p class="text-muted">{$messages.clinic_examination_no_patient_desc}</p>
+  <a href="/queue" class="btn-admin-primary" style="margin-top:1.5rem; display: inline-block;"><i class="fa-solid fa-list-ol"></i> {$messages.clinic_examination_view_queue}</a>
+</div>
+{/if}
+
+{include file="layout/footer.tpl.html"}
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+var selectedDiseases = {}; // { id: { name, icd, drugs } }
+var _diagTimer;
+
+const diagInput = document.getElementById('diagInput');
+const diagSugg  = document.getElementById('diagSuggestions');
+const examForm  = document.getElementById('examForm');
+const diseaseChips = document.getElementById('diseaseChips');
+const drugSuggestionPanel = document.getElementById('drugSuggestionPanel');
+const drugSuggestionBody  = document.getElementById('drugSuggestionBody');
+const noSuggestionMsg     = document.getElementById('noSuggestionMsg');
+
+// ── Disease autocomplete ──────────────────────────────────────────────────────
+if (diagInput) {
+  diagInput.addEventListener('input', function() {
+    clearTimeout(_diagTimer);
+    var q = this.value.trim();
+    if (q.length < 2) { diagSugg.style.display = 'none'; return; }
+    _diagTimer = setTimeout(function() {
+      fetch('/ajax.php?op=clinic_search&act=disease&q=' + encodeURIComponent(q), {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(function(r) { return r.json(); })
+        .then(function(resp) {
+          console.log(resp);
+          var data = Array.isArray(resp) ? resp : (resp && resp.success ? (resp.results || []) : []);
+          diagSugg.innerHTML = '';
+          if (!data.length) { diagSugg.style.display = 'none'; return; }
+          data.forEach(function(d) {
+            if (selectedDiseases[d.id]) return;
+            var el = document.createElement('div');
+            var icd = d.icd_code || d.icd || '';
+            el.style.cssText = 'padding:10px 14px;cursor:pointer;font-size:13px;border-bottom:1px solid #f0f0f0;line-height:1.4;display:flex;align-items:center;gap:8px';
+            el.innerHTML = '<span style="background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:4px;font-weight:700;font-size:11px;white-space:nowrap">' + (icd || '—') + '</span>' + d.name;
+            el.onmouseenter = function() { el.style.background = '#f0f9ff'; };
+            el.onmouseleave = function() { el.style.background = '#fff'; };
+            el.onclick = function() { addDiseaseTag(d.id, d.name, icd); };
+            diagSugg.appendChild(el);
+          });
+          diagSugg.style.display = 'block';
+        })
+        .catch(function() { diagSugg.style.display = 'none'; });
+    }, 250);
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('#diagInput') && !e.target.closest('#diagSuggestions')) {
+      diagSugg.style.display = 'none';
+    }
+  });
+}
+
+// ── Multi-disease tags ────────────────────────────────────────────────────────
+function addDiseaseTag(id, name, icd) {
+  id = parseInt(id);
+  if (selectedDiseases[id]) { diagInput.value = ''; diagSugg.style.display = 'none'; return; }
+  selectedDiseases[id] = { name: name, icd: icd };
+  renderDiseaseChips();
+  diagInput.value = '';
+  diagInput.focus();
+  diagSugg.style.display = 'none';
+  updateDiagnosisField();
+  fetchAllDrugSuggestions();
+}
+
+function removeDiseaseTag(id) {
+  delete selectedDiseases[id];
+  renderDiseaseChips();
+  updateDiagnosisField();
+  if (Object.keys(selectedDiseases).length === 0) {
+    drugSuggestionPanel.style.display = 'none';
+  } else {
+    fetchAllDrugSuggestions();
+  }
+}
+
+function renderDiseaseChips() {
+  diseaseChips.innerHTML = '';
+  var keys = Object.keys(selectedDiseases);
+  if (keys.length === 0) return;
+  keys.forEach(function(id) {
+    var d = selectedDiseases[id];
+    var chip = document.createElement('span');
+    chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:20px;font-size:13px;color:#1e40af;font-weight:500';
+    chip.innerHTML = '<span style="background:#dbeafe;color:#1d4ed8;padding:0 5px;border-radius:3px;font-weight:700;font-size:11px">' + (d.icd || '—') + '</span>'
+      + d.name
+      + '<span onclick="removeDiseaseTag(' + id + ')" style="cursor:pointer;font-size:14px;line-height:1;margin-left:2px;color:#94a3b8" title="Xóa">&times;</span>';
+    diseaseChips.appendChild(chip);
+  });
+}
+
+function updateDiagnosisField() {
+  var names = [];
+  var icds = [];
+  Object.keys(selectedDiseases).forEach(function(id) {
+    names.push(selectedDiseases[id].name);
+    if (selectedDiseases[id].icd) icds.push(selectedDiseases[id].icd);
+  });
+  document.getElementById('diagnosisPrimaryHidden').value = names.join('; ');
+  document.getElementById('icdInput').value = icds.join('; ');
+}
+
+// ── Drug suggestions (multi-disease) ──────────────────────────────────────────
+function fetchAllDrugSuggestions() {
+  
+  var ids = Object.keys(selectedDiseases);
+  if (ids.length === 0) { drugSuggestionPanel.style.display = 'none'; return; }
+
+  var params = ids.map(function(id) { return 'disease_ids[]=' + id; }).join('&');
+  fetch('/ajax.php?op=clinic_examination&action=suggest_drugs&' + params, {
+    credentials: 'same-origin',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  })
+    .then(function(r) { return r.json(); })
+    .then(function(resp) {
+      var diseases = Array.isArray(resp) ? resp : (resp && resp.success ? (resp.data || []) : []);
+      // Tương thích nếu backend cũ trả trực tiếp groups/legacy_groups thay vì data theo từng bệnh
+      if ((!diseases || !diseases.length) && resp && resp.success && resp.legacy_groups) {
+        diseases = [{
+          disease_name: 'Bệnh đã chọn',
+          icd_code: '',
+          groups: resp.legacy_groups
+        }];
+      }
+      drugSuggestionPanel.style.display = 'block';
+      drugSuggestionBody.innerHTML = '';
+
+      if (!diseases || !diseases.length) {
+        drugSuggestionBody.appendChild(noSuggestionMsg);
+        noSuggestionMsg.style.display = 'block';
+        return;
+      }
+      noSuggestionMsg.style.display = 'none';
+
+      diseases.forEach(function(disease) {
+        var dBlock = document.createElement('div');
+        dBlock.style.cssText = 'margin-bottom:12px';
+
+        var dHeader = document.createElement('div');
+        dHeader.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 10px;background:#e0f2fe;border-radius:6px;margin-bottom:8px;cursor:pointer';
+        dHeader.innerHTML = '<i class="fa-solid fa-virus-covid" style="color:#0891b2;font-size:13px"></i>'
+          + '<strong style="font-size:13px;color:#0c4a6e">' + disease.disease_name + '</strong>'
+          + (disease.icd_code ? '<span style="background:#0891b2;color:#fff;padding:1px 6px;border-radius:3px;font-size:10px;font-weight:700">' + disease.icd_code + '</span>' : '')
+          + '<i class="fa-solid fa-chevron-down toggle-icon" style="color:#0891b2;font-size:10px"></i>';
+        dHeader.onclick = function() {
+          var body = dBlock.querySelector('.disease-drugs');
+          var icon = dHeader.querySelector('.fa-chevron-down');
+          if (body.style.display === 'none') {
+            body.style.display = 'block';
+            icon.style.transform = 'rotate(0deg)';
+          } else {
+            body.style.display = 'none';
+            icon.style.transform = 'rotate(-90deg)';
+          }
+        };
+
+        var dBody = document.createElement('div');
+        dBody.className = 'disease-drugs';
+        dBody.style.cssText = 'padding:0 4px';
+
+        if (!disease.groups || !disease.groups.length) {
+          dBody.innerHTML = '<p style="font-size:12px;color:#94a3b8;margin:0;font-style:italic">Không có thuốc gợi ý</p>';
+        } else {
+          disease.groups.forEach(function(group) {
+            if (!group.drugs || !group.drugs.length) return;
+            var catHeader = document.createElement('div');
+            catHeader.style.cssText = 'font-size:11px;font-weight:700;color:#0369a1;margin:6px 0 4px;text-transform:uppercase;letter-spacing:.3px;display:flex;align-items:center;gap:4px';
+            catHeader.innerHTML = '<i class="fa-solid fa-capsules" style="font-size:9px"></i>' + group.category;
+
+            var drugRow = document.createElement('div');
+            drugRow.style.cssText = 'display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px';
+
+            group.drugs.forEach(function(drug) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.style.cssText = 'padding:4px 10px;border-radius:16px;border:1px solid #0891b2;background:#fff;color:#0369a1;font-size:11px;cursor:pointer;transition:all .15s;white-space:nowrap';
+              btn.innerHTML = '<i class="fa-solid fa-plus" style="font-size:8px;margin-right:3px"></i><strong>' + drug.name + '</strong>'
+                + (drug.strength ? ' <span style="opacity:.6;font-size:10px">' + drug.strength + '</span>' : '');
+              btn.onmouseenter = function() { btn.style.background = '#0891b2'; btn.style.color = '#fff'; };
+              btn.onmouseleave = function() { btn.style.background = '#fff'; btn.style.color = '#0369a1'; };
+              btn.onclick = function() {
+                addDrugRow(drug.name, drug.strength, drug.unit);
+                btn.style.cssText = 'padding:4px 10px;border-radius:16px;border:1px solid #16a34a;background:#dcfce7;color:#15803d;font-size:11px;cursor:default;white-space:nowrap';
+                btn.innerHTML = '<i class="fa-solid fa-check" style="font-size:8px;margin-right:3px"></i>' + drug.name + ' — Đã thêm';
+                btn.disabled = true;
+              };
+              drugRow.appendChild(btn);
+            });
+
+            dBody.appendChild(catHeader);
+            dBody.appendChild(drugRow);
+          });
+        }
+
+        dBlock.appendChild(dHeader);
+        dBlock.appendChild(dBody);
+        drugSuggestionBody.appendChild(dBlock);
+      });
+    })
+    .catch(function() {});
+}
+
+// ── Add drug row with auto-calc ───────────────────────────────────────────────
+var _drugSearchTimer = {};
+
+function addDrugRow(nameVal, concVal, unitVal) {
+  var emptyRow = document.getElementById('emptyDrugRow');
+  if (emptyRow) emptyRow.remove();
+
+  nameVal  = nameVal || '';
+  concVal  = concVal || '';
+  unitVal  = unitVal || 'vien';
+
+  var unitOptions = '';
+  var units = ['vien','chai','ong','goi','hop','binh','tuyp','lo'];
+  var unitLabels = { vien:'Viên', chai:'Chai', ong:'Ống', goi:'Gói', hop:'Hộp', binh:'Bình', tuyp:'Tuýp', lo:'Lọ' };
+  units.forEach(function(u) {
+    unitOptions += '<option value="' + u + '"' + (unitVal === u ? ' selected' : '') + '>' + (unitLabels[u] || u) + '</option>';
+  });
+
+  var tbody = document.getElementById('drugRows');
+  var tr = document.createElement('tr');
+  var rowId = 'drugrow_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+
+  var safename = nameVal.replace(/"/g, '&quot;');
+  var safeconc = concVal.replace(/"/g, '&quot;');
+
+  tr.setAttribute('data-rowid', rowId);
+  tr.innerHTML = '<td style="position:relative">'
+    + '<input type="text" name="drug_name[]" value="' + safename + '" placeholder="Nhập tên thuốc..." class="drug-input" autocomplete="off" required data-suggest="' + rowId + '">'
+    + '<div class="drug-suggestions" id="' + rowId + '" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:999;background:#fff;border:1px solid #0891b2;border-radius:6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.15);margin-top:2px"></div>'
+    + '</td>'
+    + '<td><input type="text" name="drug_concentration[]" value="' + safeconc + '" placeholder="500mg" class="drug-conc"></td>'
+    + '<td><select name="drug_unit[]" class="drug-unit-select">' + unitOptions + '</select></td>'
+    + '<td><input type="text" name="drug_dosage[]" placeholder="1 viên" class="drug-dosage"></td>'
+    + '<td style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:4px">'
+    + '<label style="font-size:11px;display:flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap"><input type="checkbox" class="drug-usage" value="Sáng">S</label>'
+    + '<label style="font-size:11px;display:flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap"><input type="checkbox" class="drug-usage" value="Trưa">T</label>'
+    + '<label style="font-size:11px;display:flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap"><input type="checkbox" class="drug-usage" value="Chiều">C</label>'
+    + '<label style="font-size:11px;display:flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap"><input type="checkbox" class="drug-usage" value="Tối">Tối</label>'
+    + '<input type="hidden" name="drug_instruction[]" value="" class="drug-instruction-hidden">'
+    + '</td>'
+    + '<td><input type="number" name="drug_days[]" placeholder="7" min="1" value="7" class="drug-days"></td>'
+    + '<td><input type="number" name="drug_qty[]" value="" class="drug-qty" readonly style="background:#f0fdf4;font-weight:700;color:#15803d"></td>'
+    + '<td><button type="button" class="action-btn action-btn--danger" onclick="this.closest(\'tr\').remove()"><i class="fa-solid fa-trash"></i></button></td>';
+
+  tbody.appendChild(tr);
+  bindDrugAutoCalc(tr);
+}
+
+// ── Drug autocomplete via event delegation ─────────────────────────────────────
+document.getElementById('drugRows').addEventListener('input', function(e) {
+  var input = e.target;
+  if (!input.classList.contains('drug-input')) return;
+  var tr = input.closest('tr');
+  if (!tr) return;
+
+  var rowId = tr.getAttribute('data-rowid');
+  if (!rowId) {
+    rowId = 'drugrow_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    tr.setAttribute('data-rowid', rowId);
+    var td = input.parentElement;
+    td.style.position = 'relative';
+    var suggDiv = document.createElement('div');
+    suggDiv.className = 'drug-suggestions';
+    suggDiv.id = rowId;
+    suggDiv.style.cssText = 'display:none;position:absolute;top:100%;left:0;right:0;z-index:999;background:#fff;border:1px solid #0891b2;border-radius:6px;max-height:200px;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.15);margin-top:2px';
+    td.appendChild(suggDiv);
+    input.setAttribute('data-suggest', rowId);
+  }
+
+  var suggestionsDiv = document.getElementById(rowId);
+  if (!suggestionsDiv) return;
+
+  clearTimeout(_drugSearchTimer[rowId]);
+  var q = input.value.trim();
+  if (q.length < 2) { suggestionsDiv.style.display = 'none'; return; }
+
+  _drugSearchTimer[rowId] = setTimeout(function() {
+    fetch('/ajax.php?op=clinic_search&act=drug&q=' + encodeURIComponent(q), {
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+      .then(function(r) { return r.json(); })
+      .then(function(resp) {
+        var data = Array.isArray(resp) ? resp : (resp && resp.success ? (resp.results || []) : []);
+        suggestionsDiv.innerHTML = '';
+        if (!data.length) { suggestionsDiv.style.display = 'none'; return; }
+        data.forEach(function(d) {
+          var el = document.createElement('div');
+          el.style.cssText = 'padding:8px 12px;cursor:pointer;font-size:12px;border-bottom:1px solid #f0f0f0;line-height:1.4;display:flex;align-items:center;gap:8px';
+          el.innerHTML = '<strong>' + d.name + '</strong>'
+            + (d.strength ? '<span style="opacity:.5;font-size:11px">' + d.strength + '</span>' : '')
+            + '<span style="margin-left:auto;font-size:10px;color:#94a3b8;text-transform:uppercase">' + (d.unit || '') + '</span>';
+          el.onmouseenter = function() { el.style.background = '#f0f9ff'; };
+          el.onmouseleave = function() { el.style.background = '#fff'; };
+          el.onclick = function() {
+            input.value = d.name;
+            var concInput = tr.querySelector('.drug-conc');
+            var unitSelect = tr.querySelector('.drug-unit-select');
+            if (concInput) concInput.value = d.strength || '';
+            if (d.unit && unitSelect) {
+              var opts = unitSelect.options;
+              for (var i = 0; i < opts.length; i++) {
+                if (opts[i].value === d.unit) { opts[i].selected = true; break; }
+              }
+            }
+            suggestionsDiv.style.display = 'none';
+          };
+          suggestionsDiv.appendChild(el);
+        });
+        suggestionsDiv.style.display = 'block';
+      })
+      .catch(function() { suggestionsDiv.style.display = 'none'; });
+  }, 250);
+});
+
+document.addEventListener('click', function(e) {
+  var target = e.target;
+  if (!target.closest('.drug-input') && !target.closest('.drug-suggestions')) {
+    document.querySelectorAll('.drug-suggestions').forEach(function(d) { d.style.display = 'none'; });
+  }
+});
+
+// ── Auto-calculate drug quantity ──────────────────────────────────────────────
+function bindDrugAutoCalc(tr, skipInitialRecalc) {
+  var dosageInput = tr.querySelector('.drug-dosage');
+  if (!dosageInput) return;
+  var daysInput   = tr.querySelector('.drug-days');
+  var qtyInput    = tr.querySelector('.drug-qty');
+  var unitSelect  = tr.querySelector('.drug-unit-select');
+  var usages      = tr.querySelectorAll('.drug-usage');
+  var instrHidden = tr.querySelector('.drug-instruction-hidden');
+
+  function recalc() {
+    var dosageStr = dosageInput.value.trim();
+    var doseCount = parseFloat(dosageStr) || 1;
+    var days = parseInt(daysInput.value) || 1;
+    if (days < 1) days = 1;
+
+    var checked = [];
+    usages.forEach(function(cb) {
+      if (cb.checked) checked.push(cb.value);
+    });
+    var usageCount = checked.length || 1;
+
+    var total = doseCount * usageCount * days;
+    qtyInput.value = total;
+
+    instrHidden.value = checked.join(', ');
+  }
+
+  dosageInput.addEventListener('input', recalc);
+  daysInput.addEventListener('input', recalc);
+  usages.forEach(function(cb) { cb.addEventListener('change', recalc); });
+
+  if (!skipInitialRecalc) recalc();
+}
+
+// Bind existing rows (skip initial recalc to preserve saved values)
+document.querySelectorAll('#drugRows tr').forEach(function(tr) {
+  bindDrugAutoCalc(tr, true);
+});
+
+function addLabRow() {
+  var msg = document.getElementById('emptyLabMsg');
+  if (msg) msg.remove();
+
+  var container = document.getElementById('labRows');
+  var div = document.createElement('div');
+  div.className = 'lab-row';
+  div.style.cssText = 'display: flex; gap: 10px; align-items: center; margin-bottom: 8px;';
+  div.innerHTML = `
+    <input type="text" name="lab_name[]" placeholder="{$messages.clinic_examination_lab_order_ph}" style="flex:1" class="form-control" required>
+    <input type="text" name="lab_note[]" placeholder="{$messages.clinic_examination_clinical_note_ph}" style="flex:1" class="form-control">
+    <button type="button" class="action-btn action-btn--danger" onclick="this.closest('.lab-row').remove()"><i class="fa-solid fa-trash"></i></button>
+  `;
+  container.appendChild(div);
+}
+
+// ── Form submission ───────────────────────────────────────────────────────────
+if (examForm) {
+  examForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    var submitter = e.submitter || document.activeElement;
+    var status = submitter && submitter.name === 'exam_status' ? submitter.value : 'draft';
+debugger;
+    var diagnosisHidden = document.getElementById('diagnosisPrimaryHidden');
+    if (status === 'completed' && diagnosisHidden && diagnosisHidden.value.trim() === '') {
+      alert('Vui lòng chọn ít nhất 1 chẩn đoán chính từ danh sách bệnh.');
+      if (diagInput) diagInput.focus();
+      return;
+    }
+
+    if (status === 'completed' && !confirm('{$messages.clinic_examination_confirm_complete|escape:'javascript'}')) {
+      return;
+    }
+
+    var formData = new FormData(examForm);
+    formData.set('action', 'save');
+    formData.set('exam_status', status);
+
+    var buttons = examForm.querySelectorAll('button[type="submit"]');
+    buttons.forEach(function(btn) { btn.disabled = true; });
+
+    fetch('/ajax.php?op=clinic_examination', {
+      method: 'POST',
+      body: formData,
+      credentials: 'same-origin'
+    })
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        if (!data || !data.success) {
+          alert((data && data.message) ? data.message : '{$messages.clinic_examination_error_default|default:'Không thể lưu. Vui lòng thử lại.'|escape:'javascript'}');
+          return;
+        }
+        if (data.redirect) {
+          window.location.href = data.redirect;
+          return;
+        }
+        alert(data.message || '{$messages.clinic_examination_saved|default:'Đã lưu.'|escape:'javascript'}');
+      })
+      .catch(function() {
+        alert('{$messages.clinic_examination_error_default|default:'Không thể lưu. Vui lòng thử lại.'|escape:'javascript'}');
+      })
+      .finally(function() {
+        buttons.forEach(function(btn) { btn.disabled = false; });
+      });
+  });
+}
+</script>

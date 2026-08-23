@@ -1,0 +1,10 @@
+/**
+ * Tailwind cho MedicalCare HMS —build ra tailwind-built.css cùng thư mục này.
+ *
+ *   cd templates/clinic/css/tailwind
+ *   npm install
+ *   npm run tw:build    (hoặc npm run tw:watch)
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

@@ -1,0 +1,49 @@
+{include file="layout/header.tpl.html" page_title="{$messages.clinic_forgot_password_page_title}" active_page=""}
+
+<section class="auth-section auth-section--center">
+  <div class="auth-single-wrap" data-animate="fade-up">
+    <div class="form-card">
+      <div class="auth-icon-top">
+        <i class="fa-solid fa-lock-open"></i>
+      </div>
+      <div class="form-card__header" style="text-align:center">
+        <h2>{$messages.clinic_forgot_password}</h2>
+        <p>{$messages.clinic_forgot_password_desc}</p>
+      </div>
+
+      {if $status === 'success'}
+        <div class="alert alert--success">
+          <i class="fa-solid fa-circle-check"></i> {$message}
+        </div>
+      {/if}
+
+      {if $status === 'error'}
+        <div class="alert alert--danger">
+          <i class="fa-solid fa-circle-exclamation"></i> {$message}
+        </div>
+      {/if}
+
+      {if $status !== 'success'}
+        <form action="/quen-mat-khau" method="POST" class="appt-form" id="clinic-forgot-form">
+          <div class="form-group">
+              <label>{$messages.clinic_email_registered} <span class="required">*</span></label>
+            <div class="input-icon-wrap">
+              <i class="fa-regular fa-envelope"></i>
+              <input type="email" id="forgot_email" name="email" placeholder="email@example.com" required autocomplete="email">
+            </div>
+          </div>
+
+          <button type="submit" name="btn_forgot" class="btn-submit">
+            <i class="fa-solid fa-paper-plane"></i> {$messages.clinic_forgot_password_send_btn}
+          </button>
+        </form>
+      {/if}
+
+      <div class="auth-back-link">
+        <a href="/login"><i class="fa-solid fa-arrow-left"></i> {$messages.clinic_forgot_password_back}</a>
+      </div>
+    </div>
+  </div>
+</section>
+<script src="/{$templatePath}/{$userTemplate}/js/clinic-auth.js"></script>
+{include file="layout/footer.tpl.html"}

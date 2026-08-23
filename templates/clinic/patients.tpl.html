@@ -1,0 +1,84 @@
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_patients_list_title active_page="patients"}
+
+{if $admin_clinic_action == 'view'}
+  {include file="patientsview.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'history'}
+  {include file="patientshistory.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+{else}
+
+{assign var="pbu" value=$patients_base_url|default:'/patients'}
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-hospital-user"></i> {$messages.clinic_patients_list_title}</h2>
+    <p class="page-subtitle">{$messages.clinic_patients_search_desc}</p>
+  </div>
+</div>
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="{$pbu}" class="filter-bar">
+      <div class="filter-bar__group">
+        <div class="filter-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" name="q" placeholder="{$messages.clinic_patients_search_placeholder}" value="{$filter.q|default:''}">
+        </div>
+        <button type="submit" class="btn-admin-secondary"><i class="fa-solid fa-filter"></i> {$messages.clinic_patients_find}</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+           <th>{$messages.clinic_patients_code}</th>
+           <th>{$messages.clinic_patients_full_name}</th>
+           <th>{$messages.clinic_patients_birthday}</th>
+           <th>{$messages.clinic_patients_gender}</th>
+           <th>{$messages.clinic_patients_phone}</th>
+           <th>{$messages.clinic_patients_insurance}</th>
+           <th>{$messages.clinic_patients_last_visit}</th>
+           <th>{$messages.clinic_patients_actions}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$patients item=p}
+        <tr>
+          <td><span class="code-tag code-tag--blue">{$p.patient_code}</span></td>
+          <td><strong>{$p.full_name}</strong></td>
+          <td>{$p.birthday|date_format:"%d/%m/%Y"|default:'—'}</td>
+          <td>
+             {if $p.gender=='male'}{$messages.clinic_patients_male}
+             {elseif $p.gender=='female'}{$messages.clinic_patients_female}
+            {else}—{/if}
+          </td>
+          <td>{$p.phone|default:'—'}</td>
+          <td>
+            {if $p.bhyt}
+               <span class="badge badge--success" title="{$p.bhyt_code}">{$messages.clinic_patients_has_insurance}</span>
+            {else}
+              <span class="text-muted">—</span>
+            {/if}
+          </td>
+          <td><span class="text-muted" style="font-size:12px">{$p.last_visit|date_format:"%d/%m/%Y"|default:$messages.clinic_patients_not_examined}</span></td>
+          <td>
+            <div class="table-actions">
+<a href="{$pbu}?action=view&amp;id={$p._id}" class="action-btn" title="{$messages.clinic_patients_view_record}"><i class="fa-solid fa-folder-open"></i></a>
+               <a href="{$pbu}?action=history&amp;id={$p._id}" class="action-btn" title="{$messages.clinic_patients_history}"><i class="fa-solid fa-clock-rotate-left"></i></a>
+            </div>
+          </td>
+        </tr>
+        {foreachelse}
+        <tr><td colspan="8" class="table-empty">{$messages.clinic_patients_not_found}</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}
+{/if}

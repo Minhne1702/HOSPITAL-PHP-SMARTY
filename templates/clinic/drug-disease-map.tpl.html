@@ -1,0 +1,205 @@
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_drug_map_page_title}" active_page="drug-disease-map"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-pills"></i> {$messages.clinic_drug_map_heading}</h2>
+    <p class="page-subtitle">{$messages.clinic_drug_map_subtitle_prefix}{if $can_edit}{$messages.clinic_drug_map_can_edit}{else}{$messages.clinic_drug_map_view_only}{/if}</p>
+  </div>
+</div>
+
+{if $can_edit}
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <h4 style="margin-bottom:12px"><i class="fa-solid fa-plus"></i> {$messages.clinic_drug_map_add_heading}</h4>
+    <form method="POST" action="{$map_base_url}?tab={$tab}" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+      <input type="hidden" name="add_map" value="1">
+      <input type="hidden" name="layer" value="{$tab}">
+      {if $tab == 'layer1'}
+      <div class="form-group" style="flex:1;min-width:200px">
+        <label>{$messages.clinic_drug_map_disease_cat}</label>
+        <select name="disease_category_id" required class="form-control">
+          <option value="">{$messages.clinic_drug_map_choose_disease}</option>
+          {foreach from=$dis_cat_options item=cat}
+          <option value="{$cat._id}">{$cat.name}</option>
+          {/foreach}
+        </select>
+      </div>
+      <div class="form-group" style="flex:1;min-width:200px">
+        <label>{$messages.clinic_drug_map_drug_cat}</label>
+        <select name="drug_category_id" required class="form-control">
+          <option value="">{$messages.clinic_drug_map_choose_drug}</option>
+          {foreach from=$drug_cat_options item=cat}
+          <option value="{$cat._id}">{$cat.name}</option>
+          {/foreach}
+        </select>
+      </div>
+      {elseif $tab == 'layer2'}
+      <div class="form-group" style="flex:1;min-width:200px">
+        <label>{$messages.clinic_drug_map_disease_label}</label>
+        <select name="disease_id" required class="form-control">
+          <option value="">{$messages.clinic_drug_map_choose_disease}</option>
+          {foreach from=$disease_options key=did item=dname}
+          <option value="{$did}">{$dname}</option>
+          {/foreach}
+        </select>
+      </div>
+      <div class="form-group" style="flex:1;min-width:200px">
+        <label>{$messages.clinic_drug_map_drug_cat}</label>
+        <select name="drug_category_id" required class="form-control">
+          <option value="">{$messages.clinic_drug_map_choose_drug}</option>
+          {foreach from=$drug_cat_options item=cat}
+          <option value="{$cat._id}">{$cat.name}</option>
+          {/foreach}
+        </select>
+      </div>
+      {else}
+      <div class="form-group" style="flex:1;min-width:200px">
+        <label>{$messages.clinic_drug_map_disease_label}</label>
+        <select name="disease_id" required class="form-control">
+          <option value="">{$messages.clinic_drug_map_choose_disease}</option>
+          {foreach from=$disease_options key=did item=dname}
+          <option value="{$did}">{$dname}</option>
+          {/foreach}
+        </select>
+      </div>
+      <div class="form-group" style="flex:1;min-width:200px">
+        <label>{$messages.clinic_drug_map_drug_label}</label>
+        <select name="drug_id" required class="form-control">
+          <option value="">{$messages.clinic_drug_map_choose_drug}</option>
+          {foreach from=$drug_options key=drid item=drname}
+          <option value="{$drid}">{$drname}</option>
+          {/foreach}
+        </select>
+      </div>
+      {/if}
+      <div class="form-group" style="width:100px">
+        <label>{$messages.clinic_drug_map_priority}</label>
+        <input type="number" name="priority" value="5" min="0" max="9" class="form-control">
+      </div>
+      <button type="submit" class="btn-admin-primary" style="height:40px">
+        <i class="fa-solid fa-link"></i> {$messages.clinic_drug_map_add_button}
+      </button>
+    </form>
+    {if $error_message}<div class="alert alert--danger mt-1">{$error_message}</div>{/if}
+    {if $success_message}<div class="alert alert--success mt-1">{$success_message}</div>{/if}
+  </div>
+</div>
+{/if}
+
+{if !$can_edit && $success_message}
+  <div class="alert alert--success mb-1">{$success_message}</div>
+{/if}
+
+<div class="admin-card">
+  <div class="admin-card__body">
+    <div style="display:flex;gap:8px;margin-bottom:16px;border-bottom:2px solid #e2e8f0;padding-bottom:8px">
+      <a href="{$map_base_url}?tab=layer3" class="btn-admin-secondary{if $tab=='layer3'} active{/if}" style="{if $tab=='layer3'}background:#0d9488;color:#fff{/if}">
+        <i class="fa-solid fa-arrow-right-arrow-left"></i> {$messages.clinic_drug_map_tab_disease_drug} ({$stats.layer3})
+      </a>
+      <a href="{$map_base_url}?tab=layer2" class="btn-admin-secondary{if $tab=='layer2'} active{/if}" style="{if $tab=='layer2'}background:#0d9488;color:#fff{/if}">
+        <i class="fa-solid fa-layer-group"></i> {$messages.clinic_drug_map_tab_disease_drug_cat} ({$stats.layer2})
+      </a>
+      <a href="{$map_base_url}?tab=layer1" class="btn-admin-secondary{if $tab=='layer1'} active{/if}" style="{if $tab=='layer1'}background:#0d9488;color:#fff{/if}">
+        <i class="fa-solid fa-object-group"></i> {$messages.clinic_drug_map_tab_disease_cat_drug_cat} ({$stats.layer1})
+      </a>
+    </div>
+
+    {if $tab == 'layer3'}
+      <table class="admin-table">
+        <thead><tr>
+          <th>{$messages.clinic_drug_map_disease_label}</th>
+          <th>{$messages.clinic_drug_map_suggested_drug}</th>
+          <th>{$messages.clinic_drug_map_priority}</th>
+          {if $can_edit}<th></th>{/if}
+        </tr></thead>
+        <tbody>
+        {if $layer3_rows}
+          {foreach from=$layer3_rows item=r}
+          <tr>
+            <td>{$r.disease_name}</td>
+            <td><span class="badge badge--info">{$r.drug_name}</span></td>
+            <td><span class="badge badge--secondary">{$r.priority}</span></td>
+            {if $can_edit}
+            <td>
+              <a href="{$map_base_url}?tab=layer3&delete={$r._id}&layer=layer3" class="btn-admin-danger btn-sm"
+                 onclick="return confirm('{$messages.clinic_drug_map_delete_confirm}')">
+                <i class="fa-solid fa-trash"></i>
+              </a>
+            </td>
+            {/if}
+          </tr>
+          {/foreach}
+        {else}
+          <tr><td colspan="4" class="text-center text-muted">{$messages.clinic_drug_map_empty}</td></tr>
+        {/if}
+        </tbody>
+      </table>
+    {/if}
+
+    {if $tab == 'layer2'}
+      <table class="admin-table">
+        <thead><tr>
+          <th>{$messages.clinic_drug_map_disease_header}</th>
+          <th>{$messages.clinic_drug_map_drug_cat}</th>
+          <th>{$messages.clinic_drug_map_priority}</th>
+          {if $can_edit}<th></th>{/if}
+        </tr></thead>
+        <tbody>
+        {if $layer2_rows}
+          {foreach from=$layer2_rows item=r}
+          <tr>
+            <td>{$r.disease_name}</td>
+            <td><span class="badge badge--info">{$r.drug_cat_name}</span></td>
+            <td><span class="badge badge--secondary">{$r.priority}</span></td>
+            {if $can_edit}
+            <td>
+              <a href="{$map_base_url}?tab=layer2&delete={$r._id}&layer=layer2" class="btn-admin-danger btn-sm"
+                 onclick="return confirm('{$messages.clinic_drug_map_delete_confirm}')">
+                <i class="fa-solid fa-trash"></i>
+              </a>
+            </td>
+            {/if}
+          </tr>
+          {/foreach}
+        {else}
+          <tr><td colspan="4" class="text-center text-muted">{$messages.clinic_drug_map_empty}</td></tr>
+        {/if}
+        </tbody>
+      </table>
+    {/if}
+
+    {if $tab == 'layer1'}
+      <table class="admin-table">
+        <thead><tr>
+          <th>{$messages.clinic_drug_map_disease_cat}</th>
+          <th>{$messages.clinic_drug_map_drug_cat}</th>
+          <th>{$messages.clinic_drug_map_priority}</th>
+          {if $can_edit}<th></th>{/if}
+        </tr></thead>
+        <tbody>
+        {if $layer1_rows}
+          {foreach from=$layer1_rows item=r}
+          <tr>
+            <td>{$r.disease_cat_name}</td>
+            <td><span class="badge badge--info">{$r.drug_cat_name}</span></td>
+            <td><span class="badge badge--secondary">{$r.priority}</span></td>
+            {if $can_edit}
+            <td>
+              <a href="{$map_base_url}?tab=layer1&delete={$r._id}&layer=layer1" class="btn-admin-danger btn-sm"
+                 onclick="return confirm('{$messages.clinic_drug_map_delete_confirm}')">
+                <i class="fa-solid fa-trash"></i>
+              </a>
+            </td>
+            {/if}
+          </tr>
+          {/foreach}
+        {else}
+          <tr><td colspan="4" class="text-center text-muted">{$messages.clinic_drug_map_empty}</td></tr>
+        {/if}
+        </tbody>
+      </table>
+    {/if}
+  </div>
+</div>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}

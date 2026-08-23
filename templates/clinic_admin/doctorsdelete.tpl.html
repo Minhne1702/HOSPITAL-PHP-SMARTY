@@ -1,0 +1,55 @@
+<div class="dd-page">
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title">
+        <i class="fa-solid fa-eye-slash"></i>
+        {$amessages.hide_doctor_title|default:'Ẩn bác sĩ khỏi danh sách'}
+      </h2>
+      <p class="page-subtitle">
+        {$amessages.hide_doctor_desc|default:'Ẩn chỉ chuyển trạng thái sang không hoạt động. Dữ liệu vẫn được giữ lại.'}
+      </p>
+    </div>
+
+    <div class="page-toolbar__right">
+      <a href="/admin/doctors/list" class="btn-admin-secondary">
+        <i class="fa-solid fa-arrow-left"></i> Quay lại
+      </a>
+    </div>
+  </div>
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i> {$error_message}
+    </div>
+  {/if}
+
+  <div class="admin-card dd-card">
+    <div class="admin-card__body dd-body">
+      <i class="fa-solid fa-user-slash dd-icon"></i>
+
+      <h3 class="dd-title">{$amessages.confirm_hide_doctor|default:'Xác nhận ẩn bác sĩ?'}</h3>
+
+      <p class="dd-desc">
+        Bác sĩ <strong>{$item.full_name|default:''|escape}</strong> sẽ bị ẩn khỏi danh sách hoạt động.<br>
+        Dữ liệu hồ sơ và lịch sử liên quan vẫn được giữ lại trong hệ thống.
+      </p>
+
+      <form action="/admin/doctors/delete?id={$id}" method="POST">
+        <input type="hidden" name="id" value="{$id|default:0}">
+        <input type="hidden" name="confirm_delete" value="1">
+        <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+        <div class="dd-actions">
+          <button type="submit" class="dd-btn-hide">
+            <i class="fa-solid fa-eye-slash"></i>
+            {$amessages.confirm_hide|default:'Xác nhận ẩn'}
+          </button>
+
+          <a href="/admin/doctors/list" class="btn-admin-secondary">
+            Hủy
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

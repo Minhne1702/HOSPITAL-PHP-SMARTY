@@ -1,0 +1,110 @@
+{assign var="current_role" value=$current_user_role|default:'guest'}
+
+{if $current_role == 'admin' || $current_role == 'doctor' || $current_role == 'receptionist' || $current_role == 'cashier' || $current_role == 'pharmacist' || $current_role == 'patient'}
+  </div><!-- /.admin-content -->
+</main><!-- /.admin-main -->
+
+<div id="toast-container" role="log" aria-live="polite" aria-atomic="true"></div>
+<div id="toast-data"
+     data-success="{$success|default:''|escape:'html'}"
+     data-errors='{if isset($error) && is_array($error) && count($error) > 0}{$error|json_encode}{else}[]{/if}'>
+</div>
+
+<script src="/{$templatePath}/clinic/js/toastnotify.js?v=20260524r1"></script>
+<script src="/{$templatePath}/clinic/js/vendor/gsap/gsap.min.js?v=3125"></script>
+<script src="/{$templatePath}/clinic/js/vendor/gsap/ScrollTrigger.min.js?v=3125"></script>
+<script src="/{$templatePath}/clinic/js/clinic-motion.js?v=20260524r1"></script>
+<script src="/{$templatePath}/{$userTemplate}/js/clinic-admin.js?v=20260524r1"></script>
+<script>
+  {literal}
+  (function() {
+    if (typeof initAdmin === 'function') initAdmin();
+
+    // Table row clickable
+    document.querySelectorAll('tr[data-href]').forEach(row => {
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', function(e) {
+        if (e.target.closest('a, button, input, select, .table-actions')) return;
+        window.location = this.dataset.href;
+      });
+    });
+
+    // Auto hide alerts after 5s
+    document.querySelectorAll('.alert:not(.alert--persist)').forEach(alert => {
+      setTimeout(() => {
+        alert.style.transition = 'opacity .3s, transform .3s';
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-10px)';
+        setTimeout(() => alert.remove(), 300);
+      }, 5000);
+    });
+  })();
+  {/literal}
+</script>
+</body>
+</html>
+
+{else}
+
+</main>
+
+<footer class="footer">
+  <div class="footer-newsletter">
+    <div class="container footer-newsletter__inner">
+      <div class="footer-newsletter__text">
+        <h3>Nhận thông tin sức khỏe hữu ích</h3>
+        <p>Cập nhật lịch khám, tin tức y tế và ưu đãi mới nhất từ MedicalCare</p>
+      </div>
+      <form class="footer-newsletter__form footer-newsletter__form--compact" action="/contact" method="GET">
+        <input class="footer-newsletter__input" type="email" name="email" placeholder="Nhập email của bạn..." required>
+        <button class="footer-newsletter__btn" type="submit">Đăng ký</button>
+      </form>
+    </div>
+  </div>
+  <div class="footer-main">
+    <div class="container footer-main__grid">
+      <div class="footer-col footer-col--brand">
+        <div class="footer-logo">
+          <div class="logo-icon logo-icon--sm"><i class="fa-solid fa-heart-pulse"></i></div>
+          <span class="logo-name">MedicalCare</span>
+        </div>
+        <p class="footer-tagline">Nền tảng đặt lịch khám bệnh và chăm sóc sức khỏe toàn diện.</p>
+        <div class="footer-social">
+          <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+          <a href="https://zalo.me" target="_blank" rel="noopener noreferrer" aria-label="Zalo"><i class="fa-brands fa-facebook-messenger"></i></a>
+          <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+          <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+        </div>
+      </div>
+      <div class="footer-col"><h4>Dịch vụ</h4><ul><li><a href="/#services">Khám chuyên khoa</a></li><li><a href="/#services">Khám từ xa</a></li><li><a href="/#services">Khám tổng quát</a></li><li><a href="/#services">Xét nghiệm y học</a></li></ul></div>
+      <div class="footer-col"><h4>Thông tin</h4><ul><li><a href="/intro">Về chúng tôi</a></li><li><a href="/doctors">Đội ngũ bác sĩ</a></li><li><a href="/contact">Liên hệ</a></li></ul></div>
+      <div class="footer-col footer-col--contact"><h4>Liên hệ</h4><ul class="footer-contact-list"><li><i class="fa-solid fa-location-dot"></i><span>123 Nguyễn Thị Minh Khai, Q.1, TP.HCM</span></li><li><i class="fa-solid fa-phone"></i><span><a href="tel:1900xxxx">1900 xxxx</a></span></li><li><i class="fa-regular fa-envelope"></i><span><a href="mailto:info@MedicalCare.vn">info@MedicalCare.vn</a></span></li><li><i class="fa-regular fa-clock"></i><span>T2 - T7: 07:30 - 17:00</span></li></ul></div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container footer-bottom__inner">
+      <p>&copy; {$smarty.now|date_format:"%Y"} MedicalCare. Bảo lưu mọi quyền.</p>
+      <div class="footer-bottom__links">
+        <a href="/intro">Chính sách bảo mật</a>
+        <a href="/contact">Điều khoản sử dụng</a>
+        <a href="/sitemap">Sitemap</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="toast-container" role="log" aria-live="polite" aria-atomic="true"></div>
+<div id="toast-data"
+     data-success="{$success|default:''|escape:'html'}"
+     data-errors='{if isset($error) && is_array($error) && count($error) > 0}{$error|json_encode}{else}[]{/if}'>
+</div>
+<script src="/{$templatePath}/clinic/js/toastnotify.js?v=20260524r1"></script>
+<script src="/{$templatePath}/clinic/js/vendor/gsap/gsap.min.js?v=3125"></script>
+<script src="/{$templatePath}/clinic/js/vendor/gsap/ScrollTrigger.min.js?v=3125"></script>
+<script src="/{$templatePath}/clinic/js/clinic-motion.js?v=20260524r1"></script>
+<script src="/{$templatePath}/clinic/js/clinic-main.js?v=20260524r1"></script>
+{block name="extra_js"}{/block}
+</body>
+</html>
+
+{/if}

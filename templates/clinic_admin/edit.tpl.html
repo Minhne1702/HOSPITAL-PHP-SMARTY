@@ -1,0 +1,63 @@
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-user-pen"></i> Chỉnh sửa tài khoản</h2>
+    <p class="page-subtitle">Cập nhật thông tin người dùng hệ thống</p>
+  </div>
+</div>
+
+{if $edit_form.show}
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="POST" action="/users?action=edit&amp;id={$edit_form._id}">
+      <input type="hidden" name="do" value="update_user">
+      <input type="hidden" name="id" value="{$edit_form._id}">
+
+      <div class="form-group">
+        <label>Họ tên</label>
+        <input type="text" name="full_name" value="{$edit_form.full_name}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" value="{$edit_form.email}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Số điện thoại</label>
+        <input type="text" name="phone" value="{$edit_form.phone}">
+      </div>
+
+      <div class="form-group">
+        <label>Vai trò</label>
+        <select name="role">
+          <option value="admin" {if $edit_form.role == 'admin'}selected{/if}>Admin</option>
+          <option value="doctor" {if $edit_form.role == 'doctor'}selected{/if}>Bác sĩ</option>
+          <option value="receptionist" {if $edit_form.role == 'receptionist'}selected{/if}>Lễ tân</option>
+          <option value="cashier" {if $edit_form.role == 'cashier'}selected{/if}>Thu ngân</option>
+          <option value="pharmacist" {if $edit_form.role == 'pharmacist'}selected{/if}>Dược sĩ</option>
+          <option value="patient" {if $edit_form.role == 'patient'}selected{/if}>Bệnh nhân</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Mật khẩu (để trống nếu không đổi)</label>
+        <input type="password" name="password">
+      </div>
+
+      <div class="form-group">
+        <label>
+          <input type="hidden" name="is_active" value="0">
+          <input type="checkbox" name="is_active" value="1" {if $edit_form.is_active}checked{/if}>
+          Hoạt động
+        </label>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:15px;">
+        <button type="submit" class="btn-admin-primary"><i class="fa-solid fa-floppy-disk"></i> Lưu thay đổi</button>
+        <a href="/users" class="btn-admin-ghost">Hủy</a>
+      </div>
+    </form>
+  </div>
+</div>
+{/if}
+

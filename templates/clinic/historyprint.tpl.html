@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>In hóa đơn</title>
+<style>
+    body { font-family: Arial, sans-serif; padding: 30px; color: #111827; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    td { padding: 10px; border-bottom: 1px solid #e5e7eb; }
+    .total { font-size: 22px; font-weight: bold; color: #16a34a; }
+    .muted { color: #6b7280; }
+    h2 { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<h2>Hóa đơn thanh toán</h2>
+<div class="muted">{$detail.invoice_code|escape}</div>
+
+<table>
+    <tr><td>Mã hóa đơn</td><td>{$detail.invoice_code|escape}</td></tr>
+    <tr><td>Bệnh nhân</td><td>{$detail.patient_name|escape}</td></tr>
+    <tr><td>Mã BN</td><td>{$detail.patient_code|escape}</td></tr>
+    <tr><td>Bác sĩ</td><td>{$detail.doctor_name|escape}</td></tr>
+    <tr><td>Ngày thanh toán</td><td>{$detail.paid_at|escape}</td></tr>
+    <tr><td>Phương thức</td><td>{$detail.payment_method|escape}</td></tr>
+    <tr><td>Tổng tiền</td><td class="total">{$detail.total_amount|number_format:0:',':'.'}đ</td></tr>
+    <tr><td>Thu ngân</td><td>{$detail.cashier_name|escape}</td></tr>
+</table>
+
+<script>{literal}window.print();{/literal}</script>
+
+</body>
+</html>

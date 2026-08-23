@@ -1,0 +1,419 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+        {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+        <section class="container-f container-padding bg-primary hidden-section show-up">
+            <div class="container-xs flex flex-col center-ver email-benefits__title">
+                <h1 class="hero-title text-center text-header-size text-color-white">Web Hosting Tốc Độ Cao</h1>
+                <p class="hero-desc text-center text-color-white">
+                    Giải pháp hosting cân bằng hiệu năng và chi phí, phù hợp cho doanh nghiệp và cá nhân.
+                </p>
+            </div>
+        </section>
+        <section class="container-f container-padding">
+            <div class="container-l flex flex-wrap hosting-tech">
+                <div class="tech-box active">
+                    <div class="tech-box__title ">
+                        <h2 class="text-center ">HIỆU NĂNG CAO, ỔN ĐỊNH</h2>
+                    </div>
+                    <div class="tech-icons flex">
+                        <div class="tech-item flex flex-col center-ver">
+                            <img src="/{$templatePath}/{$userTemplate}/img/logo/linux.webp" alt="Linux">
+                            <h3><span class="text-center">Linux</span></h3>
+                        </div>
+                        <!-- <div class="tech-item flex flex-col center-ver">
+                            <img src="/{$templatePath}/{$userTemplate}/img/logo/cloudlinux.png" alt="">
+                            <span class="text-center">Cloud Linux</span>
+                        </div> -->
+                    </div>
+                </div>
+
+                <div class="tech-box">
+                    <div class="tech-box__title ">
+                        <h2 class="text-center">DỄ SỬ DỤNG, LINH HOẠT</h2>
+                    </div>
+                    <div class="tech-icons flex center-ver">
+                        <div class="tech-item flex flex-col center-ver">
+                            <img src="/{$templatePath}/{$userTemplate}/img/logo/windows.webp" alt="Windows">
+                            <h3><span class="text-center">Windows</span></h3>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+        <section class="container-f container-padding ">
+            <div class="container-l hosting-table-wrapper">
+                
+                <div class="table-scroll table-scroll__hosting active">
+                    <table class="hosting-table">
+                        <thead>
+                            <tr>
+                                <th>Tên gói</th>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                    <th>{$product->getName()}</th>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>Loại dịch vụ</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{if $product->getServiceType() == 1}Web Hosting{else if $product->getServiceType() == 2}VPS{/if}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Hệ điều hành (OS)</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{if $product->getOperatingSystem() == 1}Linux{else if $product->getOperatingSystem() == 2}Windows Server{/if}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Dung lượng</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getStorageCapacity()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>CPU (Core)</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getCpu()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>RAM</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getRam()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Băng thông</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getBandwidth()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Địa chỉ IP</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getIpAddress()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Web Server</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getWebServer()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Control Panel</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getControlPanel()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>PHP Version</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getPhpVersion()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Database</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getMysqlDbType()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Chứng chỉ SSL</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getSslCertificate()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Backup</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getBackup()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Chống DDoS</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{if $product->getDdosProtection() == 1}Có{else}Không{/if}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Uptime Commitment</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td>{$product->getUptimeCommitment()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                            <tr>
+                                <td>Giá</td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                <td><strong>{$product->getPrice()|number_format:0:",":"."}</strong>
+                                        VNĐ/{$product->getPeriod()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr class="hosting-action">
+                                <td></td>
+                                {if $linuxProducts}
+                                {foreach from=$linuxProducts item=product}
+                                    <td>
+                                    <!-- <a class="bg-primary btn-primary" href="{$estore->getProperty('custom_link_zalo')}" target="_blank">Đặt mua</a> -->
+                                    <a href="javascript:void(0)" class="btn-primary bg-light-blue  text-color-white btn-add-cart" data-id="{$product->getId()}" data-quantity="1"  data-year="1">Mua ngay</a>
+                                    </td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-scroll table-scroll__hosting">
+                    <table class="hosting-table">
+                        <thead>
+                            <tr>
+                                <th>Tên gói</th>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                    <th>{$product->getName()}</th>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td>Loại dịch vụ</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{if $product->getServiceType() == 1}Web Hosting{else if $product->getServiceType() == 2}VPS{/if}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Hệ điều hành (OS)</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{if $product->getOperatingSystem() == 1}Linux{else if $product->getOperatingSystem() == 2}Windows Server{/if}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Dung lượng</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getStorageCapacity()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>CPU (Core)</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getCpu()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>RAM</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getRam()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Băng thông</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getBandwidth()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Địa chỉ IP</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getIpAddress()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Web Server</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getWebServer()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Control Panel</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getControlPanel()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Framework</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getFramework()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Database</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getMysqlDbType()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Chứng chỉ SSL</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getSslCertificate()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Backup</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getBackup()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Chống DDoS</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{if $product->getDdosProtection() == 1}Có{else}Không{/if}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Uptime Commitment</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td>{$product->getUptimeCommitment()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                            <tr>
+                                <td>Giá</td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                <td><strong>{$product->getPrice()|number_format:0:",":"."}</strong>
+                                        VNĐ/{$product->getPeriod()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr class="hosting-action">
+                                <td></td>
+                                {if $windowsServerProducts}
+                                {foreach from=$windowsServerProducts item=product}
+                                    <td>
+                                    <!-- <a class="bg-primary btn-primary" href="{$estore->getProperty('custom_link_zalo')}" target="_blank">Đặt mua</a> -->
+                                    <a href="javascript:void(0)" class="btn-primary bg-light-blue  text-color-white btn-add-cart" data-id="{$product->getId()}" data-quantity="1"  data-year="1">Mua ngay</a>
+                                    </td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section class="container-f container-padding ">
+            <div class="container-l hosting-table-wrapper">
+                <div class="table-scroll">
+
+                </div>
+                <div class="table-scroll">
+
+                </div>
+            </div>
+        </section>
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

@@ -1,0 +1,100 @@
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-user-pen"></i> Sửa thông tin bác sĩ</h2>
+    <p class="page-subtitle">Cập nhật hồ sơ: {$item.full_name|default:''}</p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="/admin/doctors/list" class="btn-admin-secondary">
+      <i class="fa-solid fa-arrow-left"></i> Quay lại
+    </a>
+  </div>
+</div>
+
+{if $error_message}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-triangle-exclamation"></i> {$error_message}
+  </div>
+{/if}
+
+<form action="/admin/doctors/edit?id={$id}" method="POST">
+  <input type="hidden" name="id" value="{$id|default:0}">
+  <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3><i class="fa-solid fa-id-badge"></i> Thông tin bác sĩ</h3>
+    </div>
+
+    <div class="admin-card__body">
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Họ và tên <span class="required">*</span></label>
+          <input type="text" name="full_name" required value="{$item.full_name|escape}">
+        </div>
+
+        <div class="form-group">
+          <label>Email <span class="required">*</span></label>
+          <input type="email" name="email" required value="{$item.email|escape}">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Mật khẩu mới <small class="text-muted">(để trống = giữ cũ)</small></label>
+          <input type="password" name="password" placeholder="Nhập để đổi mật khẩu">
+        </div>
+
+        <div class="form-group">
+          <label>Số điện thoại</label>
+          <input type="tel" name="phone" value="{$item.phone|escape}">
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Chuyên khoa</label>
+          <select name="specialty_id">
+            <option value="">-- Chọn chuyên khoa --</option>
+            {foreach from=$specialties item=spec}
+              <option value="{$spec._id}" {if $item.specialty_id == $spec._id}selected{/if}>{$spec.name}</option>
+            {/foreach}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Bằng cấp</label>
+          <select name="degree">
+            <option value="">-- Chọn bằng cấp --</option>
+            {foreach from=$degree_options item=dopt}
+              <option value="{$dopt.value|escape}" {if $item.degree == $dopt.value}selected{/if}>{$dopt.label|escape}</option>
+            {/foreach}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label>Trạng thái</label>
+          <select name="is_active">
+            <option value="1" {if $item.is_active}selected{/if}>Đang làm việc</option>
+            <option value="0" {if !$item.is_active}selected{/if}>Nghỉ việc</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Slug (URL)</label>
+          <input type="text" name="slug" value="{$item.slug|escape}">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1rem">
+    <a href="/admin/doctors/list" class="btn-admin-ghost">Hủy</a>
+
+    <button type="submit" name="save_doctor" value="1" class="btn-admin-primary">
+      <i class="fa-solid fa-save"></i> Cập nhật
+    </button>
+  </div>
+</form>

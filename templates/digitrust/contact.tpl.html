@@ -1,0 +1,172 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        <section class="flex bg-gray container-f ">
+            <div class="container-l nav-bar__container">
+                {if $topNav} 
+                {foreach from=$topNav item=item}
+                <a href="{$item['url']}" class="nav-bar__item">{$item['name']}</a>
+                {/foreach}
+                {/if}
+            </div>
+        </section>
+        <section class="container-f container-padding">
+            <div class="container-l flex flex-col">
+                <h1 class="text-center text-header-size">LIÊN HỆ</h1>
+                <div class="flex contact__container">
+                    <div class="flex flex-col contact__item">
+                        <h2>Thông tin liên hệ</h2>
+                        <div class="flex contact__content center-ver">
+                            <img class="contact__icon" src="/{$templatePath}/{$userTemplate}/img/icon/contact-location.png" alt="">
+                            <div class="contact__info flex flex-col">
+                                <b>Văn phòng</b>
+                                <p>{$estore->getProperty('custom_address')}</p>
+                            </div>
+                        </div>
+                        <div class="flex contact__content center-ver">
+                            <img class="contact__icon" src="/{$templatePath}/{$userTemplate}/img/icon/contact-phone.png" alt="">
+                            <div class="contact__info flex flex-col">
+                                <b>Điện thoại</b>
+                                <p>{$estore->getTel()}</p>
+                            </div>
+                        </div>
+                        <div class="flex contact__content center-ver">
+                            <img class="contact__icon" src="/{$templatePath}/{$userTemplate}/img/icon/contact-phone.png" alt="">
+                            <div class="contact__info flex flex-col">
+                                <b>Di động</b>
+                                <p>{$estore->getProperty('custom_phone_mobile')}</p>
+                            </div>
+                        </div>
+                        <div class="flex contact__content center-ver">
+                            <img class="contact__icon" src="/{$templatePath}/{$userTemplate}/img/icon/contact-globe.png" alt="">
+                            <div class="contact__info flex flex-col">
+                                <b>Website</b>
+                                <p>http://digitrust.vn</p>
+                            </div>
+                        </div>
+                        <div class="flex contact__social">
+                            <a href="{$estore->getProperty('custom_link_facebook')}" target="_blank">
+                                <img src="/{$templatePath}/{$userTemplate}/img/icon/icon-f.png" alt="">
+                            </a>
+                            <a href="{$estore->getProperty('custom_link_zalo')}" target="_blank">
+                                <img src="/{$templatePath}/{$userTemplate}/img/icon/icon-zalo.png" alt="">
+                            </a>
+                        </div>
+                        <img src="/{$templatePath}/{$userTemplate}/img/icon/contact-us.png" alt="">
+                    </div>
+                    <div class="flex flex-col contact__item">
+                        <h2>Gửi yêu cầu về chúng tôi</h2>
+                        <form class="contact-form gap-30px js-validate-form contact-form-ajax flex flex-col" method="post" data-form="contact">
+
+                            <div class="form-row flex">
+                                <div class="form-group gap-20px flex flex-col">
+                                    <label>Họ và tên <span>*</span></label>
+                                    <input type="text" name="name" required minlength="3"
+                                        data-msg="Vui lòng nhập họ tên (tối thiểu 3 ký tự)" placeholder="VD: Nguyễn Văn A">
+                                    <small class="error-msg"></small>
+                                </div>
+
+                                <div class="form-group gap-20px flex flex-col">
+                                    <label>Email Doanh nghiệp</label>
+                                    <input type="email" name="email" data-msg="Email không hợp lệ" autocomplete="email" placeholder="VD: 2v9tA@example.com">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+
+                            <div class="form-row flex">
+                                <div class="form-group gap-20px flex flex-col">
+                                    <label>Số điện thoại <span>*</span></label>
+                                    <input type="tel" name="phone_number" required placeholder="VD: 0912345678 hoặc +84912345678"
+                                        data-msg="Số điện thoại không hợp lệ">
+                                    <small class="error-msg"></small>
+                                </div>
+
+                                <div class="form-group gap-20px flex flex-col">
+                                    <label>Tên công ty</label>
+                                    <input type="text" name="company_name" placeholder="VD: Công ty TNHH ABC">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+
+                            <div class="form-row flex">
+                                <div class="form-group gap-20px flex flex-col">
+                                    <label>Dịch vụ quan tâm <span>*</span></label>
+                                    <div class="form-group contact-item__select flex center-ver center-hor">
+                                        <select name="type_of_service" required>
+                                            <option value="Tư vấn dịch vụ">Tư vấn dịch vụ</option>
+                                            <option value="SSL Certificates">SSL Certificates</option>
+                                            <option value="Cloud Server">Cloud Server</option>
+                                            <option value="Email doanh nghiệp">Email doanh nghiệp</option>
+                                            <option value="Khác">Khác</option>
+                                        </select>
+                                    </div>
+                                    <small class="error-msg"></small>
+                                </div>
+
+                                <div class="form-group gap-20px flex flex-col">
+                                    <label>Ngân sách dự kiến <span>*</span></label>
+                                    <input type="text" name="expected_budget" required placeholder="VD: 2 - 5 triệu"
+                                        data-msg="Vui lòng nhập ngân sách dự kiến">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+
+                            <div class="form-group gap-20px flex flex-col">
+                                <label>Mô tả nhu cầu của bạn <span>*</span></label>
+                                <textarea name="description" minlength="10" oninput="this.setCustomValidity('')" oninvalid="this.setCustomValidity('Vui lòng nhập ít nhất 10 ký tự')" rows="4" required minlength="10" placeholder=" Vui lòng mô tả chi tiết nhu cầu của bạn để chúng tôi có thể tư vấn chính xác hơn"
+                                    data-msg="Vui lòng mô tả tối thiểu 10 ký tự"></textarea>
+                                <small class="error-msg"></small>
+                            </div>
+                            <div class="g-recaptcha" data-sitekey="6Lfcw3wsAAAAAMpzqANShk8LzWFbEQVprIB5Hpy9"></div>
+                            <div class="form-group gap-20px full-width">
+                                <button type="submit" class="btn-submit">
+                                    Gửi yêu cầu tư vấn
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+        <section class="flex flex-col  bg-white container-f container-padding">
+            <div class="container-l flex map-container">
+                <div class="flex map-content">
+                    <iframe title="Bản đồ vị trí văn phòng Digitrust" id="mapFrame" width="100%" height="100%" frameborder="0" style="border:0;"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3919.0455992845395!2d106.61721291199781!3d10.807819589298456!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x31752be5ae3a5367%3A0x28e69adff6a448ae!2zMzQxQSBMw6ogVHLhu41uZyBU4bqlbiwgU8ahbiBL4buzLCBUw6JuIFBow7osIFRow6BuaCBwaOG7kSBI4buTIENow60gTWluaCA3MDAwMDAsIFZp4buHdCBOYW0!5e0!3m2!1svi!2s!4v1770437711292!5m2!1svi!2s"
+                        allowfullscreen="">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+    </main>
+    <script type="application/ld+json">
+        {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "{$estore->getName()}",
+        "url": "{$rootUrl}/lien-he",
+        "logo": "{$defaultlogo}",
+        "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "{$estore->getTel()}",
+            "contactType": "customer service",
+            "areaServed": "VN",
+            "availableLanguage": ["Vietnamese","en"]
+        }
+        }
+    </script>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

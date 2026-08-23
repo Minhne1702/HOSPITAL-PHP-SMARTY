@@ -1,0 +1,68 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        <section class="flex bg-gray container-f">
+            <div class=" container-l nav-bar__container">
+                {if $topNav} 
+                {foreach from=$topNav item=item}
+                <a href="{$item['url']}" class="nav-bar__item">{$item['name']}</a>
+                {/foreach}
+                {/if}
+            </div>
+        </section>
+        <section class="container-f flex center-ver container-padding">
+            <div class="auth-section container-xxs flex flex-col center-ver" id="section-forgot">
+
+                <div class="auth-section__logo">
+                    <img src="/{$templatePath}/{$userTemplate}/img/logo/LOGO.webp" alt="Logo">
+                </div>
+
+                <h3 class="auth-title">Quên mật khẩu</h3>
+
+                <form method="POST" class="js-validate-form flex flex-col" data-form="forgot">
+                    <input type="hidden" name="op" value="estore">
+                    <input type="hidden" name="act" value="forgetpass">
+
+                    <p>Email bạn dùng đăng ký</p>
+                    <div class="form-group flex">
+                        <input 
+                            type="text" 
+                            name="email"
+                            value="{$formData.email|default:''}"
+                            placeholder="Nhập email của bạn"
+                        >
+                        <small class="error-msg"></small>
+                    </div>
+
+                    <div class="form-group captcha-box">
+                        <div class="g-recaptcha" data-sitekey="6Lfcw3wsAAAAAMpzqANShk8LzWFbEQVprIB5Hpy9"></div>
+                        <span class="error-msg"></span>
+                    </div>
+
+                    <button type="submit">Gửi yêu cầu</button>
+
+                </form>
+            </div>
+        </section>
+
+        <div id="toast-data"
+            data-success="{$success|escape:'html'}"
+            data-errors='{$error|json_encode}'>
+        </div>
+
+        <div id="toast-container"></div>
+
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

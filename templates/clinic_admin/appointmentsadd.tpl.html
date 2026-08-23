@@ -1,0 +1,433 @@
+<style>
+.appt-add-page {
+  padding: 24px;
+}
+
+.appt-add-toolbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.appt-add-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.appt-add-subtitle {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.appt-add-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.appt-add-card__header {
+  padding: 20px 24px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.appt-add-card__header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.appt-add-form {
+  padding: 24px;
+}
+
+.appt-add-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 22px;
+}
+
+.appt-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.appt-field--full {
+  grid-column: 1 / -1;
+}
+
+.appt-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.appt-field select,
+.appt-field input,
+.appt-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  border: 1px solid #dbe3ef;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #fff;
+  outline: none;
+}
+
+.appt-field textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.appt-field select:focus,
+.appt-field input:focus,
+.appt-field textarea:focus {
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12);
+}
+
+.appt-small {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.appt-add-actions {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.required {
+  color: #ef4444;
+}
+
+.form-errors {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.form-error-item {
+  color: #dc2626;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.form-error-item:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .appt-add-page {
+    padding: 14px;
+  }
+
+  .appt-add-toolbar {
+    flex-direction: column;
+  }
+
+  .appt-add-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .appt-add-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+</style>
+
+<div class="appt-add-page">
+
+  <div class="appt-add-toolbar">
+    <div>
+      <h2 class="appt-add-title">
+        <i class="fa-solid fa-calendar-plus"></i>
+        Tạo lịch hẹn mới
+      </h2>
+
+      <p class="appt-add-subtitle">
+        Chọn bệnh nhân, bác sĩ, ngày khám và khung giờ phù hợp.
+      </p>
+    </div>
+
+    <a href="/admin/appointments/list" class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      Quay lại
+    </a>
+  </div>
+
+  {if $error_message|default:''}
+    <div class="alert alert--danger">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      {$error_message}
+    </div>
+  {/if}
+
+  {if $success_message|default:''}
+    <div class="alert alert--success">
+      <i class="fa-solid fa-circle-check"></i>
+      {$success_message}
+    </div>
+  {/if}
+
+  <div class="appt-add-card">
+    <div class="appt-add-card__header">
+      <h3>
+        <i class="fa-solid fa-clipboard-list"></i>
+        Thông tin lịch hẹn
+      </h3>
+    </div>
+
+    <form method="POST"
+          action=""
+          class="appt-add-form"
+          id="adminApptCreateForm">
+
+      <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+      <input type="hidden" name="doo" value="submit">
+      <input type="hidden" name="save_appointment" value="1">
+      <input type="hidden" name="slot_start" id="apt_slot_start" value="{$error.INPUT.slot_start.value|default:''|escape}">
+
+      {if isset($error.INPUT)}
+        <div class="form-errors">
+          {foreach from=$error.INPUT item=field}
+            {if $field.error}
+              <div class="form-error-item">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                {$field.message}
+              </div>
+            {/if}
+          {/foreach}
+        </div>
+      {/if}
+
+      <div class="appt-add-grid">
+
+        <div class="appt-field">
+          <label for="appt_patient_id">
+            Bệnh nhân <span class="required">*</span>
+          </label>
+
+          <select name="patient_id" id="appt_patient_id" required>
+            <option value="">-- Chọn bệnh nhân --</option>
+
+            {foreach from=$patient_list item=p}
+              <option value="{$p.id}"
+                {if $error.INPUT.patient_id.value|default:'' == $p.id}selected{/if}>
+                {$p.full_name|escape}
+                {if $p.phone}
+                  ({$p.phone|escape})
+                {/if}
+              </option>
+            {/foreach}
+          </select>
+        </div>
+
+        <div class="appt-field">
+          <label for="appt_doctor_id">
+            Bác sĩ <span class="required">*</span>
+          </label>
+
+          <select name="doctor_id" id="appt_doctor_id" required>
+            <option value="">-- Chọn bác sĩ --</option>
+
+            {foreach from=$doctor_list item=d}
+              <option value="{$d.id}"
+                {if $error.INPUT.doctor_id.value|default:'' == $d.id}selected{/if}>
+                {$d.full_name|escape}
+                {if $d.specialty}
+                  — {$d.specialty|escape}
+                {/if}
+              </option>
+            {/foreach}
+          </select>
+        </div>
+
+        <div class="appt-field">
+          <label for="appt_date">
+            Ngày khám <span class="required">*</span>
+          </label>
+
+          <input
+            type="date"
+            name="apt_date"
+            id="appt_date"
+            required
+            min="{$smarty.now|date_format:'%Y-%m-%d'}"
+            value="{$error.INPUT.apt_date.value|default:''|escape}">
+        </div>
+
+        <div class="appt-field">
+          <label for="appt_timeslot_id">
+            Khung giờ khám <span class="required">*</span>
+          </label>
+
+          <select name="timeslot_id" id="appt_timeslot_id" required>
+            {if $error.INPUT.timeslot_id.value|default:''}
+              <option value="{$error.INPUT.timeslot_id.value|escape}" selected>
+                {$error.INPUT.timeslot_id.value|escape}
+              </option>
+            {else}
+              <option value="">-- Chọn ngày và bác sĩ trước --</option>
+            {/if}
+          </select>
+
+          <p class="appt-small" id="appt_slot_hint">
+            Chọn bác sĩ và ngày khám để tải khung giờ.
+          </p>
+        </div>
+
+        <div class="appt-field">
+          <label for="apt_type">Hình thức khám</label>
+
+          <select name="apt_type" id="apt_type">
+            <option value="offline"
+              {if $error.INPUT.apt_type.value|default:'offline' == 'offline'}selected{/if}>
+              Trực tiếp tại phòng khám
+            </option>
+
+            <option value="online"
+              {if $error.INPUT.apt_type.value|default:'offline' == 'online'}selected{/if}>
+              Khám online
+            </option>
+          </select>
+        </div>
+
+        <div class="appt-field appt-field--full">
+          <label for="symptoms">Triệu chứng / Lý do khám</label>
+
+          <textarea
+            name="symptoms"
+            id="symptoms"
+            rows="3"
+            placeholder="Mô tả triệu chứng hoặc lý do đến khám...">{$error.INPUT.symptoms.value|default:''|escape}</textarea>
+        </div>
+
+      </div>
+
+      <div class="appt-add-actions">
+        <a href="/admin/appointments/list" class="btn-admin-ghost">
+          Hủy
+        </a>
+
+        <button type="submit" class="btn-admin-primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+          Lưu lịch hẹn
+        </button>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<script>
+(function () {
+  var doctorSelect = document.getElementById('appt_doctor_id');
+  var dateInput = document.getElementById('appt_date');
+  var timeSelect = document.getElementById('appt_timeslot_id');
+  var slotStartInput = document.getElementById('apt_slot_start');
+  var hint = document.getElementById('appt_slot_hint');
+
+  function resetSlots(message) {
+    if (!timeSelect) return;
+
+    timeSelect.innerHTML = '';
+    var opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = message || '-- Chọn ngày và bác sĩ trước --';
+    timeSelect.appendChild(opt);
+
+    if (slotStartInput) {
+      slotStartInput.value = '';
+    }
+  }
+
+  function addSlot(value, label) {
+    var opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = label;
+    timeSelect.appendChild(opt);
+  }
+
+  function loadSlots() {
+    var doctorId = doctorSelect ? doctorSelect.value : '';
+    var dateVal = dateInput ? dateInput.value : '';
+
+    if (!doctorId || !dateVal) {
+      resetSlots('-- Chọn ngày và bác sĩ trước --');
+      if (hint) hint.textContent = 'Chọn bác sĩ và ngày khám để tải khung giờ.';
+      return;
+    }
+
+    /*
+     * Nếu bạn đã có API load slot thì thay URL bên dưới theo API thật.
+     * Hiện tại fallback tạo vài khung giờ mẫu để form không bị trống.
+     */
+    resetSlots('Đang tải khung giờ...');
+
+    setTimeout(function () {
+      timeSelect.innerHTML = '';
+
+      var slots = [
+        '08:00',
+        '08:30',
+        '09:00',
+        '09:30',
+        '10:00',
+        '10:30',
+        '13:30',
+        '14:00',
+        '14:30',
+        '15:00'
+      ];
+
+      addSlot('', '-- Chọn khung giờ --');
+
+      slots.forEach(function (slot) {
+        addSlot(slot, slot);
+      });
+
+      if (hint) {
+        hint.textContent = 'Đã tải khung giờ. Vui lòng chọn một khung giờ.';
+      }
+    }, 150);
+  }
+
+  if (doctorSelect) {
+    doctorSelect.addEventListener('change', loadSlots);
+  }
+
+  if (dateInput) {
+    dateInput.addEventListener('change', loadSlots);
+  }
+
+  if (timeSelect) {
+    timeSelect.addEventListener('change', function () {
+      if (slotStartInput) {
+        slotStartInput.value = timeSelect.value || '';
+      }
+    });
+  }
+})();
+</script>

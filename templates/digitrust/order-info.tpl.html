@@ -1,0 +1,272 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        {include file='breadcrumb.tpl.html' title='breadcrumb'}
+        <section class="container-f checkout-section">
+            <div class="container-l flex gap-20px flex-wrap checkout-container">
+                 <div class="checkout-right__content col-2 flex flex-col gap-20px flex-1">
+                    <h2 class="box-title">Tóm tắt đơn hàng</h2>
+                    <div class="box-bag flex flex-col gap-20px">
+                      {if $cartViewData}
+                        {foreach from=$cartViewData item=item}
+                            <div class="checkout-right__item gap-20px flex flex-wrap jus-content">
+                                <div class="checkout-right__desc flex flex-col gap-10px">
+                                    <h2>{$item.name}</h2>
+                                    <div class="flex flex-wrap gap-20px">
+                                        <p>Năm : <strong>{$item.year}</strong></p>
+                                    </div>
+                                    <div class="flex flex-wrap gap-20px">
+                                        <p>Số lượng : <strong>{$item.quantity}</strong></p>
+                                    </div>
+                                </div>
+                                <div class="checkout-right__function flex flex-col flex-1 gap-10px">
+                                    <div class="flex gap-10px flex-col">
+                                        <div class="checkout-right__price flex gap-10px">
+                                            <b class="currentPrice">
+                                                {$item.currentPrice|number_format:0:",":"."} VNĐ
+                                            </b>
+                                            {if $item.originalPrice > $item.currentPrice}
+                                            <span class="originalPrice">
+                                                {$item.originalPrice|number_format:0:",":"."} VNĐ
+                                            </span>
+                                            {/if}
+                                        </div>
+                                        {if $item.originalPrice > $item.currentPrice}
+                                        <div class="checkout-right__save">
+                                            <p>
+                                                Tiết kiệm:
+                                                <span class="savePrice">
+                                                    {$item.savePrice|number_format:0:",":"."} VNĐ
+                                                </span>
+                                            </p>
+                                        </div>
+                                        {/if}
+                                    </div>
+                                </div>
+                            </div>
+                        {/foreach}
+                    {/if}
+                    </div>
+                    <div class="summary-content flex-col flex gap-20px" data-vat="0.08">
+                        <div class="summary-item flex gap-10px jus-content">
+                            <p>Số lượng</p>
+                            <p>{$totalQuantity}</p>
+                        </div>
+                        <div class="summary-item flex gap-10px jus-content">
+                            <p>Tổng cộng</p>
+                            <p>{$subtotal|number_format:0:",":"."} VNĐ</p>
+                        </div>
+                        <div class="summary-item flex gap-10px jus-content">
+                            <p>Thuế VAT</p>
+                            <p>{$vat|number_format:0:",":"."} VNĐ</p>
+                        </div>
+                        <div class="summary-item flex gap-10px jus-content">
+                            <b>Thành tiền</b>
+                            <b class="text-color-primary">{$totalFinal|number_format:0:",":"."} VNĐ</b>
+                        </div>
+                    </div>
+                    <div class="price summary-total jus-content flex gap-10px">
+                        <span class="">Tổng cộng</span>
+                        <strong>{$totalFinal|number_format:0:",":"."} VNĐ</strong>
+                    </div>
+                    <!-- <a href="/thong-tin-don-hang" type="submit"
+                        class="btn-checkout__custom bg-primary text-color-white flex center-ver center-hor gap-10px">
+                        <img src="/templates/digitrust/img/icon/cart-shopping__white.svg" alt="cart shopping  white"
+                            loading="lazy" width="150" height="150">Đặt hàng
+                    </a> -->
+                    <div class="bg-gray flex flex-col gap-20px checkout-right__help">
+                        <b class="checkout-help__title">Bạn cần hỗ trợ?</b>
+                        <span class="checkout-help__decs">Chúng tôi sẵn sàng hỗ trợ <b>24/7</b></span>
+                        <div class="checkout-help__item flex center-ver gap-10px">
+                            <img class="checkout-help__img" src="./templates/digitrust/img/icon/phone-cart.svg"
+                                alt="phone cart" loading="lazy" width="13" height="13">
+                            <a class="checkout-help__link" href="tel:(+84.28).6268.0615">(+84.28).6268.0615</a>
+                        </div>
+                        <div class="checkout-help__item flex center-ver gap-10px">
+                            <img class="checkout-help__img" src="./templates/digitrust/img/icon/cmt-cart.svg"
+                                alt="cmt cart" loading="lazy" width="12" height="11">
+                            <a class="checkout-help__link" href="https://zalo.me/0977503750" target="_blank">Liên hệ trợ
+                                giúp</a>
+                        </div>
+                        <div class="checkout-help__item flex center-ver gap-10px footer-email">
+                            <img class="checkout-help__img" src="./templates/digitrust/img/icon/mail-cart.svg"
+                                alt="mail cart" loading="lazy" width="12" height="9">
+                            <img src="/templates/digitrust/img/logo/img-email.jpg" alt="email" loading="lazy"
+                                width="155" height="19">
+                        </div>
+                    </div>
+                </div>
+                <div class="col-2 tool-page flex flex-col flex-1 gap-20px">
+                    <div class="tool-box__header">
+                        <h3>Thông tin hóa đơn</h3>
+                    </div>
+                    <form class="billing-form js-validate-form flex flex-col gap-20px" data-form="billing">
+                        <div class="flex flex-wrap gap-20px">
+                            <!-- FULLNAME -->
+                            <div class="billing-form__item flex-1 flex flex-col gap-10px col-2">
+                                <p>Họ và tên</p>
+                                <div class="form-group flex">
+                                    <input type="text" name="fullName"
+                                        required
+                                        minlength="2"
+                                        maxlength="100"
+                                        data-msg="Tên từ 2 - 100 ký tự"
+                                        placeholder="Nguyễn Văn A"
+                                        value="{if $isLogin eq 1}{$customerInfo->getFullName()}{/if}">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+
+                            <!-- EMAIL -->
+                            <div class="billing-form__item flex-1 flex flex-col gap-10px col-2">
+                                <p>Email</p>
+                                <div class="form-group flex">
+                                    <input type="email" name="email"
+                                        required
+                                        maxlength="255"
+                                        data-msg="Email không hợp lệ hoặc quá dài"
+                                        placeholder="example@email.com"
+                                        value="{if $isLogin eq 1}{$customerInfo->getEmail()}{/if}">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-20px">
+                            <!-- COMPANY -->
+                            <div class="billing-form__item flex-1 flex flex-col gap-10px col-3">
+                                <p>Tên công ty</p>
+                                <div class="form-group flex">
+                                    <input type="text" name="organization"
+                                        required
+                                        maxlength="255"
+                                        data-msg="Tên công ty tối đa 255 ký tự"
+                                        placeholder="Công ty ABC"
+                                        value="{if $isLogin eq 1}{$customerInfo->getCompany()}{/if}">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+
+                            <!-- VAT -->
+                            <div class="billing-form__item flex-1 flex flex-col gap-10px col-3">
+                                <p>Số VAT</p>
+                                <div class="form-group flex">
+                                    <input type="text" name="vat" placeholder="123456789" required maxlength="20" data-msg="Số VAT tối đa 20 ký tự">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+
+                            <!-- PHONE -->
+                            <div class="billing-form__item flex-1 flex flex-col gap-10px col-3">
+                                <p>Số điện thoại</p>
+                                <div class="form-group flex">
+                                    <input type="tel" name="phone"
+                                        required
+                                        pattern="^(0|\+84)[0-9]{9}$"
+                                        data-msg="Số điện thoại phải bắt đầu bằng 0 hoặc +84 và đủ 10 số"
+                                        placeholder="0123456789"
+                                        value="{if $isLogin eq 1}{$customerInfo->getTel()}{/if}">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-20px">
+                            <!-- COUNTRY -->
+                            <div class="billing-form__item flex-1 flex flex-col gap-10px col-2">
+                                <p>Quốc gia</p>
+                                <div class="flex">
+                                    <select name="country" class="js-example-tags" id="countrySelect" required data-msg="Vui lòng chọn quốc gia">
+                                        {if $listCountries}
+                                            {foreach from=$listCountries item=country}
+                                                <option value="{$country->getCode()}" {if $country->getCode() == "VNM"}selected{/if}>
+                                                    {$country->getName()}
+                                                </option>
+                                            {/foreach}
+                                        {/if}
+                                    </select>
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-wrap gap-20px areas__container">
+                            <!-- CITY -->
+                            <div class="billing-form__item flex-1 flex-col gap-10px col-2 flex">
+                                <p>Tỉnh/Thành phố</p>
+                                <div class="flex">
+                                    <select name="city" class="js-example-tags" id="citySelect" required data-msg="Vui lòng chọn tỉnh/thành">
+                                        <option value="" disabled selected>Chọn Tỉnh/Thành phố</option>
+                                        {if $listAreas}
+                                            {foreach from=$listAreas item=area}
+                                                <option value="{$area->getId()}">{$area->getFullName()}</option>
+                                            {/foreach}
+                                        {/if}
+                                    </select>
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex-wrap gap-20px wards__container">
+                            <!-- WARDS -->
+                            <div class="billing-form__item flex-1 flex flex-col gap-10px col-2">
+                                <p>Phường,Xã</p>
+                                <div class="flex">
+                                    <select class="js-example-tags" name="wards" id="wardsSelect" required data-msg="Vui lòng chọn phường/xã">
+                                        <option value="">-- Select District --</option>
+                                    </select>
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-20px">
+                            <!-- ZIP -->
+                            <div class="billing-form__item flex-1 flex flex-col gap-10px col-2">
+                                <p>Mã bưu điện</p>
+                                <div class="form-group flex">
+                                    <input type="text" name="zip"
+                                        required
+                                        maxlength="20"
+                                        data-msg="Vui lòng nhập mã bưu điện"
+                                        placeholder="700000">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-20px">
+                            <!-- ADDRESS -->
+                            <div class="billing-form__item flex-1 flex flex-col gap-10px col-2">
+                                <p>Địa chỉ chi tiết</p>
+                                <div class="form-group flex">
+                                    <input type="text" name="address"
+                                        maxlength="255"
+                                        data-msg="Địa chỉ tối đa 255 ký tự"
+                                        placeholder="123 Đường ABC, Phường XYZ, Quận 1, TP.HCM"
+                                        value="{if $isLogin eq 1}{$customerInfo->getAddress()}{/if}">
+                                    <small class="error-msg"></small>
+                                </div>
+                            </div>
+                        </div>
+                        <button href="/thong-tin-don-hang" type="submit"
+                        class="btn-checkout__custom bg-primary text-color-white flex center-ver center-hor gap-10px">
+                        <img src="/templates/digitrust/img/icon/cart-shopping__white.svg" alt="cart shopping  white"
+                            loading="lazy" width="150" height="150">Đặt hàng
+                        </button>
+                    </form>
+                </div>
+               
+
+            </div>
+
+        </section>
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

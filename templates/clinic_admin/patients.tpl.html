@@ -1,0 +1,113 @@
+{include file="layout/sidebar.tpl.html" page_title="Quản lý bệnh nhân" active_page="patients"}
+
+{if $admin_clinic_action == 'add'}
+  {include file="patientsadd.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'import'}
+  {include file="patientsimport.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'edit'}
+  {include file="patientsedit.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'delete'}
+  {include file="patientdelete.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'cleantrash'}
+  {include file="patientscleantrash.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'view'}
+  {include file="patientsview.tpl.html"}{include file="layout/footer.tpl.html"}
+{elseif $admin_clinic_action == 'history'}
+  {include file="patientshistory.tpl.html"}{include file="layout/footer.tpl.html"}
+{else}
+
+{assign var="pbu" value=$patients_base_url|default:'/admin/patients'}
+
+<style>
+  .pat-filter-grid { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pat-filter-grid select { height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 12px; font-size: .85rem; font-family: inherit; color: #334155; outline: none; }
+  .pat-filter-grid select:focus { border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(14,165,233,.08); }
+
+  .table-actions { display: flex; gap: 4px; }
+  .table-actions .act-btn {
+    width: 33px; height: 33px; border-radius: 8px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: .85rem;
+    border: 1px solid #e2e8f0; background: #fff; color: #64748b;
+    text-decoration: none; cursor: pointer; transition: all .15s;
+  }
+  .table-actions .act-btn:hover { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+  .table-actions .act-btn--view:hover { background: #e0f2fe; border-color: #7dd3fc; color: #0284c7; }
+  .table-actions .act-btn--edit:hover { background: #e0f2fe; border-color: #7dd3fc; color: #0284c7; }
+  .table-actions .act-btn--hist:hover { background: #d1fae5; border-color: #6ee7b7; color: #059669; }
+  .table-actions .act-btn--hide:hover { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+  .table-actions .act-btn--del:hover { background: #fee2e2; border-color: #fecaca; color: #dc2626; }
+
+  .admin-table thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 600; padding: 12px 16px; }
+  .admin-table tbody td { padding: 12px 16px; vertical-align: middle; }
+  .admin-table tbody tr { transition: background .15s; }
+  .admin-table tbody tr:hover { background: #f8fafc; }
+</style>
+
+<div class="page-toolbar">
+<div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-hospital-user"></i> Danh sách bệnh nhân</h2>
+    <p class="page-subtitle">Quản lý hồ sơ bệnh nhân (EMR)</p>
+  </div>
+  <div class="page-toolbar__right">
+    <a href="/admin.php?op=clinic_admin&act=patients&mod=export" class="btn-admin-secondary">
+    <i class="fa-solid fa-file-export"></i> Export tổng thể
+  </a>
+    <a href="{$pbu}?action=create" class="btn-admin-primary"><i class="fa-solid fa-plus"></i> Thêm bệnh nhân</a>
+  </div>
+</div>
+
+{if isset($success_message) && $success_message}
+<div class="alert alert--success">
+  <i class="fa-solid fa-circle-check"></i> {$success_message}
+</div>
+{/if}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="{$pbu}" class="filter-bar">
+      <div class="filter-bar__group pat-filter-grid">
+        <div class="filter-input" style="flex:4;min-width:420px"><i class="fa-solid fa-magnifying-glass"></i><input type="text" name="q" placeholder="Tên, CCCD, SĐT, mã BN..." value="{$filter.q|default:''}"></div>
+        <select name="gender"><option value="">Tất cả giới tính</option><option value="male" {if $filter.gender == 'male'}selected{/if}>Nam</option><option value="female" {if $filter.gender == 'female'}selected{/if}>Nữ</option></select>
+        <select name="status"><option value="active" {if $filter.status == 'active'}selected{/if}>Đang hoạt động</option><option value="inactive" {if $filter.status == 'inactive'}selected{/if}>Đã delete</option><option value="all" {if $filter.status == 'all'}selected{/if}>Tất cả</option></select>
+        <button type="submit" class="btn-admin-secondary"><i class="fa-solid fa-filter"></i> Lọc</button>
+        <a href="{$pbu}" class="btn-admin-ghost">Xóa lọc</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead><tr><th>Mã BN</th><th>Bệnh nhân</th><th>Ngày sinh</th><th>Giới tính</th><th>SĐT</th><th>Trạng thái</th><th>BHYT</th><th>Lần khám</th><th style="width:175px">Thao tác</th></tr></thead>
+      <tbody>
+        {foreach from=$patients item=p}
+        <tr>
+          <td><span class="code-tag">{$p.patient_code}</span></td>
+          <td><div class="table-user"><div class="table-avatar">{$p.full_name|truncate:1:""|escape:'html'}</div><div><strong>{$p.full_name|escape:'html'}</strong><small>{$p.email|default:'—'|escape:'html'}</small></div></div></td>
+          <td>{$p.birthday|default:'—'|date_format:"%d/%m/%Y"}</td>
+          <td>{if $p.gender == 'male'}Nam{elseif $p.gender == 'female'}Nữ{else}Khác{/if}</td>
+          <td>{$p.phone|default:'—'}</td>
+          <td>{if $p.is_active}<span class="badge badge--success">Hoạt động</span>{else}<span class="badge badge--danger">Đã delete</span>{/if}</td>
+          <td>{if $p.bhyt}<span class="badge badge--success"><i class="fa-solid fa-check"></i> Có</span>{else}<span class="badge badge--neutral">Không</span>{/if}</td>
+          <td>{$p.last_visit|default:'—'|date_format:"%d/%m/%Y"}</td>
+          <td>
+            <div class="table-actions">
+              <a href="{$pbu}?action=view&amp;id={$p._id}" class="act-btn act-btn--view" title="Xem hồ sơ"><i class="fa-solid fa-folder-open"></i></a>
+              <a href="{$pbu}?action=edit&amp;id={$p._id}" class="act-btn act-btn--edit" title="Sửa"><i class="fa-solid fa-pen"></i></a>
+              <a href="{$pbu}?action=history&amp;id={$p._id}" class="act-btn act-btn--hist" title="Lịch sử khám"><i class="fa-solid fa-clock-rotate-left"></i></a>
+              <a href="{$pbu}?action=delete&amp;id={$p._id}" class="act-btn act-btn--hide" title="Delete (ẩn)"><i class="fa-solid fa-eye-slash"></i></a>
+              <a href="{$pbu}?action=clean&amp;id={$p._id}" class="act-btn act-btn--del" title="Xóa DB"><i class="fa-solid fa-trash"></i></a>
+            </div>
+          </td>
+        </tr>
+        {foreachelse}
+        <tr><td colspan="9" class="table-empty">Chưa có bệnh nhân nào</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}
+{/if}

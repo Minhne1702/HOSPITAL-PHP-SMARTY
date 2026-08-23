@@ -1,0 +1,1422 @@
+﻿{assign var="role" value=$current_user_role|default:'guest'}
+
+{if $role == 'doctor'}
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_appointments|default:'Lịch hẹn' active_page="appointments"}
+
+<div class="page-toolbar" role="region" aria-label="Toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-calendar-check"></i>
+      <span>{$messages.clinic_apt_my_appointments|default:'Lịch hẹn của tôi'}</span>
+    </h2>
+    <p class="page-subtitle">
+      {$messages.clinic_apt_all_assigned|default:'Tất cả lịch hẹn được phân công'}
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <button class="btn btn-secondary" onclick="window.print()">
+      <i class="fa-solid fa-print"></i>
+      <span>In lịch hẹn</span>
+    </button>
+  </div>
+</div>
+
+<div class="status-tabs mb-1" role="tablist" aria-label="Lọc trạng thái lịch hẹn">
+  {assign var="cur" value=$filter.status|default:''}
+
+  <a href="/appointments" class="status-tab {if $cur==''}active{/if}" role="tab">
+    <i class="fa-solid fa-list"></i>
+    <span>{$messages.clinic_apt_all|default:'Tất cả'}</span>
+    <span class="tab-count">{$count.all|default:0}</span>
+  </a>
+
+  <a href="/appointments?status=pending" class="status-tab {if $cur=='pending'}active{/if}" role="tab">
+    <i class="fa-solid fa-clock"></i>
+    <span>{$messages.clinic_apt_pending_confirm|default:'Chờ xác nhận'}</span>
+    <span class="tab-count tab-count--warning">{$count.pending|default:0}</span>
+  </a>
+
+  <a href="/appointments?status=waiting" class="status-tab {if $cur=='waiting' || $cur=='waiting_exam'}active{/if}" role="tab">
+    <i class="fa-solid fa-hourglass-half"></i>
+    <span>{$messages.clinic_apt_waiting_exam|default:'Chờ khám'}</span>
+    <span class="tab-count tab-count--blue">{$count.doctor_waiting|default:0}</span>
+  </a>
+
+  <a href="/appointments?status=completed" class="status-tab {if $cur=='completed'}active{/if}" role="tab">
+    <i class="fa-solid fa-check-circle"></i>
+    <span>{$messages.clinic_apt_completed|default:'Hoàn thành'}</span>
+    <span class="tab-count tab-count--success">{$count.completed|default:0}</span>
+  </a>
+</div>
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/appointments" class="filter-bar">
+      <div class="filter-bar__group">
+        <div class="filter-input">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input
+            type="text"
+            name="q"
+            placeholder="{$messages.clinic_apt_patient_name|default:'Tên bệnh nhân...'}"
+            value="{$filter.q|default:''}"
+          />
+        </div>
+
+        <input type="date" name="date" value="{$filter.date|default:''}" />
+
+        {if $filter.status|default:'' neq ''}
+          <input type="hidden" name="status" value="{$filter.status|default:''}">
+        {/if}
+
+        <button type="submit" class="btn-admin-secondary">
+          <i class="fa-solid fa-filter"></i>
+          {$messages.clinic_apt_filter|default:'Lọc'}
+        </button>
+
+        {if $filter.q|default:'' neq '' || $filter.date|default:'' neq ''}
+          <a href="/appointments{if $filter.status|default:'' neq ''}?status={$filter.status|default:''}{/if}" class="btn-admin-secondary" style="color:#64748b">
+            <i class="fa-solid fa-xmark"></i>
+            Xóa lọc
+          </a>
+        {/if}
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_patients|default:'Bệnh nhân'}</th>
+          <th>{$messages.clinic_apt_date_time|default:'Ngày giờ'}</th>
+          <th>{$messages.clinic_apt_type|default:'Hình thức'}</th>
+          <th>{$messages.clinic_dash_symptoms_col|default:'Triệu chứng'}</th>
+          <th>{$messages.clinic_status|default:'Trạng thái'}</th>
+          <th>{$messages.clinic_actions|default:'Thao tác'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$appointments|default:[] item=apt}
+        <tr>
+          <td>
+            <div class="table-user">
+              <div class="table-avatar">
+                {$apt.patient_name|default:'?'|truncate:1:""}
+              </div>
+              <div>
+                <strong>{$apt.patient_name|default:'—'}</strong>
+                <small>{$apt.patient_code|default:''}</small>
+              </div>
+            </div>
+          </td>
+
+          <td>
+            <strong>
+              {if $apt.date|default:''}
+                {$apt.date|date_format:"%d/%m/%Y"}
+              {elseif $apt.appointment_date|default:''}
+                {$apt.appointment_date|date_format:"%d/%m/%Y"}
+              {else}
+                —
+              {/if}
+            </strong>
+            <br />
+            <small>
+              {$apt.time|default:$apt.appointment_hour|default:$apt.time_slot|default:'—'}
+            </small>
+          </td>
+
+          <td>
+            {if $apt.type|default:'' == 'online'}
+              <span class="badge badge--blue">
+                <i class="fa-solid fa-video"></i> Online
+              </span>
+            {else}
+              <span class="badge badge--neutral">
+                {$messages.clinic_apt_onsite|default:'Trực tiếp'}
+              </span>
+            {/if}
+          </td>
+
+          <td>
+            <span style="font-size: 13px">
+              {$apt.symptoms|default:$apt.symptoms_initial|default:'—'|truncate:40:'...'}
+            </span>
+          </td>
+
+          <td>
+            {if $apt.status|default:'' == 'pending' || $apt.status|default:'' == 'pending_confirmation' || $apt.status|default:'' == 'pending_special_approval'}
+              <span class="badge badge--warning">
+                {$messages.clinic_apt_pending_confirm|default:'Chờ xác nhận'}
+              </span>
+
+            {elseif $apt.status|default:'' == 'confirmed' || $apt.status|default:'' == 'waiting_exam' || $apt.status|default:'' == 'waiting'}
+              <span class="badge badge--blue">
+                {$messages.clinic_apt_waiting_exam|default:'Chờ khám'}
+              </span>
+
+            {elseif $apt.status|default:'' == 'in_exam'}
+              <span class="badge badge--blue">
+                {$messages.clinic_apt_examining|default:'Đang khám'}
+              </span>
+
+            {elseif $apt.status|default:'' == 'pending_payment'}
+              <span class="badge badge--warning">
+                {$messages.clinic_apt_pending_payment|default:'Chờ thanh toán'}
+              </span>
+
+            {elseif $apt.status|default:'' == 'pending_dispense'}
+              <span class="badge badge--blue">
+                {$messages.clinic_apt_pending_dispense|default:'Chờ phát thuốc'}
+              </span>
+
+            {elseif $apt.status|default:'' == 'completed'}
+              <span class="badge badge--success">
+                {$messages.clinic_apt_completed|default:'Hoàn thành'}
+              </span>
+
+            {elseif $apt.status|default:'' == 'cancelled'}
+              <span class="badge badge--danger">
+                {$messages.clinic_apt_cancelled|default:'Đã hủy'}
+              </span>
+
+            {else}
+              <span class="badge badge--neutral">
+                {$apt.status_text|default:$apt.status|default:'—'}
+              </span>
+            {/if}
+          </td>
+
+          <td>
+            <div class="table-actions">
+              {if $apt.type|default:'' == 'online' && $apt.status|default:'' == 'confirmed'}
+                <a
+                  href="/telemedicine?apt_id={$apt.id|default:''}"
+                  class="btn-admin-primary"
+                  style="font-size: 12px; padding: 0.35rem 0.75rem; background: #8b5cf6; border-color: #8b5cf6;"
+                >
+                  <i class="fa-solid fa-video"></i>
+                  {$messages.clinic_apt_online|default:'Khám Online'}
+                </a>
+              {else}
+                <a
+                  href="/records?patient_id={$apt.patient_id|default:''}"
+                  class="btn-admin-secondary"
+                  style="font-size: 12px; padding: 0.35rem 0.75rem"
+                >
+                  <i class="fa-solid fa-folder-open"></i>
+                  {$messages.clinic_apt_record|default:'Hồ sơ'}
+                </a>
+              {/if}
+
+              <a
+                href="/appointments?action=view&amp;id={$apt.id|default:''}"
+                class="action-btn"
+                title="{$messages.clinic_view_details|default:'Xem chi tiết'}"
+              >
+                <i class="fa-solid fa-eye"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+
+        {foreachelse}
+        <tr>
+          <td colspan="6" class="table-empty">
+            {$messages.clinic_apt_no_appointments_found|default:'Không có lịch hẹn nào'}
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}
+
+{elseif $role == 'patient'}
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_apt_manage_patient_title|default:'Quản lý lịch hẹn' active_page="appointments"}
+
+<style>
+  .booking-wrapper { max-width: 1000px; margin: 2rem auto 4rem auto; padding: 0 1.5rem; }
+  
+  /* Toolbar */
+  .page-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
+  .page-title { margin: 0; font-size: 1.5rem; color: #0f172a; display: flex; align-items: center; gap: 10px; }
+  
+  /* Tabs Filter */
+  .tabs { margin-bottom: 2rem; border-bottom: 1px solid #e2e8f0; display: flex; gap: 2rem; overflow-x: auto; white-space: nowrap; padding-bottom: 1px; }
+  .tabs a { padding: 0.75rem 0; font-weight: 500; text-decoration: none; color: #64748b; border-bottom: 2px solid transparent; transition: all 0.2s; }
+  .tabs a:hover { color: #0284c7; }
+  .tabs a.active { color: #0284c7; border-bottom-color: #0284c7; }
+
+  /* Thẻ lịch hẹn */
+  .appt-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: all 0.2s; }
+  .appt-card:hover { border-color: #bae6fd; box-shadow: 0 6px 15px rgba(2, 132, 199, 0.08); transform: translateY(-2px); }
+  .appt-info { display: flex; gap: 1.5rem; align-items: center; flex: 1; min-width: 280px; }
+  .appt-date { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 12px; padding: 0.75rem 1rem; text-align: center; min-width: 85px; }
+  .appt-date strong { display: block; font-size: 1.8rem; color: #0284c7; line-height: 1; margin-bottom: 5px; font-weight: 700; }
+  .appt-date span { font-size: 0.85rem; color: #0369a1; font-weight: 600; text-transform: uppercase; }
+  .appt-details h4 { margin: 0 0 0.5rem 0; color: #0f172a; font-size: 1.2rem; }
+  .appt-details p { margin: 0 0 0.35rem 0; color: #475569; font-size: 0.95rem; }
+  .badge { padding: 4px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; display: inline-block; }
+
+  /* Modal Chi tiết */
+  .modal-detail { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(15, 23, 42, 0.7); align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .modal-content { background: #fff; border-radius: 20px; width: 95%; max-width: 650px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+  .modal-header { padding: 1.5rem 2rem; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border-radius: 20px 20px 0 0; position: sticky; top: 0; z-index: 10; }
+  .modal-body { padding: 2rem; }
+  .close-btn { font-size: 1.8rem; color: #94a3b8; cursor: pointer; border: none; background: transparent; padding: 0; line-height: 1; }
+  .close-btn:hover { color: #ef4444; }
+
+  /* Mã QR */
+  .qr-section { text-align: center; margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px dashed #cbd5e1; }
+  .qr-box { display: inline-block; padding: 15px; background: #fff; border: 2px solid #e2e8f0; border-radius: 16px; margin-bottom: 1rem; }
+  .qr-code { display: block; width: 180px; height: 180px; }
+
+  /* Timeline Trạng thái (Tối ưu lướt ngang trên Mobile) */
+  .timeline-container { overflow-x: auto; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .tracking-wrapper { position: relative; padding: 0 20px; min-width: 550px; /* Đảm bảo đủ rộng không vỡ trên mobile */ }
+  .tracking-line { position: absolute; top: 22px; left: 50px; right: 50px; height: 4px; background: #f1f5f9; z-index: 1; border-radius: 2px; }
+  .tracking-line-fill { position: absolute; top: 0; left: 0; height: 100%; background: #10b981; border-radius: 2px; transition: width 0.5s ease; }
+  .tracking-steps { display: flex; justify-content: space-between; position: relative; z-index: 2; }
+  .track-step { display: flex; flex-direction: column; align-items: center; width: 90px; }
+  .track-icon { width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 4px solid #f1f5f9; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; color: #94a3b8; transition: all 0.3s; }
+  .track-text { margin-top: 12px; font-size: 0.85rem; color: #64748b; font-weight: 500; text-align: center; line-height: 1.3; }
+  
+  .track-step.completed .track-icon { border-color: #10b981; background: #10b981; color: #fff; }
+  .track-step.completed .track-text { color: #059669; }
+  .track-step.active .track-icon { border-color: #0284c7; background: #fff; color: #0284c7; box-shadow: 0 0 0 5px #e0f2fe; }
+  .track-step.active .track-text { color: #0284c7; font-weight: 600; }
+</style>
+
+<div class="booking-wrapper">
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title"><i class="fa-regular fa-calendar-check" style="color: #0284c7;"></i> {$messages.clinic_apt_my_appointments|default:'Lịch hẹn của tôi'}</h2>
+    </div>
+    <div class="page-toolbar__right">
+      <a href="/book" class="btn-primary" style="background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff; padding: 0.85rem 1.5rem; border-radius: 10px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.2);">
+        <i class="fa-solid fa-plus"></i> {$messages.clinic_apt_new_booking|default:'Đặt lịch mới'}
+      </a>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <a href="/appointments?status=all" class="{if $filter.status|default:'all' == 'all'}active{/if}">{$messages.clinic_apt_all|default:'Tất cả'}</a>
+    <a href="/appointments?status=pending" class="{if $filter.status|default:'all' == 'pending'}active{/if}">{$messages.clinic_apt_pending_confirm|default:'Chờ xác nhận'}</a>
+    <a href="/appointments?status=completed" class="{if $filter.status|default:'all' == 'completed'}active{/if}">{$messages.clinic_apt_completed|default:'Hoàn thành'}</a>
+    <a href="/appointments?status=cancelled" class="{if $filter.status|default:'all' == 'cancelled'}active{/if}">{$messages.clinic_apt_cancelled|default:'Đã hủy'}</a>
+  </div>
+
+  <div class="appointments-list">
+    {if isset($appointments) && $appointments|@count > 0}
+      {foreach from=$appointments item=apt}
+      <div class="appt-card">
+        <div class="appt-info">
+          <div class="appt-date">
+            <strong>{$apt.appointment_date|date_format:"%d"}</strong>
+            <span>{$messages.clinic_dash_month_short|default:'Thg'} {$apt.appointment_date|date_format:"%m"}</span>
+          </div>
+          <div class="appt-details">
+            <h4>BS. {$apt.doctor_name}</h4>
+            <p><i class="fa-solid fa-stethoscope" style="color: #94a3b8; width: 20px;"></i> {$apt.specialty_name|default:$messages.clinic_dash_specialty_general|default:'Đa khoa'}</p>
+            <p><i class="fa-regular fa-clock" style="color: #94a3b8; width: 20px;"></i> {$apt.time_slot|default:'—'} | {$messages.clinic_apt_day|default:'Ngày'} {$apt.appointment_date|date_format:"%d/%m/%Y"}</p>
+            <div style="margin-top: 0.75rem;">
+                <span class="badge" style="
+                    {if $apt.status == 'pending'}background: #fef3c7; color: #d97706;
+                    {elseif $apt.status == 'completed'}background: #dcfce7; color: #15803d;
+                    {else}background: #e0f2fe; color: #0369a1;{/if}">
+                    <i class="fa-solid fa-circle-dot" style="font-size: 0.6rem; margin-right: 4px;"></i> {$apt.status_text}
+                </span>
+                <span class="badge" style="background:#f8fafc; color:#475569; border: 1px solid #e2e8f0; margin-left:8px;">{$messages.clinic_apt_code_label|default:'Mã:'} {$apt.code|default:$apt.booking_code|default:$apt.apt_id|default:$apt.id|default:''}</span>
+            </div>
+          </div>
+        </div>
+        <div class="appt-actions" style="display: flex; gap: 0.75rem; align-items: center;">
+          <button type="button" onclick="openDetailModal('{$apt.id|escape:'javascript'}')" style="background: #f0f9ff; color: #0284c7; padding: 0.75rem 1.25rem; border-radius: 10px; border: 1px solid #bae6fd; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; transition: all 0.2s;">
+            <i class="fa-solid fa-shoe-prints"></i> {$messages.clinic_apt_track_progress|default:'Theo dõi tiến trình'}
+          </button>
+          {if !empty($apt.show_mock_pay)}
+          <a href="/appointment-pay?apt_id={$apt.id|default:''}" style="background: linear-gradient(135deg, #10b981, #059669); color: #fff; padding: 0.75rem 1.25rem; border-radius: 10px; text-decoration: none; font-weight: 600; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-qrcode"></i> {$messages.clinic_apt_qr_payment|default:'Thanh toán QR'}
+          </a>
+          {/if}
+          {if $apt.can_cancel == 1}
+          <button type="button" onclick="cancelAppointment('{$apt.id|default:''|escape:'javascript'}')" style="background: #fee2e2; color: #dc2626; padding: 0.75rem 1.25rem; border-radius: 10px; border: 1px solid #fca5a5; cursor: pointer; display: flex; align-items: center; gap: 8px; font-weight: 600; transition: all 0.2s;">
+            <i class="fa-solid fa-trash-can"></i> {$messages.clinic_apt_cancel_apt|default:'Hủy lịch'}
+          </button>
+          {/if}
+        </div>
+      </div>
+      {/foreach}
+    {else}
+      <div class="empty-state" style="text-align: center; padding: 5rem 1rem; background: #fff; border-radius: 16px; border: 1px dashed #cbd5e1;">
+        <i class="fa-regular fa-calendar-xmark" style="font-size: 3.5rem; color: #cbd5e1; margin-bottom: 1.5rem;"></i>
+        <h3 style="color: #0f172a; margin-bottom: 0.5rem; font-size: 1.25rem;">{$messages.clinic_apt_no_appointments|default:'Không tìm thấy lịch hẹn'}</h3>
+        <p style="color: #64748b;">{$messages.clinic_apt_no_apt_desc|default:'Bạn hiện tại chưa có lịch hẹn nào trong danh sách này.'}</p>
+      </div>
+    {/if}
+  </div>
+  <div id="detailModal" class="modal-detail">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin: 0; color: #0f172a; font-size: 1.3rem;">{$messages.clinic_apt_progress|default:'Tiến trình khám bệnh'}</h3>
+          <p style="margin: 5px 0 0 0; color: #64748b; font-size: 0.95rem;">{$messages.clinic_apt_record_code|default:'Mã hồ sơ:'} <strong id="m_code" style="color: #0284c7;">—</strong></p>
+        </div>
+        <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="qr-section">
+          <div class="qr-box"><img id="m_qr_img" class="qr-code" src="" alt="QR Code"></div>
+          <p style="margin: 0; color: #475569; font-size: 0.95rem; font-weight: 500;">{$messages.clinic_apt_show_to_reception|default:'Đưa mã này cho Lễ tân hoặc quét tại Kiosk'}</p>
+        </div>
+
+        <h4 style="margin: 0 0 1.5rem 0; color: #0f172a; font-size: 1.1rem;">{$messages.clinic_apt_current_status|default:'Trạng thái hiện tại'}</h4>
+        <div class="timeline-container">
+          <div class="tracking-wrapper">
+            <div class="tracking-line"><div id="m_progress_bar" class="tracking-line-fill"></div></div>
+            <div class="tracking-steps">
+              <div class="track-step" id="ts_pending"><div class="track-icon"><i class="fa-solid fa-file-signature"></i></div><div class="track-text">{$messages.clinic_apt_progress_confirm|default:'Xác nhận'}</div></div>
+              <div class="track-step" id="ts_waiting"><div class="track-icon"><i class="fa-solid fa-hospital-user"></i></div><div class="track-text">{$messages.clinic_apt_waiting_exam|default:'Chờ khám'}</div></div>
+              <div class="track-step" id="ts_consulting"><div class="track-icon"><i class="fa-solid fa-user-doctor"></i></div><div class="track-text">{$messages.clinic_apt_examining|default:'Đang khám'}</div></div>
+              <div class="track-step" id="ts_billing"><div class="track-icon"><i class="fa-solid fa-file-invoice-dollar"></i></div><div class="track-text">{$messages.clinic_apt_progress_payment|default:'Thanh toán'}</div></div>
+              <div class="track-step" id="ts_pharmacy"><div class="track-icon"><i class="fa-solid fa-pills"></i></div><div class="track-text">{$messages.clinic_apt_medication|default:'Lấy thuốc'}</div></div>
+              <div class="track-step" id="ts_completed"><div class="track-icon"><i class="fa-solid fa-check-double"></i></div><div class="track-text">{$messages.clinic_apt_completed|default:'Hoàn thành'}</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: #f8fafc; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e8f0; margin-top: 1rem;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+              <small style="color: #64748b; display: block; margin-bottom: 4px;">{$messages.clinic_apt_assigned_doctor|default:'Bác sĩ phụ trách'}</small>
+              <strong id="m_doctor" style="color: #0f172a; font-size: 1.05rem;">—</strong>
+            </div>
+            <div>
+              <small style="color: #64748b; display: block; margin-bottom: 4px;">{$messages.clinic_specialty|default:'Chuyên khoa'}</small>
+              <strong id="m_specialty" style="color: #0f172a; font-size: 1.05rem;">—</strong>
+            </div>
+            <div style="grid-column: span 2;">
+              <small style="color: #64748b; display: block; margin-bottom: 4px;">{$messages.clinic_apt_appointment_time|default:'Thời gian hẹn'}</small>
+              <strong id="m_datetime" style="color: #0284c7; font-size: 1.05rem;">—</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+  {include file="layout/pagination.tpl.html"}
+
+{include file="layout/footer.tpl.html"}
+
+<script>
+// Nhận dữ liệu JSON từ Controller
+const appointmentsData = {$appointments_json|default:'[]'};
+
+{literal}
+function openDetailModal(apptId) {
+    const appt = appointmentsData.find(a => String(a.id) === String(apptId));
+    if (!appt) {
+      alert('{/literal}{$messages.clinic_apt_not_found|default:"Không tìm thấy thông tin lịch hẹn."|escape:'javascript'}{literal}');
+      return;
+    }
+
+    // 1. Đổ dữ liệu Text
+    const code = appt.code || appt.booking_code || appt.apt_id || appt.id || '';
+    const dateValue = appt.date || appt.appointment_date || '';
+    const timeValue = appt.time || appt.time_slot || appt.appointment_hour || '';
+    document.getElementById('m_code').textContent = code || '—';
+    document.getElementById('m_doctor').textContent = 'BS. ' + (appt.doctor_name || '—');
+    document.getElementById('m_specialty').textContent = appt.specialty || appt.specialty_name || appt.doctor_specialty || '—';
+    
+    // Xử lý hiển thị ngày tháng
+    const d = new Date(dateValue);
+    // Xử lý fallback nếu trình duyệt không parse được date chuẩn
+    let dateStr = dateValue || '—'; 
+    if(!isNaN(d)) {
+        dateStr = d.toLocaleDateString('vi-VN');
+    }
+    document.getElementById('m_datetime').textContent = (timeValue || '—') + ' | {/literal}{$messages.clinic_apt_day|default:'Ngày'}{literal} ' + dateStr;
+
+    // 2. Tạo mã QR (API QR Server)
+    document.getElementById('m_qr_img').src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' + encodeURIComponent(code);
+
+    // 3. Logic Timeline
+    const steps = ['pending', 'waiting', 'consulting', 'billing', 'pharmacy', 'completed'];
+    let currentIndex = steps.indexOf(appt.step || appt.status);
+    if (currentIndex === -1) currentIndex = 0; 
+
+    // Reset & Update class
+    steps.forEach((step, index) => {
+        const el = document.getElementById('ts_' + step);
+        if(!el) return;
+        el.classList.remove('completed', 'active');
+        if (index < currentIndex) el.classList.add('completed');
+        else if (index === currentIndex) el.classList.add('active');
+    });
+
+    // Cập nhật thanh ProgressBar ngang
+    const progressPercent = (currentIndex / (steps.length - 1)) * 100;
+    document.getElementById('m_progress_bar').style.width = progressPercent + '%';
+
+    // Hiển thị Modal
+    document.getElementById('detailModal').style.display = 'flex';
+}
+
+function closeDetailModal() {
+    document.getElementById('detailModal').style.display = 'none';
+}
+
+// Đóng modal khi click ra ngoài vùng trắng
+window.onclick = function(event) {
+  const modal = document.getElementById('detailModal');
+  if (event.target == modal) closeDetailModal();
+}
+
+function cancelAppointment(aptId) {
+  if (!confirm('{/literal}{$messages.clinic_apt_cancel_confirm|default:"Bạn chắc chắn muốn hủy lịch hẹn này? Hành động này không thể hoàn tác."|escape:'javascript'}{literal}')) return;
+
+  const fd = new FormData();
+  fd.append('id', aptId);
+
+  fetch('/ajax.php?op=clinic_appointments&act=cancel_patient', {
+    method: 'POST',
+    body: fd,
+    credentials: 'same-origin'
+  })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      alert(data.message || (data.success ? '{/literal}{$messages.clinic_apt_cancel_success|default:"Đã hủy lịch hẹn."|escape:'javascript'}{literal}' : '{/literal}{$messages.clinic_load_error|default:"Có lỗi xảy ra."|escape:'javascript'}{literal}'));
+      if (data.success) {
+        window.location.href = data.redirect || '/appointments';
+      }
+    })
+    .catch(function() {
+      alert('{/literal}{$messages.clinic_load_error|default:"Có lỗi xảy ra."|escape:'javascript'}{literal}');
+    });
+}
+{/literal}
+</script>
+
+{elseif $role == 'receptionist'}
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_apt_manage_title|default:'Quản lý lịch hẹn' active_page="appointments"}
+<div class="page-toolbar">
+  <div class="page-toolbar__left"><h2 class="page-title"><i class="fa-solid fa-calendar-check"></i> {$messages.clinic_apt_manage_title|default:'Quản lý lịch hẹn'}</h2><p class="page-subtitle">{$messages.clinic_apt_manage_subtitle|default:'Xác nhận và điều phối lịch hẹn'}</p></div>
+  <div class="page-toolbar__right"><a href="/walk-in" class="btn-admin-primary"><i class="fa-solid fa-person-walking-arrow-right"></i> {$messages.clinic_apt_walkin|default:'Đăng ký tại chỗ'}</a></div>
+</div>
+{if isset($success_message) && $success_message}
+<div class="alert alert--success">
+  {$success_message}
+</div>
+{/if}
+<div class="status-tabs mb-1">
+  {assign var="cur" value=$filter.status|default:''}
+  <a href="/appointments" class="status-tab {if $cur==''}active{/if}">{$messages.clinic_apt_all|default:'Tất cả'} <span class="tab-count">{$count.all|default:0}</span></a>
+  <a href="/appointments?status=pending" class="status-tab {if $cur=='pending'}active{/if}">{$messages.clinic_apt_pending_confirm|default:'Chờ xác nhận'} <span class="tab-count tab-count--warning">{$count.pending|default:0}</span></a>
+  <a href="/appointments?status=confirmed" class="status-tab {if $cur=='confirmed'}active{/if}">{$messages.clinic_apt_confirmed|default:'Đã xác nhận'} <span class="tab-count tab-count--blue">{$count.confirmed|default:0}</span></a>
+</div>
+<div class="admin-card mb-1"><div class="admin-card__body">
+  <form method="GET" action="" class="filter-bar"><input type="hidden" name="role" value="receptionist"><input type="hidden" name="page" value="appointments">
+    <div class="filter-bar__group">
+      <div class="filter-input"><i class="fa-solid fa-magnifying-glass"></i><input type="text" name="q" placeholder="{$messages.clinic_apt_search_placeholder|default:'Tên bệnh nhân, mã lịch...'}" value="{$filter.q|default:''}"></div>
+      <input type="date" name="date" value="{$filter.date|default:''}">
+      <select name="doctorid"><option value="">{$messages.clinic_apt_all_doctors|default:'Tất cả bác sĩ'}</option>{foreach from=$doctors item=doc}<option value="{$doc.id}" {if $filter.doctorid==$doc.id}selected{/if}>{$doc.full_name}</option>{/foreach}</select>
+      <button type="submit" class="btn-admin-secondary"><i class="fa-solid fa-filter"></i> {$messages.clinic_apt_filter|default:'Lọc'}</button>
+    </div>
+  </form>
+</div></div>
+<div class="admin-card"><div class="admin-card__body p-0">
+  <table class="admin-table"><thead><tr><th>{$messages.clinic_apt_code|default:'Mã lịch'}</th><th>{$messages.clinic_patients|default:'Bệnh nhân'}</th><th>{$messages.clinic_doctors|default:'Bác sĩ'}</th><th>{$messages.clinic_apt_date_time|default:'Ngày giờ'}</th><th>{$messages.clinic_apt_type|default:'Hình thức'}</th><th>{$messages.clinic_status|default:'Trạng thái'}</th><th>{$messages.clinic_actions|default:'Thao tác'}</th></tr></thead>
+  <tbody>
+    {foreach from=$appointments item=apt}
+    <tr>
+      <td>
+        <span class="code-tag">
+          {$apt.code|default:$apt.booking_code|default:$apt.apt_id|default:$apt.id|default:''}
+        </span>
+      </td>
+      <td><div class="table-user"><div class="table-avatar">{$apt.patient_name|truncate:1:""}</div><div><strong>{$apt.patient_name}</strong><small>{$apt.patient_phone}</small></div></div></td>
+      <td>{$apt.doctor_name}<br><small class="text-muted">{$apt.specialty}</small></td>
+      <td><strong>{$apt.date|default:$apt.appointment_date|date_format:"%d/%m/%Y"}</strong><br><small>{$apt.time|default:$apt.appointment_hour|default:$apt.time_slot|default:'—'}</small></td>
+      <td>{if $apt.type=='online'}<span class="badge badge--blue"><i class="fa-solid fa-video"></i> Online</span>{else}<span class="badge badge--neutral">{$messages.clinic_apt_onsite|default:'Trực tiếp'}</span>{/if}</td>
+      <td>
+        {if $apt.status=='pending'}<span class="badge badge--warning">{$messages.clinic_apt_pending_confirm|default:'Chờ xác nhận'}</span>
+        {elseif $apt.status=='confirmed'}<span class="badge badge--blue">{$messages.clinic_apt_confirmed|default:'Đã xác nhận'}</span>
+        {elseif $apt.status=='completed'}<span class="badge badge--success">{$messages.clinic_apt_completed|default:'Hoàn thành'}</span>
+        {elseif $apt.status=='cancelled'}<span class="badge badge--danger">{$messages.clinic_apt_cancelled|default:'Đã hủy'}</span>{/if}
+      </td>
+      <td><div class="table-actions">
+        {if $can_edit|default:0 && $apt.status=='pending_confirmation'}<a href="/appointments?action=confirm&amp;id={$apt.id|default:''}" class="action-btn action-btn--success" title="{$messages.clinic_dash_confirm|default:'Xác nhận'}"><i class="fa-solid fa-check"></i></a>{/if}
+        {if $can_checkin|default:0}<a href="/checkin?q={$apt.patient_code}" class="action-btn" title="{$messages.clinic_apt_checkin|default:'Check-in'}"><i class="fa-solid fa-right-to-bracket"></i></a>{/if}
+        {if $can_edit|default:0}<a href="/appointments?action=cancel&amp;id={$apt.id|default:''}" class="action-btn action-btn--danger" title="{$messages.clinic_cancel|default:'Hủy'}" onclick="return confirm('{$messages.clinic_apt_cancel_modal|default:'Hủy lịch hẹn này?'}')"><i class="fa-solid fa-ban"></i></a>{/if}
+      </div></td>
+    </tr>
+    {foreachelse}<tr><td colspan="7" class="table-empty">{$messages.clinic_apt_no_appointments_found|default:'Không có lịch hẹn nào'}</td></tr>
+    {/foreach}
+  </tbody></table>
+</div></div>
+
+  {include file="layout/pagination.tpl.html"}
+
+{include file="layout/footer.tpl.html"}
+
+{elseif $role == 'guest'}
+{include file="layout/header.tpl.html" page_title=$messages.clinic_guest_book_title|default:'Đặt lịch khám — MedicalCare'
+active_page="appointments"}
+
+<style>
+  .booking-wrapper {
+    max-width: 1000px;
+    margin: 3rem auto;
+    padding: 0 1rem;
+  }
+  .booking-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 2rem;
+    border: 1px solid #f1f5f9;
+  }
+
+  /* Timeline mini cho Guest */
+  .guest-steps {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+  .g-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #94a3b8;
+    font-weight: 500;
+  }
+  .g-step.active {
+    color: #0284c7;
+  }
+  .g-step span {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  /* Tái sử dụng Style BookingCare đã làm */
+  .bc-doctor-card {
+    display: flex;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    background: #fff;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+  .bc-doctor-card:hover {
+    border-color: #bae6fd;
+    box-shadow: 0 12px 30px rgba(2, 132, 199, 0.12);
+    transform: translateY(-2px);
+  }
+  .bc-doctor-left {
+    flex: 1;
+    padding: 1.5rem;
+    display: flex;
+    gap: 1.1rem;
+    border-right: 1px solid #e2e8f0;
+    background: linear-gradient(180deg, #fcfdff 0%, #f8fafc 100%);
+    align-items: center;
+  }
+  .bc-doctor-right {
+    flex: 1.2;
+    padding: 1.5rem;
+    background: #ffffff;
+  }
+  .bc-doctor-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #e0f2fe;
+    flex: 0 0 80px;
+  }
+  .bc-doctor-name {
+    margin: 0;
+    color: #0284c7;
+    font-size: 1.15rem;
+    line-height: 1.35;
+  }
+  .bc-doctor-specialty {
+    margin: 0.35rem 0 0;
+    color: #64748b;
+    font-size: 0.93rem;
+  }
+  .bc-doctor-meta {
+    margin-top: 0.55rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .bc-meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid #dbeafe;
+    background: #f0f9ff;
+    color: #0369a1;
+    border-radius: 999px;
+    padding: 0.22rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .bc-doctor-bio {
+    margin: 0.7rem 0 0;
+    color: #334155;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .g-date-picker {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.95rem;
+    background: #f8fafc;
+  }
+  .bc-time-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+    margin: 1rem 0 0;
+  }
+  .bc-time-slot {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 10px 8px;
+    text-align: center;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #1e293b;
+    transition: all 0.15s ease;
+  }
+  .bc-time-slot:hover {
+    background: #e0f2fe;
+    color: #0284c7;
+    border-color: #0284c7;
+  }
+  .bc-time-slot.selected {
+    background: #0284c7;
+    color: #fff;
+    border-color: #0284c7;
+    box-shadow: 0 8px 18px rgba(2, 132, 199, 0.28);
+  }
+  @media (max-width: 768px) {
+    .bc-doctor-card {
+      flex-direction: column;
+    }
+    .bc-doctor-left {
+      border-right: none;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 1rem 1rem 0.9rem;
+    }
+    .bc-doctor-right {
+      padding: 1rem;
+    }
+  }
+  
+</style>
+
+<div class="booking-wrapper">
+  {if isset($success_message) && $success_message}
+    <div class="alert alert--success" style="margin-bottom: 1.25rem;">{$success_message}</div>
+  {/if}
+  {if isset($error_message) && $error_message}
+    <div class="alert alert--danger" style="margin-bottom: 1.25rem;">{$error_message}</div>
+  {/if}
+
+  <div class="guest-steps">
+    <div class="g-step active" id="gst-1"><span>1</span> {$messages.clinic_book_service|default:'Dịch vụ'}</div>
+    <div class="g-step" id="gst-2"><span>2</span> {$messages.clinic_guest_step2_short|default:'Bác sĩ & Giờ'}</div>
+    <div class="g-step" id="gst-3"><span>3</span> {$messages.clinic_contact_info|default:'Thông tin liên hệ'}</div>
+  </div>
+
+  <form action="/appointments" method="POST" id="guestBookingForm">
+    <input type="hidden" name="action" value="guest_submit" />
+    <input type="hidden" name="doctorid" id="g_doctorid" />
+    <input type="hidden" name="date" id="g_date" />
+    <input type="hidden" name="time" id="g_time" />
+    <input type="hidden" name="timeslot_id" id="g_timeslot_id" />
+    <input type="hidden" name="slot_start" id="g_slot_start" />
+
+    <div class="booking-pane" id="step-1">
+      <div class="booking-card">
+        <h3 style="margin-bottom: 1.5rem">
+          <i class="fa-solid fa-stethoscope text-accent"></i> {$messages.clinic_guest_step1_title|default:'Bước 1: Chọn chuyên khoa'}
+        </h3>
+        <div
+          class="form-row"
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+          "
+        >
+          <div class="form-group">
+            <label>{$messages.clinic_specialty|default:'Chuyên khoa'} <span class="required">*</span></label>
+            <select
+              name="specialty"
+              id="g_specialty"
+              required
+              style="
+                width: 100%;
+                padding: 12px;
+                border-radius: 8px;
+                border: 1px solid #cbd5e1;
+              "
+            >
+              <option value="">{$messages.clinic_guest_all_specialties|default:'-- Tất cả chuyên khoa --'}</option>
+              {foreach from=$specialties item=s}
+              <option value="{$s.value|default:$s.name|escape:'html'}">{$s.name}</option>
+              {/foreach}
+            </select>
+            <div
+              id="specialtyListPanel"
+              style="
+                display: none;
+                margin-top: 12px;
+                background: #fff;
+                border: 1px solid #e6eef6;
+                padding: 12px;
+                border-radius: 10px;
+                box-shadow: 0 8px 20px rgba(2, 6, 23, 0.04);
+              "
+            >
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                  gap: 10px;
+                "
+              >
+                {foreach from=$specialties item=sp}
+                <button
+                  type="button"
+                  class="spec-item"
+                  data-name="{$sp.value|default:$sp.name|escape:'html'}"
+                  style="
+                    text-align: left;
+                    padding: 10px 12px;
+                    border-radius: 8px;
+                    border: 1px solid #e6eef6;
+                    background: #fbfdff;
+                    cursor: pointer;
+                    transition: all 0.15s;
+                  "
+                  onmouseover="this.style.background='#e0f2fe';this.style.borderColor='#bae6fd'"
+                  onmouseout="this.style.background='#fbfdff';this.style.borderColor='#e6eef6'"
+                >
+                  {$sp.name}
+                </button>
+                {/foreach}
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>{$messages.clinic_book_exam_type|default:'Hình thức'} <span class="required">*</span></label>
+            <select
+              name="type"
+              required
+              style="
+                width: 100%;
+                padding: 12px;
+                border-radius: 8px;
+                border: 1px solid #cbd5e1;
+              "
+            >
+              <option value="offline">{$messages.clinic_guest_exam_offline|default:'Khám trực tiếp tại phòng khám'}</option>
+              <option value="online">{$messages.clinic_guest_exam_online|default:'Tư vấn qua Video Call'}</option>
+            </select>
+          </div>
+        </div>
+        <div style="text-align: right">
+          <button
+            type="button"
+            class="btn-primary"
+            onclick="goDoctorStep()"
+            style="padding: 12px 30px"
+          >
+            {$messages.clinic_book_next|default:'Tiếp tục'}
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="booking-pane" id="step-2" style="display: none">
+      <h3 style="margin-bottom: 1.5rem">{$messages.clinic_book_step2_title|default:'Bước 2: Chọn bác sĩ & Thời gian'}</h3>
+      <div id="doctor-container">
+        <div class="booking-card" style="text-align: center; color: #64748b;">
+          {$messages.clinic_guest_pick_specialty_first|default:'Vui lòng chọn chuyên khoa để xem bác sĩ khả dụng.'}
+        </div>
+      </div>
+      <button type="button" onclick="showStep(1)" class="btn-outline">
+        {$messages.clinic_back|default:'Quay lại'}
+      </button>
+    </div>
+
+    <div class="booking-pane" id="step-3" style="display: none">
+      <div class="booking-card">
+        <h3 style="margin-bottom: 1.5rem">
+          <i class="fa-regular fa-address-card"></i> {$messages.clinic_contact_info|default:'Thông tin liên hệ'}
+        </h3>
+        <div class="alert alert--info" style="margin-bottom: 1.5rem">
+          {$messages.clinic_guest_booking_summary|default:'Bạn đang đặt lịch khám với'}
+          <strong><span id="summary-doc"></span></strong> {$messages.clinic_guest_booking_summary_at|default:'vào lúc'}
+          <strong><span id="summary-time"></span></strong>.
+        </div>
+
+        <div
+          class="form-row"
+          style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem"
+        >
+          <div class="form-group">
+            <label>{$messages.clinic_full_name|default:'Họ và tên'} <span class="required">*</span></label>
+            <input
+              type="text"
+              name="full_name"
+              required
+              value="{$booking_prefill.full_name|default:''|escape:'html'}"
+              placeholder="{$messages.clinic_guest_name_placeholder|default:'Nhập họ và tên'}"
+            />
+          </div>
+          <div class="form-group">
+            <label>{$messages.clinic_phone|default:'Số điện thoại'} <span class="required">*</span></label>
+            <input
+              type="tel"
+              name="phone"
+              required
+              value="{$booking_prefill.phone|default:''|escape:'html'}"
+              placeholder="{$messages.clinic_guest_phone_placeholder|default:'Nhập số điện thoại'}"
+            />
+          </div>
+        </div>
+
+        <div
+          class="form-row"
+          style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem"
+        >
+          <div class="form-group">
+            <label>{$messages.clinic_birthday|default:'Ngày sinh'}</label>
+            <input
+              type="date"
+              name="birth_date"
+              value="{$booking_prefill.birth_date|default:''|escape:'html'}"
+            />
+          </div>
+          <div class="form-group">
+            <label>{$messages.clinic_gender|default:'Giới tính'}</label>
+            <select name="gender">
+              <option value="">{$messages.clinic_choose_gender|default:'-- Chọn --'}</option>
+              <option value="male" {if $booking_prefill.gender=='male'}selected{/if}>{$messages.clinic_gender_male|default:'Nam'}</option>
+              <option value="female" {if $booking_prefill.gender=='female'}selected{/if}>{$messages.clinic_gender_female|default:'Nữ'}</option>
+              <option value="other" {if $booking_prefill.gender=='other'}selected{/if}>{$messages.clinic_gender_other|default:'Khác'}</option>
+            </select>
+          </div>
+        </div>
+
+        <div
+          class="form-row"
+          style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1rem"
+        >
+          <div class="form-group">
+            <label>{$messages.clinic_cccd|default:'Số CCCD / CMND'}</label>
+            <input
+              type="text"
+              name="cccd"
+              value="{$booking_prefill.cccd|default:''|escape:'html'}"
+              placeholder="{$messages.clinic_guest_cccd_placeholder|default:'Nhập CCCD / CMND'}"
+            />
+          </div>
+          <div class="form-group">
+            <label>{$messages.clinic_bhyt|default:'Số thẻ BHYT'}</label>
+            <input
+              type="text"
+              name="bhyt_code"
+              value="{$booking_prefill.bhyt_code|default:''|escape:'html'}"
+              placeholder="{$messages.clinic_bhyt_placeholder|default:'Mã số bảo hiểm y tế'}"
+            />
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem">
+          <label>{$messages.clinic_address|default:'Địa chỉ hiện tại'}</label>
+          <input
+            type="text"
+            name="address"
+            value="{$booking_prefill.address|default:''|escape:'html'}"
+            placeholder="{$messages.clinic_guest_address_placeholder|default:'Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố'}"
+          />
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem">
+          <label>{$messages.clinic_email_receipt|default:'Email (Nhận phiếu khám điện tử)'}</label>
+          <input type="email" name="email" value="{$booking_prefill.email|default:''|escape:'html'}" placeholder="email@example.com" />
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem">
+          <label>{$messages.clinic_book_reason|default:'Lý do khám / Triệu chứng'}</label>
+          <textarea
+            name="note"
+            rows="3"
+            placeholder="{$messages.clinic_exam_reason_placeholder|default:'Mô tả tình trạng sức khỏe hiện tại...'}"
+          ></textarea>
+        </div>
+
+        <div
+          style="
+            margin-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+          "
+        >
+          <button type="button" onclick="showStep(2)" class="btn-outline">
+            {$messages.clinic_back|default:'Quay lại'}
+          </button>
+          <button
+            type="submit"
+            class="btn-primary"
+            style="background: #10b981; border: none; padding: 12px 40px"
+          >
+            {$messages.clinic_confirm_book|default:'XÁC NHẬN ĐẶT LỊCH'}
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+{literal}
+function showStep(n) {
+  document.querySelectorAll('.booking-pane').forEach(function(p) {
+    p.style.display = 'none';
+  });
+
+  var step = document.getElementById('step-' + n);
+  if (step) step.style.display = 'block';
+
+  document.querySelectorAll('.g-step').forEach(function(s, idx) {
+    s.classList.toggle('active', idx + 1 === n);
+  });
+
+  if (n === 2) {
+    loadDoctorsForSelectedSpecialty();
+  }
+}
+
+function clearSelectedSlot() {
+  document.getElementById('g_doctorid').value = '';
+  document.getElementById('g_date').value = '';
+  document.getElementById('g_time').value = '';
+  document.getElementById('g_timeslot_id').value = '';
+  document.getElementById('g_slot_start').value = '';
+
+  document.querySelectorAll('.bc-time-slot.selected').forEach(function(slot) {
+    slot.classList.remove('selected');
+  });
+}
+
+function goDoctorStep() {
+  var sel = document.getElementById('g_specialty');
+
+  if (!sel || !sel.value) {
+    alert('{/literal}{$messages.clinic_guest_pick_specialty_required|default:'Vui lòng chọn chuyên khoa trước.'|escape:'javascript'}{literal}');
+    if (sel) sel.focus();
+    return;
+  }
+
+  clearSelectedSlot();
+  showStep(2);
+}
+
+function pickTime(el, docId, time, timeslotId, slotStart) {
+  var card = el.closest('.bc-doctor-card');
+  var dateInput = card ? card.querySelector('.g-date-picker') : document.querySelector('.g-date-picker');
+  var date = dateInput ? dateInput.value : '';
+
+  document.getElementById('g_doctorid').value = docId;
+  document.getElementById('g_date').value = date;
+  document.getElementById('g_time').value = time;
+  document.getElementById('g_timeslot_id').value = timeslotId || '';
+  document.getElementById('g_slot_start').value = slotStart || (date + ' ' + time + ':00');
+
+  document.querySelectorAll('.bc-time-slot.selected').forEach(function(slot) {
+    slot.classList.remove('selected');
+  });
+
+  el.classList.add('selected');
+
+  var docName = card ? (card.dataset.name || '{/literal}{$messages.clinic_guest_selected_doctor|default:'Bác sĩ đã chọn'}{literal}') : '{/literal}{$messages.clinic_guest_selected_doctor|default:'Bác sĩ đã chọn'}{literal}';
+
+  document.getElementById('summary-time').textContent =
+    time + ' {/literal}{$messages.clinic_book_day|default:'ngày'}{literal} ' + date;
+
+  document.getElementById('summary-doc').textContent = docName;
+
+  showStep(3);
+}
+
+function applySpecialtyFilter() {
+  var sel = document.getElementById('g_specialty');
+  if (!sel) return;
+
+  var val = (sel.value || '').trim();
+  var cards = document.querySelectorAll('.bc-doctor-card');
+
+  cards.forEach(function(c) {
+    var spec = (c.dataset.specialty || '').trim();
+
+    if (!val || spec === val) {
+      c.style.display = 'flex';
+    } else {
+      c.style.display = 'none';
+    }
+  });
+}
+
+function createDoctorCard(doc) {
+  var card = document.createElement('div');
+  card.className = 'bc-doctor-card';
+  card.dataset.specialty = doc.specialty_value || '';
+  card.dataset.id = doc.id || '';
+
+  var degree = doc.degree || '{/literal}{$messages.clinic_doctor_default|default:'Bác sĩ'|escape:'javascript'}{literal}';
+  var fullName = doc.full_name || '';
+  var doctorDisplayName = degree + ' ' + fullName;
+
+  card.dataset.name = doctorDisplayName;
+
+  var fee = Number(doc.fee_hint_vnd || doc.consult_fee_vnd || doc.degree_fee_vnd || 0);
+  card.dataset.feeVnd = fee > 0 ? String(fee) : '0';
+
+  var left = document.createElement('div');
+  left.className = 'bc-doctor-left';
+
+  var avatar = document.createElement('img');
+  avatar.className = 'bc-doctor-avatar';
+  avatar.src = doc.avatar || '/assets/img/default-doc.png';
+  avatar.alt = fullName || degree;
+  left.appendChild(avatar);
+
+  var info = document.createElement('div');
+
+  var name = document.createElement('h4');
+  name.className = 'bc-doctor-name';
+  name.textContent = doctorDisplayName;
+  info.appendChild(name);
+
+  var specialty = document.createElement('p');
+  specialty.className = 'bc-doctor-specialty';
+  specialty.textContent = '{/literal}{$messages.clinic_specialty|default:'Chuyên khoa'|escape:'javascript'}{literal} ' + (doc.specialty || '');
+  info.appendChild(specialty);
+
+  var meta = document.createElement('div');
+  meta.className = 'bc-doctor-meta';
+
+  var degreeChip = document.createElement('span');
+  degreeChip.className = 'bc-meta-chip';
+  degreeChip.innerHTML = '<i class="fa-solid fa-graduation-cap"></i> ';
+  degreeChip.appendChild(document.createTextNode(degree));
+  meta.appendChild(degreeChip);
+
+  if (fee > 0) {
+    var feeChip = document.createElement('span');
+    feeChip.className = 'bc-meta-chip';
+    feeChip.innerHTML = '<i class="fa-solid fa-money-bill-wave"></i> ';
+    feeChip.appendChild(document.createTextNode(fee.toLocaleString('vi-VN') + 'đ'));
+    meta.appendChild(feeChip);
+  }
+
+  info.appendChild(meta);
+
+  var bio = document.createElement('p');
+  bio.className = 'bc-doctor-bio';
+  bio.textContent = doc.bio || ('{/literal}{$messages.clinic_guest_doctor_bio_default|default:'Bác sĩ có chuyên môn'|escape:'javascript'}{literal} ' + (doc.specialty || '{/literal}{$messages.clinic_dash_specialty_general|default:'đa khoa'|escape:'javascript'}{literal}'));
+  info.appendChild(bio);
+
+  left.appendChild(info);
+
+  var right = document.createElement('div');
+  right.className = 'bc-doctor-right';
+
+  var dateInput = document.createElement('input');
+  dateInput.type = 'date';
+  dateInput.className = 'g-date-picker';
+  dateInput.value = '{/literal}{$smarty.now|date_format:'%Y-%m-%d'}{literal}';
+  dateInput.min = '{/literal}{$smarty.now|date_format:'%Y-%m-%d'}{literal}';
+  dateInput.style.marginBottom = '10px';
+  right.appendChild(dateInput);
+
+  var grid = document.createElement('div');
+  grid.className = 'bc-time-grid';
+  grid.dataset.docId = doc.id || '';
+  grid.innerHTML = '<div class="bc-time-slot" style="cursor: default">{/literal}{$messages.clinic_loading|default:'Đang tải...'|escape:'javascript'}{literal}</div>';
+  right.appendChild(grid);
+
+  card.appendChild(left);
+  card.appendChild(right);
+
+  dateInput.addEventListener('change', function() {
+    clearSelectedSlot();
+    loadSlotsForCard(card);
+  });
+
+  loadSlotsForCard(card);
+
+  return card;
+}
+
+function renderDoctors(doctors) {
+  var container = document.getElementById('doctor-container');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  if (!doctors || !doctors.length) {
+    container.innerHTML = '<div class="booking-card" style="text-align: center; color: #64748b;">{/literal}{$messages.clinic_guest_no_doctors|default:'Hiện chưa có bác sĩ khả dụng trong chuyên khoa này.'|escape:'javascript'}{literal}</div>';
+    return;
+  }
+
+  doctors.forEach(function(doc) {
+    container.appendChild(createDoctorCard(doc));
+  });
+}
+
+function loadDoctorsForSelectedSpecialty() {
+  var sel = document.getElementById('g_specialty');
+  var container = document.getElementById('doctor-container');
+  var specialty = sel ? (sel.value || '').trim() : '';
+
+  if (!container || !specialty) return;
+
+  container.innerHTML = '<div class="booking-card" style="text-align: center; color: #64748b;">{/literal}{$messages.clinic_loading|default:'Đang tải...'|escape:'javascript'}{literal}</div>';
+
+  fetch('/appointments?ajax=doctors&specialty=' + encodeURIComponent(specialty))
+    .then(function(res) {
+      return res.json();
+    })
+    .then(function(data) {
+      renderDoctors(data && Array.isArray(data.doctors) ? data.doctors : []);
+    })
+    .catch(function() {
+      container.innerHTML = '<div class="booking-card" style="text-align: center; color: #ef4444;">{/literal}{$messages.clinic_load_error|default:'Lỗi tải dữ liệu'|escape:'javascript'}{literal}</div>';
+    });
+}
+
+function timeLabelFromStart(value) {
+  var raw = String(value || '').trim();
+  if (!raw) return '';
+
+  var match = raw.match(/(\d{2}:\d{2})/);
+  return match ? match[1] : raw.substring(0, 5);
+}
+
+function renderSlotsForCard(card, slots) {
+  var grid = card ? card.querySelector('.bc-time-grid') : null;
+  if (!grid) return;
+
+  var docId = card.dataset.id || '';
+  var dateInput = card.querySelector('.g-date-picker');
+  var selectedDate = dateInput ? dateInput.value : '';
+
+  grid.innerHTML = '';
+
+  if (!slots || !slots.length) {
+    grid.innerHTML = '<div class="bc-time-slot" style="cursor: default">Không có lịch</div>';
+    return;
+  }
+
+  var now = new Date();
+  var visibleCount = 0;
+
+  slots.forEach(function(slot) {
+    var slotStart = slot.timestart || slot.time_start || slot.slot_start || '';
+    var st = timeLabelFromStart(slotStart || slot.start_time || slot.start || slot.label || '');
+
+    if (!st) return;
+
+    var slotDateTime = null;
+
+    if (slotStart && String(slotStart).indexOf('T') !== -1) {
+      slotDateTime = new Date(slotStart);
+    } else if (slotStart && String(slotStart).match(/^\d{4}-\d{2}-\d{2}/)) {
+      slotDateTime = new Date(String(slotStart).replace(' ', 'T'));
+    } else {
+      slotDateTime = new Date(selectedDate + 'T' + st + ':00');
+    }
+
+    if (slotDateTime && !isNaN(slotDateTime.getTime()) && slotDateTime <= now) {
+      return;
+    }
+
+    var available = slot.available == null ? true : Number(slot.available) === 1;
+    if (!available) return;
+
+    var timeslotId = slot.timeslot_id || slot.id || '';
+
+    var btn = document.createElement('div');
+    btn.className = 'bc-time-slot';
+    btn.textContent = st;
+
+    btn.addEventListener('click', function() {
+      pickTime(btn, docId, st, timeslotId, slotStart);
+    });
+
+    grid.appendChild(btn);
+    visibleCount++;
+  });
+
+  if (visibleCount === 0) {
+    grid.innerHTML = '<div class="bc-time-slot" style="cursor: default">Không còn khung giờ khả dụng</div>';
+  }
+}
+
+function loadSlotsForCard(card) {
+  var dateInput = card ? card.querySelector('.g-date-picker') : null;
+  var docId = card ? (card.dataset.id || '') : '';
+  var grid = card ? card.querySelector('.bc-time-grid') : null;
+  var date = dateInput ? dateInput.value : '';
+
+  if (!docId || !date || !grid) return;
+
+  grid.innerHTML = '<div class="bc-time-slot" style="cursor: default">{/literal}{$messages.clinic_loading|default:'Đang tải...'}{literal}</div>';
+
+  fetch('/appointments?ajax=slots&doctorid=' + encodeURIComponent(docId) + '&date=' + encodeURIComponent(date))
+    .then(function(res) {
+      return res.json();
+    })
+    .then(function(data) {
+      var slots = Array.isArray(data)
+        ? data
+        : (data && Array.isArray(data.slots) ? data.slots : []);
+
+      renderSlotsForCard(card, slots);
+    })
+    .catch(function() {
+      grid.innerHTML = '<div class="bc-time-slot" style="cursor: default">{/literal}{$messages.clinic_load_error|default:'Lỗi tải lịch'}{literal}</div>';
+    });
+}
+
+var _specEl = document.getElementById('g_specialty');
+
+if (_specEl) {
+  _specEl.addEventListener('change', function() {
+    clearSelectedSlot();
+
+    var step2 = document.getElementById('step-2');
+    if (step2 && step2.style.display !== 'none') {
+      loadDoctorsForSelectedSpecialty();
+    }
+  });
+}
+
+var _guestForm = document.getElementById('guestBookingForm');
+
+if (_guestForm) {
+  _guestForm.addEventListener('submit', function(e) {
+    if (
+      !document.getElementById('g_doctorid').value ||
+      !document.getElementById('g_date').value ||
+      !document.getElementById('g_timeslot_id').value
+    ) {
+      e.preventDefault();
+      alert('{/literal}{$messages.clinic_guest_pick_slot_required|default:'Vui lòng chọn bác sĩ và khung giờ khám trước khi xác nhận.'|escape:'javascript'}{literal}');
+      showStep(2);
+      return;
+    }
+  });
+}
+
+(function() {
+  var btn = document.getElementById('openSpecialtyList');
+  var panel = document.getElementById('specialtyListPanel');
+
+  if (!btn || !panel) return;
+
+  btn.addEventListener('click', function() {
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  });
+
+  panel.addEventListener('click', function(e) {
+    var t = e.target.closest('.spec-item');
+    if (!t) return;
+
+    var name = t.dataset.name || '';
+    var sel = document.getElementById('g_specialty');
+
+    if (sel) sel.value = name;
+
+    applySpecialtyFilter();
+    panel.style.display = 'none';
+    showStep(2);
+  });
+})();
+{/literal}
+</script>
+
+<script>
+  {literal}
+    // Toggle and handle specialty panel
+    (function(){
+      const btn = document.getElementById('openSpecialtyList');
+      const panel = document.getElementById('specialtyListPanel');
+      if (!btn || !panel) return;
+      btn.addEventListener('click', function(){
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+      });
+
+      panel.addEventListener('click', function(e){
+        const t = e.target.closest('.spec-item');
+        if (!t) return;
+        const name = t.dataset.name || '';
+        const sel = document.getElementById('g_specialty');
+        if (sel) sel.value = name;
+        applySpecialtyFilter();
+        panel.style.display = 'none';f
+        // Move to step 2 so user can pick doctor/time immediately
+        showStep(2);
+      });
+    })();
+  {/literal}
+</script>
+
+{include file="layout/footer.tpl.html"}
+
+{else}
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_appointments|default:'Lịch hẹn' active_page="appointments"}
+<div class="empty-state" style="padding: 2rem;">{$messages.clinic_no_content|default:'Không có nội dung lịch hẹn cho role hiện tại.'}</div>
+{include file="layout/footer.tpl.html"}
+{/if}

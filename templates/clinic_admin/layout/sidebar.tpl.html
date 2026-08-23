@@ -1,0 +1,759 @@
+﻿{assign var="role" value=$current_user_role|default:''}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{$page_title|default:"MedicalCare HMS"}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/{$templatePath}/clinic/css/vendor/fontawesome/css/all.min.css?v=6.5.0">
+  <link rel="stylesheet" href="/{$templatePath}/clinic/css/tailwind/tailwind-built.css?v=20260504">
+  <link rel="stylesheet" href="/{$templatePath}/{$userTemplate}/css/clinic-admin.css?v=20260418r1">
+  <link rel="stylesheet" href="/{$templatePath}/{$userTemplate}/css/clinic-polish.css?v=20260601r1">
+  <link rel="stylesheet" href="/{$templatePath}/clinic/css/custom/toastnotify.css?v=20260524r1">
+  {block name="extra_css"}{/block}
+  <style>
+    :root {
+      --admin-sidebar-w: 260px;
+      --admin-sidebar-collapsed-w: 68px;
+      --topnav-h: 60px;
+      --primary: #0ea5e9;
+      --primary-light: #e0f2fe;
+      --primary-dark: #0284c7;
+      --accent-teal: #14b8a6;
+      --accent-purple: #8b5cf6;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-soft: #94a3b8;
+      --border-light: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.04);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 30px rgba(0,0,0,.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Be Vietnam Pro', 'Lexend', system-ui, sans-serif;
+      background: var(--bg-body);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ========== SIDEBAR ========== */
+    .sidebar {
+      width: var(--admin-sidebar-w);
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 60%, #334155 100%);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 1000;
+      transition: width var(--transition), transform var(--transition);
+      box-shadow: 2px 0 24px rgba(0,0,0,.15);
+      overflow: hidden;
+    }
+    .sidebar.collapsed {
+      width: var(--admin-sidebar-collapsed-w);
+    }
+    .sidebar.collapsed .sidebar__logo-text,
+    .sidebar.collapsed .sidebar__section-label,
+    .sidebar.collapsed .sidebar__link span,
+    .sidebar.collapsed .sidebar__user-info,
+    .sidebar.collapsed .sidebar__badge,
+    .sidebar.collapsed .sidebar__logout span,
+    .sidebar.collapsed .sidebar__search { display: none; }
+    .sidebar.collapsed .sidebar__nav { padding: 4px 8px; }
+    .sidebar.collapsed .sidebar__link { justify-content: center; padding: 10px; border-radius: 10px; }
+    .sidebar.collapsed .sidebar__link i { margin-right: 0; font-size: 1.2rem; }
+    .sidebar.collapsed .sidebar__footer { justify-content: center; padding: 12px 8px; }
+    .sidebar.collapsed .sidebar__avatar { margin-right: 0; }
+    .sidebar.collapsed .sidebar__toggle i { transform: rotate(180deg); }
+
+    .sidebar__logo {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 18px 20px; border-bottom: 1px solid rgba(255,255,255,.08);
+      min-height: 64px; flex-shrink: 0;
+    }
+    .sidebar.collapsed .sidebar__logo {
+      padding: 14px 4px; gap: 4px;
+    }
+    .sidebar.collapsed .sidebar__logo-icon {
+      width: 32px; height: 32px; font-size: .95rem;
+    }
+    .sidebar.collapsed .sidebar__toggle {
+      width: 24px; height: 24px; font-size: .75rem;
+    }
+    .sidebar__logo-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .sidebar__logo-text { line-height: 1.2; }
+    .sidebar__logo-name { font-weight: 700; font-size: 1.05rem; color: #f8fafc; display: block; }
+    .sidebar__logo-role { font-size: .73rem; color: #94a3b8; margin-top: 1px; }
+    .sidebar__toggle {
+      background: rgba(255,255,255,.08); border: 0;
+      color: #94a3b8; width: 30px; height: 30px; border-radius: 8px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition); font-size: .85rem; flex-shrink: 0;
+    }
+    .sidebar__toggle:hover { background: rgba(255,255,255,.15); color: #e2e8f0; }
+
+    .sidebar__search {
+      margin: 12px 14px 0; position: relative; flex-shrink: 0;
+    }
+    .sidebar__search i {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: #64748b; font-size: .85rem; pointer-events: none;
+    }
+    .sidebar__search input {
+      width: 100%; height: 36px; padding: 0 12px 0 34px;
+      border: 1px solid rgba(255,255,255,.08); border-radius: 8px;
+      background: rgba(255,255,255,.06); color: #e2e8f0;
+      font-size: .82rem; outline: none; font-family: inherit;
+      transition: all var(--transition);
+    }
+    .sidebar__search input::placeholder { color: #64748b; }
+    .sidebar__search input:focus { border-color: var(--primary); background: rgba(255,255,255,.1); }
+
+    .sidebar__nav {
+      flex: 1; overflow-y: auto; padding: 8px 12px;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.1) transparent;
+    }
+    .sidebar__nav::-webkit-scrollbar { width: 4px; }
+    .sidebar__nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.12); border-radius: 10px; }
+
+    .sidebar__section {
+      margin-bottom: 2px;
+    }
+    .sidebar__section-label {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; font-size: .68rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .06em;
+      color: #64748b; cursor: pointer; user-select: none; border-radius: 8px;
+      transition: all var(--transition);
+    }
+    .sidebar__section-label:hover { color: #94a3b8; background: rgba(255,255,255,.03); }
+    .sidebar__section-label i.collapse-icon {
+      font-size: .7rem; transition: transform var(--transition);
+    }
+    .sidebar__section.collapsed .sidebar__section-label i.collapse-icon {
+      transform: rotate(-90deg);
+    }
+    .sidebar__section.collapsed .sidebar__section-links { display: none; }
+
+    .sidebar__link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 12px; border-radius: 8px; font-size: .87rem; font-weight: 400;
+      color: #94a3b8; text-decoration: none; transition: all var(--transition);
+      position: relative; margin-bottom: 1px;
+    }
+    .sidebar__link i { width: 20px; text-align: center; font-size: .95rem; flex-shrink: 0; }
+    .sidebar__link:hover { background: rgba(255,255,255,.06); color: #e2e8f0; }
+    .sidebar__link.active {
+      background: rgba(14,165,233,.15); color: #38bdf8; font-weight: 500;
+    }
+    .sidebar__link.active::before {
+      content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+      width: 3px; height: 20px; background: #0ea5e9; border-radius: 0 3px 3px 0;
+    }
+    .sidebar__link.hidden-by-search { display: none; }
+
+    .sidebar__badge {
+      margin-left: auto; background: #ef4444; color: #fff; font-size: .7rem;
+      font-weight: 600; padding: 2px 7px; border-radius: 20px; min-width: 20px;
+      text-align: center; line-height: 1.4;
+    }
+
+    .sidebar__divider {
+      height: 1px; background: rgba(255,255,255,.06); margin: 6px 12px;
+    }
+
+    .sidebar__footer {
+      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px; border-top: 1px solid rgba(255,255,255,.08);
+      flex-shrink: 0;
+    }
+    .sidebar__avatar {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: .9rem; flex-shrink: 0;
+    }
+    .sidebar__user-info { flex: 1; min-width: 0; }
+    .sidebar__user-info strong {
+      display: block; font-size: .85rem; font-weight: 600; color: #f1f5f9;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sidebar__user-info span {
+      font-size: .73rem; color: #64748b; margin-top: 1px; display: block;
+    }
+    .sidebar__logout {
+      color: #64748b; font-size: 1rem; padding: 6px; border-radius: 8px;
+      transition: all var(--transition); display: flex; align-items: center;
+      text-decoration: none;
+    }
+    .sidebar__logout:hover { color: #ef4444; background: rgba(239,68,68,.1); }
+
+    /* ========== MAIN ========== */
+    .admin-main {
+      flex: 1; margin-left: var(--admin-sidebar-w); min-height: 100vh;
+      display: flex; flex-direction: column; transition: margin var(--transition);
+    }
+    .sidebar.collapsed ~ .admin-main { margin-left: var(--admin-sidebar-collapsed-w); }
+
+    /* ========== TOP NAV ========== */
+    .admin-topnav {
+      height: var(--topnav-h); background: var(--bg-card);
+      border-bottom: 1px solid var(--border-light);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-topnav__left { display: flex; align-items: center; gap: 16px; }
+    .btn-hamburger {
+      display: none; width: 38px; height: 38px; border-radius: 10px;
+      border: 1px solid var(--border-light); background: #fff; color: var(--text-main);
+      cursor: pointer; align-items: center; justify-content: center;
+      font-size: 1.1rem; transition: all var(--transition);
+    }
+    .btn-hamburger:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .admin-breadcrumb {
+      display: flex; align-items: center; gap: 8px; font-size: .87rem;
+      color: var(--text-muted);
+    }
+    .admin-breadcrumb span { color: var(--text-main); font-weight: 500; }
+    .admin-breadcrumb i { font-size: .65rem; color: var(--text-soft); }
+    .admin-breadcrumb a { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .admin-breadcrumb a:hover { text-decoration: underline; }
+
+    .admin-topnav__right { display: flex; align-items: center; gap: 8px; }
+    .topnav-btn {
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border-light);
+      background: #fff; color: var(--text-muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; transition: all var(--transition); position: relative;
+      text-decoration: none;
+    }
+    .topnav-btn:hover { background: #f8fafc; color: var(--text-main); }
+    .topnav-btn .badge {
+      position: absolute; top: -4px; right: -4px; font-size: .65rem; min-width: 16px;
+      height: 16px; display: flex; align-items: center; justify-content: center;
+      background: #ef4444; color: #fff; border-radius: 20px; padding: 0 5px; font-weight: 600;
+    }
+
+    .topnav-user {
+      display: flex; align-items: center; gap: 10px; padding: 4px 12px 4px 4px;
+      border-radius: 12px; transition: all var(--transition); cursor: default;
+    }
+    .topnav-avatar {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: .85rem; flex-shrink: 0;
+    }
+    .topnav-user span { font-size: .87rem; font-weight: 500; color: var(--text-main); }
+    .topnav-logout {
+      color: var(--text-muted); text-decoration: none; font-size: .82rem;
+      padding: 5px 10px; border-radius: 8px; transition: all var(--transition);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .topnav-logout:hover { color: #ef4444; background: #fef2f2; }
+
+    /* SUB NAV TABS */
+    .admin-tabs {
+      display: flex; gap: 2px; background: var(--bg-card); padding: 0 24px;
+      border-bottom: 1px solid var(--border-light); overflow-x: auto;
+    }
+    .admin-tab {
+      padding: 10px 18px; font-size: .85rem; font-weight: 500; color: var(--text-muted);
+      text-decoration: none; border-bottom: 2px solid transparent;
+      transition: all var(--transition); white-space: nowrap; cursor: pointer;
+    }
+    .admin-tab:hover { color: var(--text-main); }
+    .admin-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+    /* PAGE CONTENT */
+    .admin-content { padding: 24px; flex: 1; }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 1024px) {
+      .sidebar { transform: translateX(-100%); width: var(--admin-sidebar-w); }
+      .sidebar.mobile-open { transform: translateX(0); }
+      .admin-main { margin-left: 0 !important; }
+      .btn-hamburger { display: flex; }
+      .sidebar-overlay {
+        display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5);
+        z-index: 999; backdrop-filter: blur(2px);
+      }
+      .sidebar-overlay.show { display: block; }
+    }
+    @media (max-width: 640px) {
+      .admin-content { padding: 16px; }
+      .admin-topnav { padding: 0 16px; }
+      .admin-tabs { padding: 0 16px; }
+      .topnav-user span { display: none; }
+    }
+  </style>
+  <script>
+    window.CLINIC_BASE_URL = '/';
+    window.csrfToken = '{$csrf_token|default:""|escape:"javascript"}';
+    document.addEventListener('submit', function (event) {
+      const form = event.target;
+      if (!form || !form.method || form.method.toLowerCase() !== 'post') return;
+      if (!window.csrfToken || form.querySelector('input[name="csrf_token"]')) return;
+      const input = document.createElement('input');
+      input.type = 'hidden'; input.name = 'csrf_token'; input.value = window.csrfToken;
+      form.appendChild(input);
+    }, true);
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+
+      function closeMobile() {
+        if (window.innerWidth <= 1024) {
+          sidebar.classList.remove('mobile-open');
+          document.body.classList.remove('sidebar-mobile-open');
+          if (overlay) overlay.classList.remove('show');
+        }
+      }
+
+      // Collapsible sections
+      document.querySelectorAll('.sidebar__section-label').forEach(label => {
+        label.addEventListener('click', function() {
+          this.closest('.sidebar__section').classList.toggle('collapsed');
+        });
+      });
+
+      // Sidebar search filter
+      const searchInput = document.getElementById('sidebarSearchInput');
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          const q = this.value.toLowerCase().trim();
+          document.querySelectorAll('.sidebar__link').forEach(link => {
+            const text = (link.textContent || '').toLowerCase();
+            if (!q || text.includes(q)) {
+              link.classList.remove('hidden-by-search');
+            } else {
+              link.classList.add('hidden-by-search');
+            }
+          });
+          // Show/hide section labels based on visible links
+          document.querySelectorAll('.sidebar__section').forEach(section => {
+            const links = section.querySelectorAll('.sidebar__link');
+            const visible = Array.from(links).some(l => !l.classList.contains('hidden-by-search'));
+            section.style.display = visible || !q ? '' : 'none';
+          });
+        });
+      }
+
+      // Keyboard shortcut: Ctrl+K for sidebar search
+      document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+          e.preventDefault();
+          const si = document.getElementById('sidebarSearchInput');
+          if (si) si.focus();
+        }
+        if (e.key === 'Escape') closeMobile();
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 1024) {
+          sidebar.classList.remove('mobile-open');
+          if (overlay) overlay.classList.remove('show');
+        }
+      });
+    });
+  </script>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+
+  <div class="sidebar__logo">
+    <div class="sidebar__logo-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+    <div class="sidebar__logo-text">
+      <span class="sidebar__logo-name">MedicalCare</span>
+      <span class="sidebar__logo-role">
+        {if $role == 'admin'}Admin Panel
+        {elseif $role == 'doctor'}{$amessages.role_label.doctor|default:'Bác sĩ'}
+        {elseif $role == 'receptionist'}{$amessages.role_label.receptionist|default:'Lễ tân'}
+        {elseif $role == 'cashier'}{$amessages.role_label.cashier|default:'Thu ngân'}
+        {elseif $role == 'pharmacist'}{$amessages.role_label.pharmacist|default:'Dược sĩ'}
+        {elseif $role == 'patient'}{$amessages.role_label.patient|default:'Bệnh nhân'}
+        {else}HMS{/if}
+      </span>
+    </div>
+    <button class="sidebar__toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+  </div>
+
+  <!-- Search -->
+  <div class="sidebar__search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="text" id="sidebarSearchInput" placeholder="Tìm menu... (Ctrl+K)" autocomplete="off">
+  </div>
+
+  <nav class="sidebar__nav">
+
+    {* ===== ADMIN ===== *}
+    {if $role == 'admin'}
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.dash_board|default:'Tổng quan'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/admin/dashboard" class="sidebar__link {if $active_page == 'dashboard'}active{/if}"><i class="fa-solid fa-chart-pie"></i><span>Dashboard</span></a>
+        </div>
+      </div>
+
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_users|default:'Người dùng'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/admin/users" class="sidebar__link {if $active_page == 'users'}active{/if}"><i class="fa-solid fa-users"></i><span>{$amessages.sidebar_menu_accounts|default:'Tài khoản'}</span></a>
+          <a href="/admin/doctors" class="sidebar__link {if $active_page == 'doctors'}active{/if}"><i class="fa-solid fa-user-doctor"></i><span>{$amessages.role_label.doctor|default:'Bác sĩ'}</span></a>
+          <a href="/admin/patients" class="sidebar__link {if $active_page == 'patients'}active{/if}"><i class="fa-solid fa-hospital-user"></i><span>{$amessages.role_label.patient|default:'Bệnh nhân'}</span></a>
+        </div>
+      </div>
+
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_medical_catalog|default:'Danh mục y tế'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/admin/specialties" class="sidebar__link {if $active_page == 'specialties'}active{/if}"><i class="fa-solid fa-stethoscope"></i><span>{$amessages.specialty|default:'Chuyên khoa'}</span></a>
+          <a href="/admin/diseases" class="sidebar__link {if $active_page == 'diseases'}active{/if}"><i class="fa-solid fa-virus"></i><span>{$amessages.sidebar_menu_diseases|default:'Bệnh (ICD-10)'}</span></a>
+          <a href="/admin/drugs" class="sidebar__link {if $active_page == 'drugs'}active{/if}"><i class="fa-solid fa-pills"></i><span>{$amessages.sidebar_menu_drugs|default:'Thuốc'}</span></a>
+          <a href="/admin/drug-categories" class="sidebar__link {if $active_page == 'drug-categories'}active{/if}"><i class="fa-solid fa-layer-group"></i><span>{$amessages.sidebar_menu_drug_categories|default:'Nhóm thuốc'}</span></a>
+        </div>
+      </div>
+
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_operations|default:'Vận hành'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/admin/appointments" class="sidebar__link {if $active_page == 'appointments'}active{/if}"><i class="fa-solid fa-calendar-check"></i><span>{$amessages.sidebar_menu_appointments|default:'Lịch hẹn'}</span></a>
+          <a href="/admin/doctor-weekdays" class="sidebar__link {if $active_page == 'doctor-weekdays'}active{/if}"><i class="fa-solid fa-calendar-week"></i><span>{$amessages.sidebar_menu_doctor_weekdays|default:'Ngày làm BS'}</span></a>
+          <a href="/admin/timeslots" class="sidebar__link {if $active_page == 'timeslots'}active{/if}"><i class="fa-solid fa-clock"></i><span>{$amessages.sidebar_menu_timeslots|default:'Khung giờ'}</span></a>
+          <a href="/admin/doctor-slot-blocks" class="sidebar__link {if $active_page == 'doctor-slot-blocks'}active{/if}"><i class="fa-solid fa-ban"></i><span>{$amessages.sidebar_menu_doctor_slot_blocks|default:'Chặn ca BS'}</span></a>
+          <a href="/admin/public-holidays" class="sidebar__link {if $active_page == 'public-holidays'}active{/if}"><i class="fa-solid fa-flag"></i><span>{$amessages.sidebar_menu_public_holidays|default:'Ngày lễ'}</span></a>
+          <a href="/admin/degree-prices" class="sidebar__link {if $active_page == 'degree-prices'}active{/if}"><i class="fa-solid fa-money-bill"></i><span>{$amessages.sidebar_menu_degree_prices|default:'Mức phí'}</span></a>
+          <a href="/admin/drug-disease-map" class="sidebar__link {if $active_page == 'drug-disease-map'}active{/if}"><i class="fa-solid fa-link"></i><span>{$amessages.sidebar_menu_drug_disease_map|default:'Map thuốc-bệnh'}</span></a>
+          <a href="/admin/special-booking-approval" class="sidebar__link {if $active_page == 'special-booking-approval'}active{/if}"><i class="fa-solid fa-moon"></i><span>{$amessages.sidebar_menu_special_booking_approval|default:'Duyệt đặc biệt'}</span></a>
+          <a href="/admin/reports" class="sidebar__link {if $active_page == 'reports'}active{/if}"><i class="fa-solid fa-chart-bar"></i><span>{$amessages.sidebar_menu_reports|default:'Báo cáo'}</span></a>
+          <a href="/admin/audit-log" class="sidebar__link {if $active_page == 'audit-log'}active{/if}"><i class="fa-solid fa-shield-halved"></i><span>{$amessages.sidebar_menu_audit_log|default:'Audit Log'}</span></a>
+          <a href="/admin/settings" class="sidebar__link {if $active_page == 'settings'}active{/if}"><i class="fa-solid fa-gear"></i><span>{$amessages.sidebar_menu_settings|default:'Cài đặt'}</span></a>
+        </div>
+      </div>
+
+    {* ===== DOCTOR ===== *}
+    {elseif $role == 'doctor'}
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_work|default:'Làm việc'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/admin/dashboard" class="sidebar__link {if $active_page == 'dashboard'}active{/if}"><i class="fa-solid fa-house-medical"></i><span>{$amessages.dash_board|default:'Tổng quan'}</span></a>
+          <a href="/queue" class="sidebar__link {if $active_page == 'queue'}active{/if}"><i class="fa-solid fa-list-ol"></i><span>{$amessages.sidebar_menu_waiting_queue|default:'Hàng chờ khám'}</span></a>
+          <a href="/appointments" class="sidebar__link {if $active_page == 'appointments'}active{/if}"><i class="fa-solid fa-calendar-check"></i><span>{$amessages.sidebar_menu_my_appointments|default:'Lịch hẹn của tôi'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_patients|default:'Bệnh nhân'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/patients" class="sidebar__link {if $active_page == 'patients'}active{/if}"><i class="fa-solid fa-hospital-user"></i><span>{$amessages.sidebar_menu_patient_list|default:'Danh sách BN'}</span></a>
+          <a href="/examination" class="sidebar__link {if $active_page == 'examination'}active{/if}"><i class="fa-solid fa-notes-medical"></i><span>{$amessages.sidebar_menu_examination|default:'Khám bệnh'}</span></a>
+          <a href="/prescriptions" class="sidebar__link {if $active_page == 'prescriptions'}active{/if}"><i class="fa-solid fa-prescription"></i><span>{$amessages.sidebar_menu_prescriptions|default:'Đơn thuốc'}</span></a>
+          <a href="/reports" class="sidebar__link {if $active_page == 'reports'}active{/if}"><i class="fa-solid fa-chart-bar"></i><span>{$amessages.sidebar_menu_reports|default:'Báo cáo'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_lookup|default:'Tra cứu'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/diseases" class="sidebar__link {if $active_page == 'diseases'}active{/if}"><i class="fa-solid fa-virus"></i><span>{$amessages.sidebar_menu_diseases|default:'Bệnh (ICD-10)'}</span></a>
+          <a href="/drugs" class="sidebar__link {if $active_page == 'drugs'}active{/if}"><i class="fa-solid fa-pills"></i><span>{$amessages.sidebar_menu_drug_catalog|default:'Danh mục thuốc'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_personal|default:'Cá nhân'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/profile" class="sidebar__link {if $active_page == 'profile'}active{/if}"><i class="fa-solid fa-id-card"></i><span>{$amessages.sidebar_menu_profile|default:'Hồ sơ cá nhân'}</span></a>
+        </div>
+      </div>
+
+    {* ===== RECEPTIONIST ===== *}
+    {elseif $role == 'receptionist'}
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_reception|default:'Tiếp nhận'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/admin/dashboard" class="sidebar__link {if $active_page == 'dashboard'}active{/if}"><i class="fa-solid fa-house-medical"></i><span>{$amessages.dash_board|default:'Tổng quan'}</span></a>
+          <a href="/checkin" class="sidebar__link {if $active_page == 'checkin'}active{/if}"><i class="fa-solid fa-qrcode"></i><span>{$amessages.sidebar_menu_checkin|default:'Check-in BN'}</span></a>
+          <a href="/queue" class="sidebar__link {if $active_page == 'queue'}active{/if}"><i class="fa-solid fa-list-ol"></i><span>{$amessages.sidebar_menu_queue|default:'Hàng chờ'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_appointments|default:'Lịch hẹn'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/appointments" class="sidebar__link {if $active_page == 'appointments'}active{/if}"><i class="fa-solid fa-calendar-check"></i><span>{$amessages.sidebar_menu_appointment_management|default:'Quản lý lịch hẹn'}</span></a>
+          <a href="/walk-in" class="sidebar__link {if $active_page == 'walk-in'}active{/if}"><i class="fa-solid fa-person-walking-arrow-right"></i><span>{$amessages.sidebar_menu_walkin|default:'Đăng ký tại chỗ'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_patients|default:'Bệnh nhân'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/patients" class="sidebar__link {if $active_page == 'patients'}active{/if}"><i class="fa-solid fa-hospital-user"></i><span>{$amessages.sidebar_menu_patient_records|default:'Hồ sơ bệnh nhân'}</span></a>
+          <a href="/patient-new" class="sidebar__link {if $active_page == 'patient-new'}active{/if}"><i class="fa-solid fa-user-plus"></i><span>{$amessages.sidebar_menu_add_patient|default:'Thêm bệnh nhân'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_catalog|default:'Danh mục'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/doctors" class="sidebar__link {if $active_page == 'doctors'}active{/if}"><i class="fa-solid fa-user-doctor"></i><span>{$amessages.sidebar_menu_doctors_schedule|default:'Bác sĩ & lịch trực'}</span></a>
+        </div>
+      </div>
+
+    {* ===== CASHIER ===== *}
+    {elseif $role == 'cashier'}
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_payment|default:'Thanh toán'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/admin/dashboard" class="sidebar__link {if $active_page == 'dashboard'}active{/if}"><i class="fa-solid fa-house-medical"></i><span>{$amessages.dash_board|default:'Tổng quan'}</span></a>
+          <a href="/billing" class="sidebar__link {if $active_page == 'billing'}active{/if}"><i class="fa-solid fa-file-invoice-dollar"></i><span>{$amessages.sidebar_menu_create_invoice|default:'Lập hóa đơn'}</span></a>
+          <a href="/pending" class="sidebar__link {if $active_page == 'pending'}active{/if}">
+            <i class="fa-solid fa-clock"></i><span>{$amessages.sidebar_menu_pending_payment|default:'Chờ thanh toán'}</span>
+            {if $pending_count > 0}<span class="sidebar__badge">{$pending_count}</span>{/if}
+          </a>
+          <a href="/history" class="sidebar__link {if $active_page == 'history'}active{/if}"><i class="fa-solid fa-clock-rotate-left"></i><span>{$amessages.sidebar_menu_payment_history|default:'Lịch sử TT'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_tools|default:'Công cụ'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/advance" class="sidebar__link {if $active_page == 'advance'}active{/if}"><i class="fa-solid fa-hand-holding-dollar"></i><span>{$amessages.sidebar_menu_advance|default:'Tạm ứng'}</span></a>
+          <a href="/insurance" class="sidebar__link {if $active_page == 'insurance'}active{/if}"><i class="fa-solid fa-shield-heart"></i><span>{$amessages.sidebar_menu_insurance|default:'BHYT'}</span></a>
+          <a href="/reports" class="sidebar__link {if $active_page == 'reports'}active{/if}"><i class="fa-solid fa-chart-bar"></i><span>{$amessages.sidebar_menu_revenue_report|default:'Báo cáo DT'}</span></a>
+        </div>
+      </div>
+
+    {* ===== PHARMACIST ===== *}
+    {elseif $role == 'pharmacist'}
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_pharmacy|default:'Nhà thuốc'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/admin/dashboard" class="sidebar__link {if $active_page == 'dashboard'}active{/if}"><i class="fa-solid fa-house-medical"></i><span>{$amessages.dash_board|default:'Tổng quan'}</span></a>
+          <a href="/prescriptions" class="sidebar__link {if $active_page == 'prescriptions'}active{/if}">
+            <i class="fa-solid fa-prescription"></i><span>{$amessages.sidebar_menu_incoming_rx|default:'Đơn thuốc đến'}</span>
+            {if $new_rx_count > 0}<span class="sidebar__badge">{$new_rx_count}</span>{/if}
+          </a>
+          <a href="/dispensing" class="sidebar__link {if $active_page == 'dispensing'}active{/if}"><i class="fa-solid fa-capsules"></i><span>{$amessages.sidebar_menu_dispensing|default:'Phát thuốc'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_inventory|default:'Kho thuốc'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/inventory" class="sidebar__link {if $active_page == 'inventory'}active{/if}"><i class="fa-solid fa-boxes-stacked"></i><span>{$amessages.sidebar_menu_inventory_stock|default:'Tồn kho'}</span></a>
+          <a href="/stock-in" class="sidebar__link {if $active_page == 'stock-in'}active{/if}"><i class="fa-solid fa-truck-ramp-box"></i><span>{$amessages.sidebar_menu_stock_in|default:'Nhập kho'}</span></a>
+          <a href="/low-stock" class="sidebar__link {if $active_page == 'low-stock'}active{/if}"><i class="fa-solid fa-triangle-exclamation"></i><span>{$amessages.sidebar_menu_low_stock|default:'Sắp hết'}</span></a>
+          <a href="/expiring" class="sidebar__link {if $active_page == 'expiring'}active{/if}"><i class="fa-regular fa-calendar-xmark"></i><span>{$amessages.sidebar_menu_expiring|default:'Hết hạn'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_catalog|default:'Danh mục'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/drugs" class="sidebar__link {if $active_page == 'drugs'}active{/if}"><i class="fa-solid fa-pills"></i><span>{$amessages.sidebar_menu_drug_catalog|default:'Danh mục thuốc'}</span></a>
+          <a href="/drug-categories" class="sidebar__link {if $active_page == 'drug-categories'}active{/if}"><i class="fa-solid fa-layer-group"></i><span>{$amessages.sidebar_menu_drug_categories|default:'Nhóm thuốc'}</span></a>
+          <a href="/reports" class="sidebar__link {if $active_page == 'reports'}active{/if}"><i class="fa-solid fa-chart-bar"></i><span>{$amessages.sidebar_menu_reports|default:'Báo cáo'}</span></a>
+        </div>
+      </div>
+
+    {* ===== PATIENT ===== *}
+    {elseif $role == 'patient'}
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.dash_board|default:'Tổng quan'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/admin/dashboard" class="sidebar__link {if $active_page == 'dashboard'}active{/if}"><i class="fa-solid fa-house-medical"></i><span>{$amessages.dash_board|default:'Tổng quan'}</span></a>
+          <a href="/book" class="sidebar__link {if $active_page == 'book'}active{/if}"><i class="fa-regular fa-calendar-plus"></i><span>{$amessages.sidebar_menu_book|default:'Đặt lịch khám'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_my_records|default:'Hồ sơ của tôi'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/appointments" class="sidebar__link {if $active_page == 'appointments'}active{/if}"><i class="fa-solid fa-calendar-check"></i><span>{$amessages.sidebar_menu_appointments|default:'Lịch hẹn'}</span></a>
+          <a href="/records" class="sidebar__link {if $active_page == 'records'}active{/if}"><i class="fa-solid fa-folder-open"></i><span>{$amessages.sidebar_menu_medical_records|default:'Bệnh án'}</span></a>
+          <a href="/prescriptions" class="sidebar__link {if $active_page == 'prescriptions'}active{/if}"><i class="fa-solid fa-prescription"></i><span>{$amessages.sidebar_menu_prescriptions|default:'Đơn thuốc'}</span></a>
+          <a href="/test-results" class="sidebar__link {if $active_page == 'test-results'}active{/if}"><i class="fa-solid fa-flask"></i><span>{$amessages.sidebar_menu_test_results|default:'Xét nghiệm'}</span></a>
+        </div>
+      </div>
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_personal|default:'Cá nhân'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          <a href="/notifications" class="sidebar__link {if $active_page == 'notifications'}active{/if}"><i class="fa-regular fa-bell"></i><span>{$amessages.sidebar_menu_notifications|default:'Thông báo'}</span></a>
+          <a href="/profile" class="sidebar__link {if $active_page == 'profile'}active{/if}"><i class="fa-solid fa-id-card"></i><span>{$amessages.sidebar_menu_profile|default:'Hồ sơ cá nhân'}</span></a>
+        </div>
+      </div>
+
+    {/if}
+
+    {if $extra_menu_items|@count > 0}
+      <div class="sidebar__section">
+        <div class="sidebar__section-label">
+          {$amessages.sidebar_section_extra_features|default:'Chức năng được cấp thêm'}
+          <i class="fa-solid fa-chevron-down collapse-icon"></i>
+        </div>
+        <div class="sidebar__section-links">
+          {foreach from=$extra_menu_items item=extraItem}
+          <a href="/{$extraItem.page}" class="sidebar__link {if $active_page == $extraItem.active}active{/if}"><i class="fa-solid fa-shield-plus"></i><span>{$extraItem.label}</span></a>
+          {/foreach}
+        </div>
+      </div>
+    {/if}
+
+  </nav>
+
+  <div class="sidebar__footer">
+    <div class="sidebar__avatar">{$current_user_name|default:"?"|truncate:1:""}</div>
+    <div class="sidebar__user-info">
+      <strong>{$current_user_name|default:"{$amessages.sidebar_default_user|default:'Người dùng'}"}</strong>
+      <span>
+        {if $role == 'admin'}Quản trị viên
+        {elseif $role == 'doctor'}Bác sĩ
+        {elseif $role == 'receptionist'}Lễ tân
+        {elseif $role == 'cashier'}Thu ngân
+        {elseif $role == 'pharmacist'}Dược sĩ
+        {elseif $role == 'patient'}Bệnh nhân
+        {/if}
+      </span>
+    </div>
+    <a href="/logout" class="sidebar__logout" title="{$amessages.sidebar_logout|default:'Đăng xuất'}">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </a>
+  </div>
+
+</aside>
+
+<!-- ===== MAIN WRAPPER ===== -->
+<main class="admin-main" id="adminMain">
+
+  <header class="admin-topnav">
+    <div class="admin-topnav__left">
+      <button class="btn-hamburger" id="mobileSidebarToggle" aria-label="Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <nav class="admin-breadcrumb">
+        {if isset($topNav) && $topNav|@count > 0}
+          {foreach from=$topNav key=name item=url name=breadcrumb}
+            {if $url}
+              <a href="{$url}">{$name}</a>
+            {else}
+              <span>{$name}</span>
+            {/if}
+            {if not $smarty.foreach.breadcrumb.last}<i class="fa-solid fa-chevron-right"></i>{/if}
+          {/foreach}
+        {else}
+          <span>{$page_title|default:"{$amessages.dash_board|default:'Tổng quan'}"}</span>
+        {/if}
+      </nav>
+    </div>
+    <div class="admin-topnav__right">
+      <a href="/notifications" class="topnav-btn" title="{$amessages.sidebar_notifications|default:'Thông báo'}">
+        <i class="fa-regular fa-bell"></i>
+        {if $notification_count > 0}<span class="badge">{$notification_count}</span>{/if}
+      </a>
+      <div class="topnav-user">
+        <div class="topnav-avatar">{$current_user_name|default:"?"|truncate:1:""}</div>
+        <span>{$current_user_name|default:"{$amessages.sidebar_default_user|default:'Người dùng'}"}</span>
+        <a href="/logout" class="topnav-logout">
+          <i class="fa-solid fa-right-from-bracket"></i> {$amessages.sidebar_logout|default:'Đăng xuất'}
+        </a>
+      </div>
+    </div>
+  </header>
+
+  {if isset($listTabs) && $listTabs|@count > 0}
+  <nav class="admin-tabs">
+    {foreach from=$listTabs key=name item=url name=tabs}
+      {assign var="tabIdx" value=$smarty.foreach.tabs.index+1}
+      {if $url}
+        <a href="{$url}" class="admin-tab{if $tabIdx == $currentTab} active{/if}">{$name}</a>
+      {else}
+        <span class="admin-tab active">{$name}</span>
+      {/if}
+    {/foreach}
+  </nav>
+  {/if}
+
+  <div class="admin-content">

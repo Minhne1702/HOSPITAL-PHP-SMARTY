@@ -1,0 +1,32 @@
+{if $productList}
+    {foreach from=$productList item=product}
+    <div class="product-item">
+        <div class="product-item__content flex flex-col">
+            <div class="product-item__desc flex flex-col">
+                {assign var=avatar value=$product->getAvatarImage($uploads)}
+                {if $avatar}
+                    <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" alt="{$product->getName()}" />
+                {else}
+                    <img src="/{$templatePath}/{$userTemplate}/img/404/no-image.webp" alt="{$product->getName()}">
+                {/if}
+                <h5>{$product->getName()}</h5>
+                <p>{$product->getDescription()}</p>
+            </div>
+            <div>
+                <p class="product-item__price flex flex-col">
+                    <em>Chỉ từ :</em>
+                    <span>
+                        <strong>{$product->getPrice()|number_format:0:",":"."}</strong> vnđ/1 năm
+                    </span>
+                </p>
+                <a href="/{$product->getSlug()}" 
+                   class="btn-custom flex center-ver center-hor">
+                   XEM CHI TIẾT
+                </a>
+            </div>
+        </div>
+    </div>
+    {/foreach}
+{else}
+    <p>Không tìm thấy sản phẩm</p>
+{/if}

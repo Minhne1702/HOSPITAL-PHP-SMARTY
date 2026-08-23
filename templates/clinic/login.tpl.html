@@ -1,0 +1,306 @@
+{include file="layout/header.tpl.html" page_title=$messages.clinic_login|default:'Đăng nhập'|cat:' — MedicalCare' active_page="login"}
+
+<style>
+  .auth-brand.auth-brand--pro {
+    position: relative !important;
+    overflow: hidden !important;
+    padding: 1.5rem !important;
+    border-radius: 24px !important;
+    border: 1px solid #d8e8f3 !important;
+    background:
+      radial-gradient(360px 220px at 105% -15%, rgba(14,165,233,0.14), transparent 68%),
+      radial-gradient(240px 180px at -10% 110%, rgba(20,184,166,0.12), transparent 70%),
+      linear-gradient(165deg, #f8fcff 0%, #edf6fb 56%, #f6fbff 100%) !important;
+    box-shadow: 0 20px 40px rgba(15,23,42,0.1) !important;
+  }
+  .auth-brand.auth-brand--pro .auth-brand__meta { margin-bottom: 0.7rem !important; }
+  .auth-brand.auth-brand--pro .auth-brand__badge {
+    display: inline-flex !important; align-items: center !important; gap: 0.45rem !important;
+    padding: 0.42rem 0.82rem !important; border-radius: 999px !important;
+    border: 1px solid #caeaf8 !important; background: linear-gradient(180deg,#ffffff,#f4fbff) !important;
+    color: #0a7390 !important; font-size: 0.82rem !important; font-weight: 700 !important; letter-spacing: 0.01em !important; text-transform: none !important;
+  }
+  .auth-brand.auth-brand--pro .auth-brand__logo {
+    display: flex !important; align-items: center !important; gap: 0.85rem !important; margin: 0.95rem 0 1rem !important;
+  }
+  .auth-brand.auth-brand--pro h2 {
+    margin: 0 0 0.52rem !important; font-size: clamp(2.2rem,4vw,2.8rem) !important;
+    font-weight: 800 !important; line-height: 1.12 !important; color: #0f172a !important;
+  }
+  .auth-brand.auth-brand--pro p {
+    margin: 0 0 1rem !important; color: #334155 !important; font-size: 1.02rem !important; line-height: 1.6 !important;
+  }
+  .auth-brand.auth-brand--pro .auth-features--pro { display: flex !important; flex-direction: column !important; gap: 0.62rem !important; }
+  .auth-brand.auth-brand--pro .auth-feature.auth-feature--pro {
+    display: grid !important; grid-template-columns: 40px 1fr !important; gap: 0.72rem !important;
+    align-items: center !important; padding: 0.62rem 0.7rem !important; border-radius: 12px !important;
+    border: 1px solid #d7e8f3 !important; background: rgba(255,255,255,0.78) !important;
+  }
+  .auth-brand.auth-brand--pro .auth-feature.auth-feature--pro i {
+    width: 40px !important; height: 40px !important; border-radius: 10px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    background: linear-gradient(140deg,rgba(14,165,233,0.16),rgba(20,184,166,0.12)) !important;
+    border: 1px solid #cbe8f6 !important; color: #0284c7 !important;
+  }
+  .auth-brand.auth-brand--pro .auth-feature__content { display: flex !important; flex-direction: column !important; gap: 0.15rem !important; min-width: 0 !important; }
+  .auth-brand.auth-brand--pro .auth-feature__title { display: block !important; color: #0f172a !important; font-size: 1rem !important; font-weight: 700 !important; line-height: 1.28 !important; }
+  .auth-brand.auth-brand--pro .auth-feature__desc { display: block !important; color: #5b6b81 !important; font-size: 0.9rem !important; line-height: 1.42 !important; }
+  .auth-brand.auth-brand--pro .auth-brand__stats {
+    display: grid !important; grid-template-columns: repeat(3,minmax(0,1fr)) !important; gap: 0.6rem !important; margin-top: 1rem !important;
+  }
+  .auth-brand.auth-brand--pro .auth-brand__stat {
+    padding: 0.58rem 0.58rem 0.62rem !important; border: 1px solid #d3e7f4 !important;
+    border-radius: 10px !important; background: #ffffff !important; text-align: center !important;
+  }
+  .auth-brand.auth-brand--pro .auth-brand__stat-value { display: block !important; color: #0a7390 !important; font-size: 1.08rem !important; line-height: 1.2 !important; font-weight: 800 !important; }
+  .auth-brand.auth-brand--pro .auth-brand__stat-label { display: block !important; margin-top: 0.12rem !important; color: #64748b !important; font-size: 0.82rem !important; line-height: 1.3 !important; }
+  @media (max-width: 768px) {
+    .auth-brand.auth-brand--pro { padding: 1.1rem !important; border-radius: 20px !important; }
+    .auth-brand.auth-brand--pro h2 { font-size: 2rem !important; }
+  }
+  @media (max-width: 520px) {
+    .auth-brand.auth-brand--pro .auth-brand__stats { grid-template-columns: 1fr !important; }
+  }
+
+  /* Login tabs */
+  .login-tabs { display: flex; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.5rem; }
+  .login-tab {
+    flex: 1; padding: 0.85rem; border: none; background: none; font-size: 0.95rem;
+    font-weight: 600; color: #94a3b8; cursor: pointer; transition: all 0.2s; position: relative;
+  }
+  .login-tab.active { color: #0284c7; }
+  .login-tab.active::after {
+    content: ''; position: absolute; bottom: -2px; left: 15%; right: 15%; height: 2px;
+    background: #0284c7; border-radius: 2px;
+  }
+  .login-tab:hover { color: #0284c7; }
+  .login-panel { display: none; }
+  .login-panel.active { display: block; }
+  .otp-desc { font-size: 0.9rem; color: #64748b; margin-bottom: 1rem; line-height: 1.5; }
+  .otp-validity { display: block; font-size: 0.82rem; color: #94a3b8; margin-top: 0.3rem; }
+  .forgot-link { display: inline-block; font-size: 0.85rem; color: #0284c7; text-decoration: none; margin-top: 0.3rem; }
+  .forgot-link:hover { text-decoration: underline; }
+  .login-footer-text { text-align: center; margin-top: 1.25rem; font-size: 0.9rem; color: #64748b; }
+  .login-footer-text a { color: #0284c7; text-decoration: none; font-weight: 600; }
+  .login-footer-text a:hover { text-decoration: underline; }
+  .login-tos { font-size: 0.8rem !important; color: #94a3b8 !important; text-align: center; margin-top: 0.5rem; }
+</style>
+
+<section class="auth-section">
+  <div class="auth-container">
+    <div class="auth-brand auth-brand--pro" data-animate="fade-right">
+      <div class="auth-brand__meta">
+        <span class="auth-brand__badge"><i class="fa-solid fa-shield-heart"></i> {$messages.clinic_platform_name|default:'Nền tảng chăm sóc sức khỏe số'}</span>
+      </div>
+      <div class="auth-brand__logo">
+        <div class="logo-icon auth-brand__logo-icon"><i class="fa-solid fa-heart-pulse"></i></div>
+        <span class="logo-name auth-brand__logo-name">MedicalCare</span>
+      </div>
+      <h2>{$messages.clinic_welcome_back|default:'Chào mừng trở lại!'}</h2>
+      <p>{$messages.clinic_login_desc|default:'Đăng nhập để đặt lịch khám, xem lịch sử khám bệnh và quản lý hồ sơ sức khỏe của bạn.'}</p>
+      <div class="auth-features auth-features--pro">
+        <div class="auth-feature auth-feature--pro">
+          <i class="fa-solid fa-bolt"></i>
+          <div class="auth-feature__content">
+            <div class="auth-feature__title">{$messages.clinic_quick_booking|default:'Đặt lịch nhanh chóng'}</div>
+            <div class="auth-feature__desc">{$messages.clinic_quick_booking_desc|default:'Chọn bác sĩ và khung giờ trong chưa đến 1 phút'}</div>
+          </div>
+        </div>
+        <div class="auth-feature auth-feature--pro">
+          <i class="fa-solid fa-folder-medical"></i>
+          <div class="auth-feature__content">
+            <div class="auth-feature__title">{$messages.clinic_health_records|default:'Lưu hồ sơ sức khỏe'}</div>
+            <div class="auth-feature__desc">{$messages.clinic_health_records_desc|default:'Theo dõi lịch sử khám và kết quả theo thời gian thực'}</div>
+          </div>
+        </div>
+        <div class="auth-feature auth-feature--pro">
+          <i class="fa-solid fa-bell"></i>
+          <div class="auth-feature__content">
+            <div class="auth-feature__title">{$messages.clinic_auto_reminder|default:'Nhắc lịch tự động'}</div>
+            <div class="auth-feature__desc">{$messages.clinic_auto_reminder_desc|default:'Không bỏ lỡ lịch tái khám và thông báo quan trọng'}</div>
+          </div>
+        </div>
+      </div>
+      <div class="auth-brand__stats">
+        <div class="auth-brand__stat">
+          <div class="auth-brand__stat-value">10k+</div>
+          <div class="auth-brand__stat-label">{$messages.clinic_patients_trust|default:'Bệnh nhân tin tưởng'}</div>
+        </div>
+        <div class="auth-brand__stat">
+          <div class="auth-brand__stat-value">98%</div>
+          <div class="auth-brand__stat-label">{$messages.clinic_service_satisfaction|default:'Hài lòng dịch vụ'}</div>
+        </div>
+        <div class="auth-brand__stat">
+          <div class="auth-brand__stat-value">24/7</div>
+          <div class="auth-brand__stat-label">{$messages.clinic_booking_support|default:'Hỗ trợ đặt lịch'}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-wrap" data-animate="fade-left">
+      <div class="form-card">
+        <div class="form-card__header">
+          <h2>{$messages.clinic_login|default:'Đăng nhập'}</h2>
+          <p class="form-card__subtitle">
+            {$messages.clinic_no_account|default:'Chưa có tài khoản?'}
+            <a href="/register" class="link-primary">{$messages.clinic_register_now|default:'Đăng ký ngay'}</a>
+          </p>
+        </div>
+
+        {if $error_message}
+        <div class="alert alert--danger" role="alert">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span>{$error_message|escape:'html'}</span>
+        </div>
+        {/if}
+        {if $success_message}
+        <div class="alert alert--success" role="alert">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>{$success_message|escape:'html'}</span>
+        </div>
+        {/if}
+
+        {if $doctor_mfa_pending|default:0}
+        <form method="POST" action="/login" class="appt-form">
+          <p class="otp-desc">{$messages.clinic_mfa_desc|default:'Vui lòng nhập mã OTP đã gửi đến email'} {if $doctor_mfa_email|default:''}<strong>{$doctor_mfa_email|escape:'html'}</strong>{/if}.</p>
+          <div class="form-group">
+            <label for="otp_code_input">{$messages.clinic_otp_placeholder|default:'Mã OTP'} <span class="required">*</span></label>
+            <div class="input-icon-wrap">
+              <i class="fa-solid fa-key"></i>
+              <input type="text" id="otp_code_input" name="otp_code" placeholder="{$messages.clinic_enter_6digits|default:'Nhập 6 số'}" maxlength="6" required value="{$form.otp_code|default:''}">
+            </div>
+            <span class="otp-validity">{$messages.clinic_otp_validity|default:'Mã có hiệu lực trong 5 phút.'}</span>
+          </div>
+          <button type="submit" name="verify_doctor_mfa" class="btn-submit">{$messages.clinic_confirm_login|default:'Xác nhận đăng nhập'}</button>
+          <div class="login-footer-text">
+            <button type="submit" name="resend_doctor_mfa" class="forgot-link" style="border:0;background:none;cursor:pointer" formnovalidate>{$messages.clinic_otp_resend|default:'Gửi lại mã'}</button>
+            <button type="submit" name="cancel_doctor_mfa" class="forgot-link" style="border:0;background:none;cursor:pointer;margin-left:12px" formnovalidate>{$messages.clinic_back|default:'Quay lại'}</button>
+          </div>
+        </form>
+        {else}
+        <div class="login-tabs">
+          <button type="button" id="tab-password" class="login-tab {if !$login_otp_sent|default:0}active{/if}" data-tab="password" role="tab" aria-selected="{if !$login_otp_sent|default:0}true{/if}" aria-controls="panel-password">{$messages.clinic_password_login|default:'Mật khẩu'}</button>
+          <button type="button" id="tab-otp" class="login-tab {if $login_otp_sent|default:0}active{/if}" data-tab="otp" role="tab" aria-selected="{if $login_otp_sent|default:0}true{/if}" aria-controls="panel-otp">{$messages.clinic_otp_login|default:'OTP'}</button>
+        </div>
+
+        <div class="login-panel {if !$login_otp_sent|default:0}active{/if}" id="panel-password" role="tabpanel" aria-labelledby="tab-password">
+          <form method="POST" action="/login" class="appt-form" id="clinic-login-form">
+            <div class="form-group">
+              <label for="username">{$messages.clinic_email_or_phone|default:'Email hoặc số điện thoại'} <span class="required">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-user"></i>
+                <input
+                  type="text"
+                  id="username"
+                  name="username"
+                  placeholder="{$messages.clinic_email_or_phone|default:'Email hoặc số điện thoại'}"
+                  required
+                  autocomplete="username"
+                  value="{$form.username|default:''}"
+                  aria-required="true"
+                >
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="password">{$messages.clinic_password|default:'Mật khẩu'} <span class="required">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="{$messages.clinic_password|default:'Mật khẩu'}"
+                  required
+                  autocomplete="current-password"
+                  aria-required="true"
+                >
+              </div>
+              <a href="/forgetpass" class="forgot-link" rel="noopener">{$messages.clinic_forgot_password|default:'Quên mật khẩu?'}</a>
+            </div>
+            <!-- <div class="form-group form-group--check">
+              <label class="checkbox-label" for="remember">
+                <input type="checkbox" id="remember" name="remember" value="1">
+                <span>{$messages.clinic_remember_me|default:'Ghi nhớ đăng nhập'}</span>
+              </label>
+            </div> -->
+            <button type="submit" name="btn_login" class="btn-submit" aria-label="{$messages.clinic_login|default:'Đăng nhập'}">
+              <i class="fa-solid fa-sign-in-alt"></i>
+              <span>{$messages.clinic_login|default:'Đăng nhập'}</span>
+            </button>
+            <p class="login-tos">{$messages.clinic_tos_agree|default:'Bằng cách đăng nhập, bạn đồng ý với Điều khoản dịch vụ của chúng tôi.'}</p>
+          </form>
+        </div>
+
+        <div class="login-panel {if $login_otp_sent|default:0}active{/if}" id="panel-otp">
+          <form method="POST" action="/login" class="appt-form" id="clinic-otp-form">
+            <p class="otp-desc">
+              {$messages.clinic_otp_desc|default:'Nhập email hoặc số điện thoại, sau đó bấm Gửi mã OTP để nhận mã qua email.'}
+            </p>
+
+            <div class="form-group">
+              <label>{$messages.clinic_email_or_phone|default:'Email hoặc số điện thoại'} <span class="required">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="otp_login" name="otp_login" placeholder="{$messages.clinic_email_or_phone|default:'Email hoặc số điện thoại'}" required value="{$form.email|default:''}">
+              </div>
+            </div>
+
+            <div class="form-group" id="otp-code-group" style="display:none;">
+              <label for="otp_code" style="display:flex; justify-content:space-between; align-items:center;">
+                <span>{$messages.clinic_otp_placeholder|default:'Mã OTP'} <span class="required">*</span></span>
+
+                <button type="button" id="btn_resend_login_otp" style="display:none; border:0; background:none; color:#0284c7; font-size:0.85rem; font-weight:600; cursor:pointer;">
+                    {$messages.clinic_login_resend|default:'Gửi lại'}
+                </button>
+
+                <span id="otp-countdown-text" style="display:none; color:#94a3b8; font-size:0.85rem;">
+                    {$messages.clinic_login_resend_after|default:'Gửi lại sau 60s'}
+                </span>
+              </label>
+
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-key"></i>
+                <input type="text" id="otp_code" name="otp_code" placeholder="{$messages.clinic_enter_6digits|default:'Nhập 6 số'}" maxlength="6">
+              </div>
+
+              <span class="otp-validity">{$messages.clinic_otp_validity|default:'Mã có hiệu lực trong 5 phút.'}</span>
+            </div>
+
+            <button type="submit" id="btn_login_otp_action" class="btn-submit">
+              {$messages.clinic_otp_send|default:'Gửi mã OTP'}
+            </button>
+
+            <p class="login-tos">
+              {$messages.clinic_tos_agree|default:'Bằng cách đăng nhập, bạn đồng ý với Điều khoản dịch vụ của chúng tôi.'}
+            </p>
+          </form>
+        </div>
+        {/if}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+{literal}
+(function(){
+  var tabs = document.querySelectorAll('.login-tab');
+  var panels = document.querySelectorAll('.login-panel');
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var target = this.getAttribute('data-tab');
+      tabs.forEach(function(t){ t.classList.remove('active'); });
+      panels.forEach(function(p){ p.classList.remove('active'); });
+      this.classList.add('active');
+      var panel = document.getElementById('panel-' + target);
+      if(panel) panel.classList.add('active');
+    });
+  });
+
+})();
+{/literal}
+</script>
+
+<script src="/{$templatePath}/{$userTemplate}/js/clinic-auth.js?v=20260524r1"></script>
+
+{include file="layout/footer.tpl.html"}

@@ -1,0 +1,465 @@
+{include file="layout/sidebar.tpl.html" page_title=$messages.clinic_dispensing_page_title|default:'Phát thuốc' active_page="dispensing"}
+
+<style>
+  .dispensing-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .dispensing-search {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid #dbe4ee;
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
+
+  .dispensing-search i {
+    color: #94a3b8;
+    font-size: 13px;
+    margin-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .dispensing-search input {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 13px;
+    color: #334155;
+    min-width: 0;
+  }
+
+  .dispensing-search input::placeholder {
+    color: #64748b;
+  }
+
+  .dispensing-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .dispensing-btn {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 10px;
+  }
+
+  .dispensing-detail-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+
+  .dispensing-card-full {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .dispensing-label {
+    text-transform: uppercase;
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+  }
+
+  .dispensing-value {
+    color: #475569;
+    margin-top: 4px;
+  }
+
+  .dispensing-value--strong {
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .dispensing-allergy {
+    background: #fef2f2;
+    border-left: 4px solid #ef4444;
+    padding: 12px;
+    border-radius: 8px;
+    margin-top: 20px;
+  }
+
+  .dispensing-allergy strong {
+    font-size: 11px;
+    color: #ef4444;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .dispensing-allergy p {
+    font-size: 13px;
+    color: #991b1b;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .dispensing-submit[disabled] {
+    opacity: .55;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 1100px) {
+    .dispensing-detail-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-capsules"></i>
+      {$messages.clinic_dispensing_page_title|default:'Phát thuốc'}
+    </h2>
+    <p class="page-subtitle">
+      {$messages.clinic_dispensing_subtitle|default:'Kiểm tra đơn thuốc, tồn kho và xác nhận phát thuốc cho bệnh nhân.'}
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="/prescriptions" class="btn-admin-ghost">
+      <i class="fa-solid fa-arrow-left"></i>
+      {$messages.clinic_dispensing_back_to_list|default:'Quay lại danh sách đơn thuốc'}
+    </a>
+  </div>
+</div>
+
+{if isset($success_message) && $success_message}
+<div class="alert alert--success">
+  <i class="fa-solid fa-circle-check"></i>
+  {$success_message}
+</div>
+{/if}
+
+{if isset($error_message) && $error_message}
+<div class="alert alert--danger">
+  <i class="fa-solid fa-circle-exclamation"></i>
+  {$error_message}
+</div>
+{/if}
+
+{if isset($prescription) && $prescription}
+
+{assign var="can_dispense" value=1}
+
+{foreach from=$prescription.drugs|default:[] item=drug}
+  {if !isset($drug.stock_qty) || $drug.stock_qty < $drug.qty}
+    {assign var="can_dispense" value=0}
+  {/if}
+{/foreach}
+
+{if $prescription.status|default:'' == 'done'}
+  {assign var="can_dispense" value=0}
+{/if}
+
+<div class="dispensing-detail-grid">
+
+  <div class="admin-card dispensing-card-full">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-hospital-user"></i>
+        {$messages.clinic_dispensing_patient|default:'Thông tin bệnh nhân'}
+      </h3>
+    </div>
+
+    <div class="admin-card__body" style="flex-grow:1;">
+      <div class="emr-section">
+        <label class="dispensing-label">{$messages.clinic_dispensing_full_name|default:'Họ tên'}</label>
+        <p class="dispensing-value dispensing-value--strong">{$prescription.patient_name|default:'—'}</p>
+      </div>
+
+      <div class="emr-section" style="margin-top:15px;">
+        <label class="dispensing-label">{$messages.clinic_dispensing_patient_code|default:'Mã bệnh nhân'}</label>
+        <p class="dispensing-value">{$prescription.patient_code|default:'—'}</p>
+      </div>
+
+      <div class="emr-section" style="margin-top:15px;">
+        <label class="dispensing-label">{$messages.clinic_dispensing_prescribing_doctor|default:'Bác sĩ kê đơn'}</label>
+        <p class="dispensing-value">{$prescription.doctor_name|default:'—'}</p>
+      </div>
+
+      <div class="emr-section" style="margin-top:15px;">
+        <label class="dispensing-label">{$messages.clinic_dispensing_diagnosis|default:'Chẩn đoán'}</label>
+        <p class="dispensing-value">{$prescription.diagnosis|default:'—'}</p>
+      </div>
+
+      <div class="emr-section" style="margin-top:15px;">
+        <label class="dispensing-label">{$messages.clinic_rx_code|default:'Mã đơn'}</label>
+        <p class="dispensing-value">{$prescription.code|default:'—'}</p>
+      </div>
+
+      <div class="emr-section" style="margin-top:15px;">
+        <label class="dispensing-label">{$messages.clinic_status|default:'Trạng thái'}</label>
+        <p class="dispensing-value">
+          {if $prescription.status|default:'' == 'done'}
+            <span class="badge badge--success">{$messages.clinic_pharm_dispensed|default:'Đã phát'}</span>
+          {elseif $prescription.status|default:'' == 'dispensing'}
+            <span class="badge badge--blue">{$messages.clinic_pharm_dispensing|default:'Đang phát'}</span>
+          {else}
+            <span class="badge badge--warning">{$messages.clinic_pharm_waiting_dispense|default:'Chờ phát'}</span>
+          {/if}
+        </p>
+      </div>
+
+      {if isset($prescription.patient_drug_allergies) && $prescription.patient_drug_allergies}
+      <div class="dispensing-allergy">
+        <strong>
+          <i class="fa-solid fa-triangle-exclamation"></i>
+          {$messages.clinic_dispensing_drug_allergy|default:'Dị ứng thuốc'}
+        </strong>
+        <p>{$prescription.patient_drug_allergies}</p>
+      </div>
+      {/if}
+    </div>
+  </div>
+
+  <div class="admin-card dispensing-card-full">
+    <div class="admin-card__header">
+      <h3>
+        <i class="fa-solid fa-pills"></i>
+        {$messages.clinic_dispensing_drug_list|default:'Danh sách thuốc'}
+      </h3>
+    </div>
+
+    <div class="admin-card__body p-0" style="flex-grow:1;">
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>{$messages.clinic_dispensing_drug_name|default:'Tên thuốc'}</th>
+              <th>{$messages.clinic_dispensing_active_ingredient|default:'Hoạt chất'}</th>
+              <th>{$messages.clinic_dispensing_concentration|default:'Hàm lượng'}</th>
+              <th>{$messages.clinic_dispensing_quantity|default:'SL'}</th>
+              <th>{$messages.clinic_dispensing_unit|default:'Đơn vị'}</th>
+              <th>{$messages.clinic_dispensing_dosage|default:'Cách dùng'}</th>
+              <th>{$messages.clinic_dispensing_stock|default:'Tồn kho'}</th>
+              <th>{$messages.clinic_dispensing_confirmation|default:'Xác nhận'}</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {foreach from=$prescription.drugs|default:[] item=drug}
+            <tr>
+              <td><strong>{$drug.name|default:'—'}</strong></td>
+              <td class="text-muted" style="font-size:13px;">{$drug.active_ingredient|default:'—'}</td>
+              <td>{$drug.concentration|default:'—'}</td>
+              <td><strong style="font-size:15px;">{$drug.qty|default:0}</strong></td>
+              <td>{$drug.unit|default:'—'}</td>
+              <td style="font-size:12px;line-height:1.4;">
+                <span style="font-weight:600;">{$drug.dosage|default:'—'}</span><br>
+                <span class="text-muted">{$drug.instruction|default:''}</span>
+              </td>
+              <td>
+                {if !isset($drug.stock_qty) || $drug.stock_qty <= 0}
+                  <span class="badge badge--danger" style="font-size:11px;">
+                    {$messages.clinic_dispensing_out_of_stock|default:'Hết thuốc'}
+                  </span>
+                {elseif $drug.stock_qty < $drug.qty}
+                  <span class="badge badge--warning" style="font-size:11px;background:#fef3c7;color:#92400e;">
+                    {$drug.stock_qty} {$messages.clinic_dispensing_remaining|default:'còn lại'}
+                  </span>
+                {else}
+                  <span class="badge badge--success" style="font-size:11px;background:#dcfce7;color:#166534;">
+                    {$drug.stock_qty} {$messages.clinic_dispensing_remaining|default:'còn lại'}
+                  </span>
+                {/if}
+              </td>
+              <td>
+                {if isset($drug.stock_qty) && $drug.stock_qty >= $drug.qty}
+                  <label style="display:flex;align-items:center;gap:6px;color:#0891b2;font-weight:700;cursor:default;">
+                    <input type="checkbox" checked disabled style="accent-color:#0891b2;width:16px;height:16px;">
+                    {$messages.clinic_dispensing_sufficient|default:'Đủ'}
+                  </label>
+                {else}
+                  <span style="color:#ef4444;font-weight:700;font-size:13px;">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                    {$messages.clinic_dispensing_insufficient|default:'Thiếu'}
+                  </span>
+                {/if}
+              </td>
+            </tr>
+            {foreachelse}
+            <tr>
+              <td colspan="8" class="table-empty">
+                {$messages.clinic_dispensing_no_drugs|default:'Đơn thuốc chưa có thuốc.'}
+              </td>
+            </tr>
+            {/foreach}
+          </tbody>
+        </table>
+      </div>
+
+      {if isset($prescription.prescription_note) && $prescription.prescription_note}
+      <div style="padding:16px 20px;background:#f8fafc;border-top:1px solid #e2e8f0;">
+        <strong style="font-size:12px;color:#475569;text-transform:uppercase;">
+          {$messages.clinic_dispensing_doctor_notes|default:'Ghi chú của bác sĩ'}
+        </strong>
+        <p style="font-size:13px;color:#1e293b;margin-top:6px;line-height:1.5;">
+          {$prescription.prescription_note}
+        </p>
+      </div>
+      {/if}
+    </div>
+
+    <div class="admin-card__footer" style="padding:20px;background:#fff;border-top:1px solid #e2e8f0;border-bottom-left-radius:12px;border-bottom-right-radius:12px;">
+      {if $can_dispense_perm|default:1}
+      <form action="/dispensing?id={$prescription._id|default:$prescription.id}" method="POST">
+        <input type="hidden" name="action" value="dispense">
+        <input type="hidden" name="prescription_id" value="{$prescription._id|default:$prescription.id}">
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button type="submit"
+                  class="btn-admin-primary dispensing-submit"
+                  style="padding:12px 24px;font-weight:700;"
+                  {if !$can_dispense}disabled{/if}>
+            <i class="fa-solid fa-circle-check"></i>
+            {if $prescription.status|default:'' == 'done'}
+              {$messages.clinic_pharm_dispensed|default:'Đã phát thuốc'}
+            {else}
+              {$messages.clinic_dispensing_confirm_dispense|default:'Xác nhận phát thuốc'}
+            {/if}
+          </button>
+
+          <button type="button" class="btn-admin-secondary" onclick="window.print()" style="padding:12px 20px;">
+            <i class="fa-solid fa-print"></i>
+            {$messages.clinic_dispensing_print_labels|default:'In nhãn thuốc'}
+          </button>
+        </div>
+      </form>
+      {/if}
+    </div>
+  </div>
+</div>
+
+{else}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/dispensing" class="dispensing-filter">
+      <div class="dispensing-search">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text"
+               name="q"
+               placeholder="{$messages.clinic_dispensing_search_placeholder|default:'Tìm mã đơn, tên bệnh nhân, mã bệnh nhân...'}"
+               value="{$search_q|default:''}">
+      </div>
+
+      <div class="dispensing-actions">
+        <button type="submit" class="btn-admin-secondary dispensing-btn">
+          <i class="fa-solid fa-filter"></i>
+          {$messages.clinic_apt_filter|default:'Lọc'}
+        </button>
+
+        {if $search_q|default:'' neq ''}
+          <a href="/dispensing" class="btn-admin-secondary dispensing-btn" style="color:#64748b">
+            <i class="fa-solid fa-xmark"></i>
+            Xóa lọc
+          </a>
+        {/if}
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_rx_code|default:'Mã đơn'}</th>
+          <th>{$messages.clinic_patients|default:'Bệnh nhân'}</th>
+          <th>{$messages.clinic_pharm_prescribing_dr|default:'Bác sĩ kê đơn'}</th>
+          <th>{$messages.clinic_time|default:'Thời gian'}</th>
+          <th>{$messages.clinic_drug_count|default:'Số thuốc'}</th>
+          <th>{$messages.clinic_status|default:'Trạng thái'}</th>
+          <th>{$messages.clinic_actions|default:'Thao tác'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$pending_list|default:[] item=rx}
+        <tr>
+          <td><span class="code-tag">{$rx.code|default:'—'}</span></td>
+
+          <td>
+            <div class="table-user">
+              <div class="table-avatar">{$rx.patient_name|default:'?'|truncate:1:""}</div>
+              <div>
+                <strong>{$rx.patient_name|default:'—'}</strong>
+                <small>{$rx.patient_code|default:''}</small>
+              </div>
+            </div>
+          </td>
+
+          <td>{$rx.doctor_name|default:'—'}</td>
+
+          <td>
+            {if $rx.created_at|default:''}
+              {$rx.created_at|date_format:"%H:%M %d/%m/%Y"}
+            {else}
+              —
+            {/if}
+          </td>
+
+          <td>
+            <span class="badge badge--blue">
+              {$rx.drug_count|default:0} {$messages.clinic_drug_suffix|default:'thuốc'}
+            </span>
+          </td>
+
+          <td>
+            {if $rx.is_paid|default:0}
+              <span class="badge badge--success">
+                {$messages.clinic_dispensing_paid_ready|default:'Đã thanh toán'}
+              </span>
+            {else}
+              <span class="badge badge--warning">
+                {$messages.clinic_pharm_waiting_dispense|default:'Chờ phát'}
+              </span>
+            {/if}
+          </td>
+
+          <td>
+            <div class="table-actions">
+              <a href="/dispensing?id={$rx._id|default:$rx.id}"
+                 class="btn-admin-primary"
+                 style="font-size:12px;padding:.35rem .75rem">
+                <i class="fa-solid fa-capsules"></i>
+                {$messages.clinic_pharm_dispense|default:'Phát thuốc'}
+              </a>
+            </div>
+          </td>
+        </tr>
+        {foreachelse}
+        <tr>
+          <td colspan="7" class="table-empty">
+            {$messages.clinic_dispensing_no_pending|default:'Không có đơn thuốc nào chờ phát.'}
+          </td>
+        </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{/if}
+
+{include file="layout/footer.tpl.html"}

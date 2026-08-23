@@ -1,0 +1,150 @@
+{assign var="current_role" value=$current_user_role|default:'guest'}
+
+{* ===== ADMIN / STAFF / PATIENT FOOTER ===== *}
+{if $current_role == 'admin' || $current_role == 'doctor' || $current_role == 'receptionist' || $current_role == 'cashier' || $current_role == 'pharmacist' || $current_role == 'patient'}
+
+  </div><!-- /.admin-content -->
+</div><!-- /.admin-main -->
+
+<div id="toast-container" role="log" aria-live="polite" aria-atomic="true"></div>
+<div id="toast-data"
+     data-success="{$success|default:''|escape:'html'}"
+     data-errors='{if isset($error) && is_array($error) && count($error) > 0}{$error|json_encode}{else}[]{/if}'>
+</div>
+<script src="/{$templatePath}/clinic/js/toastnotify.js?v=20260524r1"></script>
+<script src="/{$templatePath}/clinic/js/vendor/gsap/gsap.min.js?v=3125"></script>
+<script src="/{$templatePath}/clinic/js/vendor/gsap/ScrollTrigger.min.js?v=3125"></script>
+<script src="/{$templatePath}/clinic/js/clinic-motion.js?v=20260524r1"></script>
+<script src="/{$templatePath}/{$userTemplate}/js/clinic-admin.js?v=20260524r1"></script>
+</body>
+</html>
+
+{* ===== GUEST FOOTER ===== *}
+{else}
+
+</main><!-- /.main-content -->
+
+<footer class="footer" role="contentinfo">
+
+  <div class="footer-newsletter">
+    <div class="container footer-newsletter__inner">
+      <div class="footer-newsletter__text">
+        <h3>{$messages.clinic_dash_new_notifications|default:'Nhận thông tin sức khỏe hữu ích'}</h3>
+        <p>{$messages.clinic_cta_desc|default:'Cập nhật lịch khám, tin tức y tế và ưu đãi mới nhất từ MedicalCare'}</p>
+      </div>
+      <form class="footer-newsletter__form footer-newsletter__form--compact" action="/contact" method="POST" aria-label="{$messages.clinic_footer_newsletter_aria|default:'Đăng ký nhận tin'}">
+        <label class="sr-only" for="newsletter-email">Email nhận tin</label>
+        <input
+          id="newsletter-email"
+          class="footer-newsletter__input"
+          type="email"
+          name="email"
+          placeholder="{$messages.clinic_email|default:'Nhập email của bạn...'}"
+          required
+          aria-required="true"
+        >
+        <button class="footer-newsletter__btn" type="submit">
+          <i class="fa-solid fa-paper-plane"></i>
+          <span>{$messages.register|default:'Đăng ký'}</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="footer-main">
+    <div class="container footer-main__grid">
+
+      <div class="footer-col footer-col--brand">
+        <div class="footer-logo">
+          <div class="logo-icon logo-icon--sm"><i class="fa-solid fa-heart-pulse"></i></div>
+          <span class="logo-name">MedicalCare</span>
+        </div>
+        <p class="footer-tagline">{$messages.clinic_hero_desc|default:'Nền tảng đặt lịch khám bệnh và chăm sóc sức khỏe toàn diện — nhanh chóng, tiện lợi, đáng tin cậy.'}</p>
+        <div class="footer-social">
+          <a href="#" class="social-link" aria-label="Facebook">
+            <i class="fa-brands fa-facebook-f"></i>
+          </a>
+          <a href="#" class="social-link" aria-label="Twitter">
+            <i class="fa-brands fa-twitter"></i>
+          </a>
+          <a href="#" class="social-link" aria-label="YouTube">
+            <i class="fa-brands fa-youtube"></i>
+          </a>
+          <a href="#" class="social-link" aria-label="LinkedIn">
+            <i class="fa-brands fa-linkedin-in"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-title">{$messages.clinic_nav_services|default:'Dịch vụ'}</h4>
+        <ul class="footer-links">
+          <li><a href="/#services" class="footer-link">{$messages.clinic_book_onsite|default:'Khám chuyên khoa'}</a></li>
+          <li><a href="/#services" class="footer-link">{$messages.clinic_book_online|default:'Khám từ xa'}</a></li>
+          <li><a href="/#services" class="footer-link">{$messages.clinic_services_subtitle|default:'Khám tổng quát'}</a></li>
+          <li><a href="/#services" class="footer-link">{$messages.clinic_dash_my_results|default:'Xét nghiệm y học'}</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-title">{$messages.clinic_about_title|default:'Thông tin'}</h4>
+        <ul class="footer-links">
+          <li><a href="/intro" class="footer-link">{$messages.clinic_about_title|default:'Về chúng tôi'}</a></li>
+          <li><a href="/doctors" class="footer-link">{$messages.clinic_featured_doctors|default:'Đội ngũ bác sĩ'}</a></li>
+          <li><a href="/contact" class="footer-link">{$messages.clinic_nav_contact|default:'Liên hệ'}</a></li>
+          <li><a href="/faq" class="footer-link">{$messages.clinic_footer_faq|default:'Câu hỏi thường gặp'}</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 class="footer-title">{$messages.clinic_nav_contact|default:'Liên hệ'}</h4>
+        <ul class="footer-contact">
+          <li class="contact-item">
+            <i class="fa-solid fa-location-dot contact-icon"></i>
+            <span class="contact-text">{$messages.clinic_footer_address|default:'123 Nguyễn Thị Minh Khai, Quận 1, TP. HCM'}</span>
+          </li>
+          <li class="contact-item">
+            <i class="fa-solid fa-phone contact-icon"></i>
+            <a href="tel:1900xxxx" class="contact-text contact-link">1900 xxxx</a>
+          </li>
+          <li class="contact-item">
+            <i class="fa-solid fa-clock contact-icon"></i>
+            <span class="contact-text">{$messages.clinic_footer_hours|default:'Thứ 2 – Thứ 7: 07:30 – 17:00'}</span>
+          </li>
+          <li class="contact-item">
+            <i class="fa-solid fa-envelope contact-icon"></i>
+            <a href="mailto:info@medicalcare.vn" class="contact-text contact-link">info@medicalcare.vn</a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container footer-bottom__inner">
+        <p class="footer-copyright">&copy; {$smarty.now|date_format:"%Y"} MedicalCare. {$messages.clinic_footer_copyright|default:'Bảo lưu mọi quyền.'}</p>
+        <div class="footer-bottom__links">
+          <a href="/chinh-sach-bao-mat" class="footer-bottom__link">{$messages.clinic_footer_privacy|default:'Chính sách bảo mật'}</a>
+          <a href="/dieu-khoan-su-dung" class="footer-bottom__link">{$messages.clinic_footer_terms|default:'Điều khoản sử dụng'}</a>
+          <a href="/cookies" class="footer-bottom__link">{$messages.clinic_footer_cookies|default:'Chính sách cookies'}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</footer>
+
+<div id="toast-container-guest" role="log" aria-live="polite" aria-atomic="true"></div>
+<div id="toast-data-guest"
+     data-success="{$success|default:''|escape:'html'}"
+     data-errors='{if isset($error) && is_array($error) && count($error) > 0}{$error|json_encode}{else}[]{/if}'>
+</div>
+<script src="/{$templatePath}/clinic/js/toastnotify.js?v=20260524r1"></script>
+<script src="/{$templatePath}/clinic/js/vendor/gsap/gsap.min.js?v=3125"></script>
+<script src="/{$templatePath}/clinic/js/vendor/gsap/ScrollTrigger.min.js?v=3125"></script>
+<script src="/{$templatePath}/clinic/js/clinic-motion.js?v=20260524r1"></script>
+<script src="/{$templatePath}/clinic/js/clinic-main.js?v=20260524r1"></script>
+</body>
+</html>
+
+{/if}

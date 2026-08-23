@@ -1,0 +1,81 @@
+﻿{include file="layout/sidebar.tpl.html" page_title="Duyệt đặt lịch đặc biệt" active_page="special-booking-approval"}
+
+<style>
+  .sba-table { width: 100%; border-collapse: collapse; }
+  .sba-table thead th { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 600; padding: 10px 14px; background: #f8fafc; border-bottom: 2px solid #e2e8f0; }
+  .sba-table tbody td { padding: 12px 14px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; }
+  .sba-table tbody tr:last-child td { border-bottom: none; }
+  .sba-table tbody tr:hover td { background: #fafcff; }
+  .sba-code { font-family: monospace; font-size: .82rem; }
+  .sba-doctor { font-size: .78rem; color: #64748b; }
+  .sba-time { font-size: .85rem; white-space: nowrap; }
+  .sba-fee { font-family: monospace; font-size: .85rem; font-weight: 500; }
+  .sba-empty { text-align: center; color: #94a3b8; padding: 2.5rem !important; }
+
+  .sba-approve-form, .sba-reject-form { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .sba-approve-form:last-child, .sba-reject-form:last-child { margin-bottom: 0; }
+  .sba-fee-input, .sba-reason-input { height: 36px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0 10px; font-size: .82rem; outline: none; transition: all .15s; }
+  .sba-fee-input { width: 130px; text-align: right; }
+  .sba-fee-input:focus, .sba-reason-input:focus { border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(14,165,233,.08); }
+  .sba-reason-input { flex: 1; min-width: 180px; }
+  .sba-btn-approve { height: 36px; padding: 0 16px; border: none; border-radius: 8px; background: #10b981; color: #fff; font-size: .82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all .15s; white-space: nowrap; }
+  .sba-btn-approve:hover { background: #059669; }
+  .sba-btn-reject { height: 36px; padding: 0 16px; border: none; border-radius: 8px; background: #ef4444; color: #fff; font-size: .82rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: all .15s; white-space: nowrap; }
+  .sba-btn-reject:hover { background: #dc2626; }
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-moon"></i> Duyệt đặt lịch đặc biệt</h2>
+    <p class="page-subtitle">Duyệt yêu cầu ngoài giờ / ngày lễ — nhập phí hoặc từ chối kèm lý do</p>
+  </div>
+</div>
+
+{if $success_message|default:''}<div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message}</div>{/if}
+{if $error_message|default:''}<div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message}</div>{/if}
+
+<div class="admin-card">
+  <div class="admin-card__header"><h3><i class="fa-solid fa-list-check"></i> Yêu cầu chờ duyệt</h3></div>
+  <div class="admin-card__body p-0">
+    <table class="sba-table">
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>BN / BS</th>
+          <th>Giờ khám</th>
+          <th>Phí gợi ý</th>
+          <th style="width:340px">Xử lý</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$pending_special item=row}
+        <tr>
+          <td class="sba-code"><strong>{$row.booking_code|escape}</strong></td>
+          <td>
+            <div><strong>{$row.patient_name|default:'BN #'|escape}{$row.patient_id|default:''}</strong></div>
+            <span class="sba-doctor"><i class="fa-solid fa-user-doctor"></i> {$row.doctor_name|escape}</span>
+          </td>
+          <td class="sba-time">{$row.appointment_time|escape}</td>
+          <td class="sba-fee">{$row.consult_fee_vnd|number_format:0:",":"."}đ</td>
+          <td>
+            <form method="post" action="/ajax.php?op=clinic_special_booking_approval" class="sba-approve-form">
+              <input type="hidden" name="apt_id" value="{$row.id}">
+              <input type="number" name="consult_fee_vnd" class="sba-fee-input" min="0" value="{$row.consult_fee_vnd|default:0}">
+              <button type="submit" name="approve_special" value="1" class="sba-btn-approve"><i class="fa-solid fa-check"></i> Duyệt</button>
+            </form>
+            <form method="post" action="/ajax.php?op=clinic_special_booking_approval" class="sba-reject-form" onsubmit="">
+              <input type="hidden" name="apt_id" value="{$row.id}">
+              <input type="text" name="reject_reason" class="sba-reason-input" placeholder="Lý do gửi bệnh nhân" required>
+              <button type="submit" name="reject_special" value="1" class="sba-btn-reject"><i class="fa-solid fa-xmark"></i> Từ chối</button>
+            </form>
+          </td>
+        </tr>
+        {foreachelse}
+        <tr><td colspan="5" class="sba-empty">Không có yêu cầu chờ duyệt.</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{include file="layout/footer.tpl.html"}

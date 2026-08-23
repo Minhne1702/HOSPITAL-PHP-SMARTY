@@ -1,0 +1,97 @@
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-trash-can"></i>
+      {$amessages.clean_trash|default:'Dọn rác bác sĩ'}
+    </h2>
+    <p class="page-subtitle">
+      {$amessages.clean_trash_desc|default:'Danh sách bác sĩ đã ẩn khỏi hệ thống.'}
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    <a href="/admin/doctors/list" class="btn-admin-secondary">
+      <i class="fa-solid fa-arrow-left"></i>
+      {$amessages.back_to_list|default:'Quay lại danh sách'}
+    </a>
+  </div>
+</div>
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-triangle-exclamation"></i> {$error_message}
+  </div>
+{/if}
+
+{if $success_message|default:''}
+  <div class="alert alert--success">
+    <i class="fa-solid fa-circle-check"></i> {$success_message}
+  </div>
+{/if}
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$amessages.doctor|default:'Bác sĩ'}</th>
+          <th>{$amessages.specialty|default:'Chuyên khoa'}</th>
+          <th>{$amessages.degree|default:'Bằng cấp'}</th>
+          <th>{$amessages.status|default:'Trạng thái'}</th>
+          <th style="width:140px">{$amessages.actions|default:'Thao tác'}</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$doctors item=doc}
+          <tr>
+            <td>
+              <strong>{$doc.full_name|escape}</strong><br>
+              <small>#{$doc.doctor_code|default:'—'}</small>
+            </td>
+
+            <td>{$doc.specialty|default:'—'}</td>
+            <td>{$doc.degree|default:'BS'}</td>
+
+            <td>
+              <span class="badge badge--danger">
+                {$amessages.deleted|default:'Đã ẩn'}
+              </span>
+            </td>
+
+            <td>
+              <div class="table-actions">
+                <a href="/admin/doctors/cleantrash?action=restore&id={$doc.id}"
+                   class="act-btn act-btn--cal"
+                   title="{$amessages.restore|default:'Khôi phục'}">
+                  <i class="fa-solid fa-rotate-left"></i>
+                </a>
+
+                <form action="/admin/doctors/cleantrash?id={$doc.id}" method="POST" style="display:inline">
+                  <input type="hidden" name="id" value="{$doc.id}">
+                  <input type="hidden" name="confirm_clean" value="1">
+                  <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+                  <button type="submit"
+                          class="act-btn act-btn--del"
+                          title="{$amessages.clean_db|default:'Xóa vĩnh viễn'}"
+                          onclick="return confirm('Bạn chắc chắn muốn xóa vĩnh viễn bác sĩ này khỏi DB?');">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="5" class="table-empty">
+              {$amessages.no_doctors_in_trash|default:'Chưa có bác sĩ nào trong dọn rác'}
+            </td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{$pagination|default:''}

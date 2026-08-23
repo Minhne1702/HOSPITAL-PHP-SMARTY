@@ -1,0 +1,152 @@
+{include file="layout/sidebar.tpl.html" page_title="Ngày làm bác sĩ" active_page="doctor-weekdays"}
+
+<style>
+.dw-page { padding: 0; }
+.dw-picker { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 1rem; }
+.dw-picker-field { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 220px; }
+.dw-picker-field label { font-size: 13px; font-weight: 500; color: #334155; }
+.dw-picker-field select { height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 12px; font-size: .85rem; font-family: inherit; color: #334155; outline: none; background: #fff; }
+.dw-picker-field select:focus { border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(14,165,233,.08); }
+.dw-btn-load { height: 40px; padding: 0 20px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #64748b; font-size: .85rem; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all .15s; }
+.dw-btn-load:hover { border-color: #0ea5e9; color: #0ea5e9; background: #f0f9ff; }
+.dw-sched-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.dw-sched-table thead th { font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 600; padding: 12px 14px; background: #f8fafc; border-bottom: 2px solid #e2e8f0; vertical-align: middle; white-space: nowrap; }
+.dw-sched-table tbody td { padding: 12px 14px; vertical-align: top; border-bottom: 1px solid #f1f5f9; font-size: .85rem; color: #0f172a; }
+.dw-sched-table tbody tr:hover td { background: #fafcff; }
+.dw-col-day { width: 150px; }
+.dw-col-enable { width: 170px; text-align: center; }
+.dw-col-slots { width: auto; text-align: left; }
+.dw-day-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-size: .85rem; color: #334155; }
+.dw-day-toggle input[type="checkbox"] { width: 18px; height: 18px; accent-color: #0ea5e9; cursor: pointer; margin: 0; }
+.slot-pick-grid { display: grid; grid-template-columns: repeat(6, minmax(110px, 1fr)); gap: 8px; align-items: stretch; transition: opacity .2s; }
+.slot-pick-grid.dw-slots--inactive { opacity: .35; pointer-events: none; }
+.slot-chip { width: 100%; min-height: 36px; box-sizing: border-box; padding: 6px 8px; border: 1px solid #7dd3fc; border-radius: 8px; background: #f0f9ff; color: #0284c7; font-size: .78rem; font-weight: 500; cursor: pointer; transition: all .15s; display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; user-select: none; }
+.slot-chip:hover { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
+.slot-chip input { display: none; }
+.slot-chip:has(input:checked) { background: #0ea5e9; border-color: #0ea5e9; color: #fff; font-weight: 600; }
+.dw-save-bar { display: flex; align-items: center; gap: 12px; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; flex-wrap: wrap; }
+.dw-btn-save { height: 40px; padding: 0 24px; border: none; border-radius: 10px; background: #0ea5e9; color: #fff; font-size: .85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all .15s; }
+.dw-btn-save:hover { background: #0284c7; transform: translateY(-1px); }
+.dw-save-hint { font-size: .78rem; color: #94a3b8; }
+.dw-empty { text-align: center; padding: 2rem 0; color: #94a3b8; font-size: .9rem; }
+@media (max-width: 1400px) { .slot-pick-grid { grid-template-columns: repeat(5, minmax(110px, 1fr)); } }
+@media (max-width: 1200px) { .slot-pick-grid { grid-template-columns: repeat(4, minmax(110px, 1fr)); } }
+@media (max-width: 768px) { .page-toolbar { flex-direction: column; align-items: stretch; } .dw-picker { flex-direction: column; align-items: stretch; } .dw-btn-load { justify-content: center; } .dw-sched-table { min-width: 860px; } .slot-pick-grid { grid-template-columns: repeat(3, minmax(110px, 1fr)); } }
+</style>
+
+<div class="dw-page">
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title"><i class="fa-solid fa-calendar-week"></i> Ngày làm việc bác sĩ</h2>
+      <p class="page-subtitle">Cấu hình lịch làm việc theo thứ trong tuần cho từng bác sĩ</p>
+    </div>
+  </div>
+
+  {if $success_message|default:''}<div class="alert alert--success"><i class="fa-solid fa-circle-check"></i> {$success_message}</div>{/if}
+  {if $error_message|default:''}<div class="alert alert--danger"><i class="fa-solid fa-circle-exclamation"></i> {$error_message}</div>{/if}
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3><i class="fa-solid fa-user-doctor"></i> Cấu hình theo bác sĩ</h3>
+    </div>
+    <div class="admin-card__body">
+
+      {if empty($doctor_list)}
+        <p class="dw-empty">Chưa có bác sĩ trong hệ thống.</p>
+      {else}
+
+        <form method="get" action="/doctor-weekdays" class="dw-picker">
+          <div class="dw-picker-field">
+            <label for="dw-doctor-select">Chọn bác sĩ</label>
+            <select name="doctor_id" id="dw-doctor-select">
+              {foreach from=$doctor_list item=doc}
+                <option value="{$doc.id}" {if $doc.id == $doctor_id}selected{/if}>{$doc.full_name|escape}</option>
+              {/foreach}
+            </select>
+          </div>
+          <button type="submit" class="dw-btn-load"><i class="fa-solid fa-arrow-rotate-right"></i> Hiển thị lịch</button>
+        </form>
+
+        {if $doctor_id <= 0}
+          <p class="dw-empty">Vui lòng chọn bác sĩ để cấu hình lịch làm việc.</p>
+        {elseif empty($all_timeslots)}
+          <div class="alert alert--warning mb-3">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            Chưa có <strong>khung giờ</strong> đang hiệu lực. Thêm tại <a href="/timeslots" style="color:#0ea5e9;font-weight:600;">Khung giờ khám</a> trước khi gán cho bác sĩ.
+          </div>
+        {else}
+
+          <form method="post" action="/doctor-weekdays" id="dw-weekdays-form">
+            <input type="hidden" name="save_weekdays" value="1">
+            <input type="hidden" name="doctor_id" value="{$doctor_id}">
+
+            <div style="width:100%;overflow-x:auto;">
+              <table class="dw-sched-table">
+                <thead>
+                  <tr>
+                    <th class="dw-col-day">Ngày trong tuần</th>
+                    <th class="dw-col-enable">Cho phép đặt lịch</th>
+                    <th class="dw-col-slots">Khung giờ áp dụng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {foreach from=$weekday_labels key=wd item=name}
+                    <tr>
+                      <td class="dw-col-day"><strong>{$name}</strong></td>
+                      <td class="dw-col-enable">
+                        <label class="dw-day-toggle">
+                          <input type="checkbox" name="weekdays[]" value="{$wd}" id="wd_{$wd}" class="js-wd-toggle" {if !empty($checked_weekdays[$wd])}checked{/if}>
+                          <span>Áp dụng</span>
+                        </label>
+                      </td>
+                      <td class="dw-col-slots">
+                        <div class="slot-pick-grid{if empty($checked_weekdays[$wd])} dw-slots--inactive{/if}" data-wd-box="{$wd}">
+                          {foreach from=$all_timeslots item=ts}
+                            <label class="slot-chip">
+                              <input type="checkbox" name="slot_wd[{$wd}][]" value="{$ts.id}" {if !empty($slot_checked_wd[$wd][$ts.id])}checked{/if} {if empty($checked_weekdays[$wd])}disabled{/if}>
+                              <span>{$ts.pick_label|escape}</span>
+                            </label>
+                          {/foreach}
+                        </div>
+                      </td>
+                    </tr>
+                  {/foreach}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="dw-save-bar">
+              <button type="submit" class="dw-btn-save"><i class="fa-solid fa-floppy-disk"></i> Lưu cấu hình</button>
+              <span class="dw-save-hint">Lưu sẽ cập nhật toàn bộ tuần cho bác sĩ đang chọn.</span>
+            </div>
+          </form>
+
+        {/if}
+      {/if}
+
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const toggles = document.querySelectorAll('.js-wd-toggle');
+  toggles.forEach(function(toggle) {
+    toggle.addEventListener('change', function() {
+      const wd = this.value;
+      const grid = document.querySelector('[data-wd-box="' + wd + '"]');
+      if (grid) {
+        if (this.checked) {
+          grid.classList.remove('dw-slots--inactive');
+          grid.querySelectorAll('input[type="checkbox"]').forEach(function(cb) { cb.disabled = false; });
+        } else {
+          grid.classList.add('dw-slots--inactive');
+          grid.querySelectorAll('input[type="checkbox"]').forEach(function(cb) { cb.disabled = true; });
+        }
+      }
+    });
+  });
+});
+</script>
+
+{include file="layout/footer.tpl.html"}

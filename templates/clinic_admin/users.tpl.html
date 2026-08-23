@@ -1,0 +1,165 @@
+{include file="layout/sidebar.tpl.html" page_title="Quản lý tài khoản" active_page="users"}
+
+{if $admin_clinic_action == 'add'}
+    {include file="usersadd.tpl.html"}
+    {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'edit'}
+    {include file="usersedit.tpl.html"}
+    {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'import'}
+    {include file="usersimport.tpl.html"}
+    {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'permission'}
+    {include file="userspermission.tpl.html"}
+    {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'delete'}
+    {include file="userdelete.tpl.html"}
+    {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'cleantrash'}
+    {include file="userscleantrash.tpl.html"}
+    {include file="layout/footer.tpl.html"}
+
+{else}
+
+<style>
+  .usr-filter-grid { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .usr-filter-grid select { height: 40px; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0 12px; font-size: .85rem; font-family: inherit; color: #334155; outline: none; }
+  .usr-filter-grid select:focus { border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(14,165,233,.08); }
+
+  .table-actions { display: flex; gap: 4px; }
+  .table-actions .act-btn {
+    width: 33px; height: 33px; border-radius: 8px; display: inline-flex;
+    align-items: center; justify-content: center; font-size: .85rem;
+    border: 1px solid #e2e8f0; background: #fff; color: #64748b;
+    text-decoration: none; cursor: pointer; transition: all .15s;
+  }
+  .table-actions .act-btn:hover { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+  .table-actions .act-btn--view:hover { background: #e0f2fe; border-color: #7dd3fc; color: #0284c7; }
+  .table-actions .act-btn--edit:hover { background: #e0f2fe; border-color: #7dd3fc; color: #0284c7; }
+  .table-actions .act-btn--perm:hover { background: #ede9fe; border-color: #c4b5fd; color: #7c3aed; }
+  .table-actions .act-btn--toggle:hover { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+  .table-actions .act-btn--hide:hover { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+  .table-actions .act-btn--del:hover { background: #fee2e2; border-color: #fecaca; color: #dc2626; }
+
+  .admin-table td { vertical-align: middle; }
+  .admin-table thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; font-weight: 600; padding: 12px 16px; }
+  .admin-table tbody td { padding: 12px 16px; }
+  .admin-table tbody tr { transition: background .15s; }
+  .admin-table tbody tr:hover { background: #f8fafc; }
+</style>
+
+<div class="usr-page">
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-users"></i> Tài khoản hệ thống</h2>
+  </div>
+  <div class="page-toolbar__right">
+    <a href="/admin.php?op=clinic_admin&act=users&mod=export" class="btn-admin-secondary">
+  <i class="fa-solid fa-file-export"></i> Export tổng thể
+</a>
+
+<a href="/admin.php?op=clinic_admin&act=users&mod=add" class="btn-admin-primary"><i class="fa-solid fa-plus"></i> {$amessages.add_new|default:'Thêm tài khoản'}</a>
+  </div>
+</div>
+
+{if $success_message|default:''}
+<div class="alert alert--success">
+  <i class="fa-solid fa-circle-check"></i> {$success_message}
+</div>
+{/if}
+
+{if $error_message|default:''}
+<div class="alert alert--danger">
+  <i class="fa-solid fa-circle-exclamation"></i> {$error_message}
+</div>
+{/if}
+
+<div class="admin-card mb-1">
+  <div class="admin-card__body">
+    <form method="GET" action="/admin.php" class="filter-bar">
+      <input type="hidden" name="op" value="clinic_admin">
+      <input type="hidden" name="act" value="users">
+      <input type="hidden" name="mod" value="list">
+      <div class="filter-bar__group usr-filter-grid">
+        <div class="filter-input" style="flex:4;min-width:420px">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" name="q" placeholder="{$amessages.user_search_placeholder|default:'Tên, email, SĐT...'}" value="{$filter.q|default:''}">
+        </div>
+        <select name="filter_role">
+          <option value="">{$amessages.all_roles|default:'Tất cả vai trò'}</option>
+          <option value="admin"      {if $filter.role == 'admin'}selected{/if}>{$amessages.role_admin|default:'Quản trị viên'}</option>
+          <option value="doctor"     {if $filter.role == 'doctor'}selected{/if}>{$amessages.role_doctor|default:'Bác sĩ'}</option>
+          <option value="receptionist" {if $filter.role == 'receptionist'}selected{/if}>{$amessages.role_receptionist|default:'Lễ tân'}</option>
+          <option value="cashier"    {if $filter.role == 'cashier'}selected{/if}>{$amessages.role_cashier|default:'Thu ngân'}</option>
+          <option value="pharmacist" {if $filter.role == 'pharmacist'}selected{/if}>{$amessages.role_pharmacist|default:'Dược sĩ'}</option>
+          <option value="patient"    {if $filter.role == 'patient'}selected{/if}>{$amessages.role_patient|default:'Bệnh nhân'}</option>
+        </select>
+        <select name="filter_status">
+          <option value="">{$amessages.all_status|default:'Tất cả trạng thái'}</option>
+          <option value="active"   {if $filter.status == 'active'}selected{/if}>{$amessages.active|default:'Hoạt động'}</option>
+          <option value="inactive" {if $filter.status == 'inactive'}selected{/if}>{$amessages.inactive|default:'Vô hiệu hóa'}</option>
+        </select>
+        <button type="submit" class="btn-admin-secondary"><i class="fa-solid fa-filter"></i> {$amessages.filter|default:'Lọc'}</button>
+        <a href="/admin.php?op=clinic_admin&act=users&mod=list" class="btn-admin-ghost">{$amessages.clear_filter|default:'Xóa lọc'}</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr><th>{$amessages.user|default:'Người dùng'}</th><th>{$amessages.role|default:'Vai trò'}</th><th>{$amessages.phone|default:'SĐT'}</th><th>{$amessages.created_at|default:'Ngày tạo'}</th><th>{$amessages.status|default:'Trạng thái'}</th><th style="width:190px">{$amessages.actions|default:'Thao tác'}</th></tr>
+      </thead>
+      <tbody>
+        {foreach from=$users item=u}
+        <tr>
+          <td>
+            <div class="table-user">
+              <div class="table-avatar">{$u.full_name|truncate:1:""}</div>
+              <div><strong>{$u.full_name}</strong><small>{$u.email}</small></div>
+            </div>
+          </td>
+          <td>
+            <span class="badge badge--{$u.role}">
+              {if $u.role == 'admin'}{$amessages.role_admin|default:'Quản trị viên'}
+              {elseif $u.role == 'doctor'}{$amessages.role_doctor|default:'Bác sĩ'}
+              {elseif $u.role == 'receptionist'}{$amessages.role_receptionist|default:'Lễ tân'}
+              {elseif $u.role == 'cashier'}{$amessages.role_cashier|default:'Thu ngân'}
+              {elseif $u.role == 'pharmacist'}{$amessages.role_pharmacist|default:'Dược sĩ'}
+              {elseif $u.role == 'patient'}{$amessages.role_patient|default:'Bệnh nhân'}
+              {else}{$u.role_label}{/if}
+            </span>
+          </td>
+          <td>{$u.phone|default:'—'}</td>
+          <td>{$u.created_at|date_format:"%d/%m/%Y"}</td>
+          <td>{if $u.is_active}<span class="badge badge--success">{$amessages.active|default:'Hoạt động'}</span>{else}<span class="badge badge--danger">{$amessages.inactive|default:'Vô hiệu hóa'}</span>{/if}</td>
+          <td>
+            <div class="table-actions">
+              {if $u.can_assign_permissions}
+              <a href="/admin.php?op=clinic_admin&act=users&mod=permission&id={$u._id}" class="act-btn act-btn--perm" title="{$amessages.permissions|default:'Phân quyền'}"><i class="fa-solid fa-table-list"></i></a>
+              {/if}
+              <a href="/admin.php?op=clinic_admin&act=users&mod=edit&id={$u._id}" class="act-btn act-btn--edit" title="{$amessages.edit|default:'Sửa'}"><i class="fa-solid fa-pen"></i></a>
+              <a href="/admin.php?op=clinic_admin&act=users&mod=list&action=toggle&id={$u._id}" class="act-btn act-btn--toggle" title="{$amessages.toggle|default:'Bật/Tắt'}"><i class="fa-solid fa-power-off"></i></a>
+              <a href="/admin.php?op=clinic_admin&act=users&mod=delete&id={$u._id}" class="act-btn act-btn--hide" title="{$amessages.hide|default:'Ẩn'}"><i class="fa-solid fa-eye-slash"></i></a>
+              <a href="/admin.php?op=clinic_admin&act=users&mod=cleantrash&id={$u._id}" class="act-btn act-btn--del" title="{$amessages.clean_db|default:'Xóa DB'}"><i class="fa-solid fa-trash"></i></a>
+            </div>
+          </td>
+        </tr>
+        {foreachelse}
+        <tr><td colspan="6" class="table-empty">{$amessages.no_users_found|default:'Không tìm thấy tài khoản nào'}</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+{include file="layout/pagination.tpl.html"}
+{include file="layout/footer.tpl.html"}
+{/if}

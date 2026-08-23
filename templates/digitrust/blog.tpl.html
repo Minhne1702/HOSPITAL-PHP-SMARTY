@@ -1,0 +1,206 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        <section class="flex bg-gray container-f">
+            <div class="container-l nav-bar__container">
+                {if $topNav}
+                {foreach from=$topNav item=item}
+                <a href="{$item['url']}" class="nav-bar__item">{$item['name']}</a>
+                {/foreach}
+                {/if}
+            </div>
+        </section>
+        <section class="container-f container-padding">
+            <div class="flex container-l blog-content__container">
+                <div class="blog-content__left gap-20px flex flex-col">
+                    {assign var=avatar value=$detailArticle->getAvatarImage($uploads)}
+                    {if $avatar}
+                    <img src="{$avatar->getPath()}/{$avatar->getUrlL()}" alt="{$detailArticle->getTitle()}">
+                    {else}
+                    <img class="custom-image" src="/templates/digitrust/img/banner/banner-no-image.webp" alt="">
+                    {/if}
+                    <h1 class=" text-color-primary">{$detailArticle->getTitle()}</h1>
+                    <p>
+                        <strong>Cập nhật lần cuối:</strong>
+                        {if $detailArticle->getDateUpdated()}
+                        {$detailArticle->getDateUpdated()|date_format:"%d/%m/%Y"}
+                        {else}
+                        {$detailArticle->getDateCreated()|date_format:"%d/%m/%Y"}
+                        {/if}
+                    </p>
+
+                    <p>
+                        {$detailArticle->getDescription()}
+                    </p>
+
+                    <p>
+                        {$detailArticle->getDetail()}
+                    </p>
+
+                    <div class="container-f flex flex-col center-ver email-benefits__title bg-primary">
+                        <h5 class="hero-title text-center text-color-white">Bạn vẫn chưa biết nên
+                            chọn…?</h5>
+                        <p class="hero-desc text-center text-color-white">
+                            Đừng lo lắng, đội ngũ chuyên gia của chúng tôi luôn sẵn sàng lắng nghe nhu cầu và tư vấn
+                            giải pháp
+                            bảo mật phù hợp nhất cho website và doanh nghiệp của bạn. Hãy liên hệ ngay để được hỗ
+                            trợ nhanh
+                            chóng, chính xác và hiệu quả.
+                        </p>
+                        <button class="btn-primary text-color-white bg-primary"
+                            onclick="window.open('{$estore->getProperty('custom_link_zalo')}', '_blank')">Liên hệ tư
+                            vấn</button>
+                    </div>
+                    <div class="container-f flex gap-20px next-blog__tank center-ver ">
+                        <div class="next-blog__previous cursor-pointer">❮</div>
+                        <div class="next-blog__container">
+                            {if $relatedArticles}
+                            {foreach from=$relatedArticles item=relatedArticle}
+                            <a href="/{$relatedArticle->slug}">
+                                <div class="next-blog__item flex flex-col">
+                                    <h5 class="next-blog__title">{$relatedArticle->getTitle()}</h5>
+                                    <p class="next-blog__content">{$relatedArticle->getDescription()}</p>
+                                </div>
+                            </a>
+                            {/foreach}
+                            {/if}
+                            <a href="#">
+                                <div class="next-blog__item flex flex-col">
+                                    <h5 class="next-blog__title">Cách cài đặt chứng chỉ SSL trên cPanel</h5>
+                                    <p class="next-blog__content">Digittrust cung cấp bài viết hướng dẫn chi tiết cách
+                                        cài
+                                        đặt
+                                        chứng chỉ SSL trên cPanel. Với hướng dẫn này, bạn có thể tự cài đặt chứng chỉ
+                                        SSL
+                                        cho
+                                        website của mình một cách dễ dàng và nhanh chóng.</p>
+                                </div>
+                            </a>
+                        </div>
+                        <div class="next-blog__next cursor-pointer">❯</div>
+                    </div>
+                </div>
+                <div class="blog-content__right gap-20px flex flex-col">
+                    <h2>Bài viết mới nhất</h2>
+                    {if $newArticles}
+                    {foreach from=$newArticles item=newArticle}
+                    <a href="/{$newArticle->slug}">{$newArticle->title}</a>
+                    {/foreach}
+                    {/if}
+                    <h2>Sản phẩm liên quan</h2>
+                    <div class="flex gap-20px flex-col related-products__container">
+                        <div class="related-products__item">
+                            <div class="related-products__content flex gap-20px">
+                                <div class="related-products__img flex center-ver gap-20px">
+                                    <img src="upload/1/2026/logodigicert_15477_l.webp" loading="lazy"
+                                        alt="DigiCert EV Code Signing" width="439" height="124">
+                                </div>
+                                <div class="flex related-products__desc flex-col gap-10px">
+                                    <h5>DigiCert EV Code Signing</h5>
+                                    <p class="related-products__price flex gap-10px"><em>Chỉ từ :</em>
+                                        <span><strong>29.574.000</strong>
+                                            VNĐ/Năm</span>
+                                    </p>
+                                    <a href="/digicert-ev-code-signing"
+                                        class="btn-custom flex center-ver center-hor text-color-white">Xem chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="related-products__item">
+                            <div class="related-products__content flex gap-20px">
+                                <div class="related-products__img flex center-ver gap-20px">
+                                    <img src="upload/1/2026/logodigicert_15477_l.webp" loading="lazy"
+                                        alt="DigiCert EV Code Signing" width="439" height="124">
+                                </div>
+                                <div class="flex related-products__desc flex-col gap-10px">
+                                    <h5>DigiCert EV Code Signing</h5>
+                                    <p class="related-products__price flex gap-10px"><em>Chỉ từ :</em>
+                                        <span><strong>29.574.000</strong>
+                                            VNĐ/Năm</span>
+                                    </p>
+                                    <a href="/digicert-ev-code-signing"
+                                        class="btn-custom flex center-ver center-hor text-color-white">Xem chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="related-products__item">
+                            <div class="related-products__content flex gap-20px">
+                                <div class="related-products__img flex center-ver gap-20px">
+                                    <img src="upload/1/2026/logodigicert_15477_l.webp" loading="lazy"
+                                        alt="DigiCert EV Code Signing" width="439" height="124">
+                                </div>
+                                <div class="flex related-products__desc flex-col gap-10px">
+                                    <h5>DigiCert EV Code Signing</h5>
+                                    <p class="related-products__price flex gap-10px"><em>Chỉ từ :</em>
+                                        <span><strong>29.574.000</strong>
+                                            VNĐ/Năm</span>
+                                    </p>
+                                    <a href="/digicert-ev-code-signing"
+                                        class="btn-custom flex center-ver center-hor text-color-white">Xem chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="related-products__item">
+                            <div class="related-products__content flex gap-20px">
+                                <div class="related-products__img flex center-ver gap-20px">
+                                    <img src="upload/1/2026/logodigicert_15477_l.webp" loading="lazy"
+                                        alt="DigiCert EV Code Signing" width="439" height="124">
+                                </div>
+                                <div class="flex related-products__desc flex-col gap-10px">
+                                    <h5>DigiCert EV Code Signing</h5>
+                                    <p class="related-products__price flex gap-10px"><em>Chỉ từ :</em>
+                                        <span><strong>29.574.000</strong>
+                                            VNĐ/Năm</span>
+                                    </p>
+                                    <a href="/digicert-ev-code-signing"
+                                        class="btn-custom flex center-ver center-hor text-color-white">Xem chi tiết</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    {assign var=avatarArticle value=$detailArticle->getAvatarImage($uploads)}
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "mainEntityOfPage": {
+            "@type": "WebPage",
+            "@id": "{$rootUrl}/{$detailArticle->getSlug()}"
+        },
+        "headline": "{$detailArticle->getTitle()}",
+        "description": "{$detailArticle->getDescription()}",
+        "image": "{if $avatarArticle}{$rootUrl}/{$avatarArticle->getPath()}/{$avatarArticle->getUrlL()}{else}{$rootUrl}/{$templatePath}/{$userTemplate}/img/banner/banner-home.webp{/if}",
+        "author": {
+            "@type": "Organization",
+            "name": "Digitrust",
+            "url": "{$rootUrl}/#"
+        },  
+        "publisher": {
+            "@type": "Organization",
+            "name": "Digitrust",
+            "logo": {
+            "@type": "ImageObject",
+            "url": "{$defaultlogo}"
+            }
+        },
+        "datePublished": "2026-03-03",
+        "dateModified": "2026-03-03"
+        }
+    </script>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

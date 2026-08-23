@@ -1,0 +1,229 @@
+{include file="layout/header.tpl.html" page_title="Xác thực MFA"}
+
+<style>
+.mfa-wrapper{
+    min-height:calc(100vh - 120px);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:60px 20px;
+    background:#f8fafc;
+}
+
+.mfa-card{
+    width:100%;
+    max-width:680px;
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:20px;
+    box-shadow:0 20px 45px rgba(15,23,42,.08);
+    padding:55px;
+}
+
+.mfa-card h2{
+    margin:0 0 12px;
+    text-align:center;
+    font-size:34px;
+    font-weight:700;
+    color:#1e293b;
+}
+
+.mfa-card h2 i{
+    color:#0ea5e9;
+    margin-right:8px;
+}
+
+.mfa-subtitle{
+    text-align:center;
+    color:#64748b;
+    font-size:16px;
+    line-height:1.7;
+    margin-bottom:35px;
+}
+
+.mfa-form label{
+    display:block;
+    margin-bottom:10px;
+    font-size:16px;
+    font-weight:600;
+    color:#334155;
+}
+
+.mfa-form input{
+    width:100%;
+    height:65px;
+    border:1px solid #dbe2ea;
+    border-radius:12px;
+    background:#fff;
+    box-sizing:border-box;
+    text-align:center;
+    font-size:34px;
+    font-weight:700;
+    letter-spacing:12px;
+    color:#0f172a;
+    outline:none;
+    transition:all .25s;
+}
+
+.mfa-form input:focus{
+    border-color:#0ea5e9;
+    box-shadow:0 0 0 5px rgba(14,165,233,.12);
+}
+
+.mfa-btn{
+    width:100%;
+    height:58px;
+    margin-top:32px;
+    border:none;
+    border-radius:12px;
+    background:#0ea5e9;
+    color:#fff;
+    font-size:17px;
+    font-weight:600;
+    cursor:pointer;
+    transition:.25s;
+}
+
+.mfa-btn:hover{
+    background:#0284c7;
+    transform:translateY(-1px);
+}
+
+.mfa-btn:active{
+    transform:translateY(0);
+}
+
+.alert{
+    padding:16px 18px;
+    border-radius:12px;
+    margin-bottom:25px;
+    font-size:15px;
+    line-height:1.5;
+}
+
+.alert--danger{
+    background:#fef2f2;
+    border:1px solid #fecaca;
+    color:#dc2626;
+}
+
+.alert--success{
+    background:#ecfdf5;
+    border:1px solid #86efac;
+    color:#15803d;
+}
+
+.mfa-note{
+    margin-top:26px;
+    text-align:center;
+    color:#94a3b8;
+    font-size:14px;
+    line-height:1.6;
+}
+
+@media (max-width:768px){
+    .mfa-wrapper{
+        padding:30px 15px;
+    }
+
+    .mfa-card{
+        padding:35px 25px;
+        max-width:100%;
+    }
+
+    .mfa-card h2{
+        font-size:28px;
+    }
+
+    .mfa-subtitle{
+        font-size:15px;
+    }
+
+    .mfa-form input{
+        height:58px;
+        font-size:28px;
+        letter-spacing:8px;
+    }
+
+    .mfa-btn{
+        height:54px;
+        font-size:16px;
+    }
+}
+</style>
+
+<div class="mfa-wrapper">
+    <div class="mfa-card">
+
+        <h2>
+            <i class="fa-solid fa-shield-halved"></i>
+            {$amessages.clinic_mfa_title}
+        </h2>
+
+        <p class="mfa-subtitle">
+            {$amessages.clinic_mfa_subtitle}
+        </p>
+
+        {if $success_message|default:''}
+            <div class="alert alert--success">
+                <i class="fa-solid fa-circle-check"></i>
+                {$success_message}
+            </div>
+        {/if}
+
+        {if $error_message|default:''}
+            <div class="alert alert--danger">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                {$error_message}
+            </div>
+        {/if}
+
+        <form method="post" class="mfa-form" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+
+            <label for="token">
+                {$amessages.clinic_mfa_token_label}
+            </label>
+
+            <input
+                id="token"
+                type="text"
+                name="token"
+                minlength="6"
+                maxlength="6"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                placeholder="{$amessages.clinic_mfa_token_placeholder}"
+                required
+                autofocus>
+
+            <button type="submit" class="mfa-btn">
+                <i class="fa-solid fa-check"></i>
+                {$amessages.clinic_mfa_submit}
+            </button>
+        </form>
+
+        <div class="mfa-note">
+            {$amessages.clinic_mfa_note}
+        </div>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var tokenInput = document.getElementById('token');
+
+    if (!tokenInput) {
+        return;
+    }
+
+    tokenInput.addEventListener('input', function () {
+        this.value = this.value.replace(/\D/g, '').substring(0, 6);
+    });
+
+    tokenInput.focus();
+});
+</script>
+
+{include file="layout/footer.tpl.html"}

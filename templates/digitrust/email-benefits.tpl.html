@@ -1,0 +1,218 @@
+{include file='head.tpl.html' title='head'}
+
+<body>
+    {include file='header.tpl.html' title='header'}
+
+    <main class="container-f flex flex-col center-hor">
+        {include file='breadcrumb.tpl.html' title='breadcrumb-component'}
+        <section class="container-f container-padding bg-primary">
+            <div class="container-l flex flex-col center-ver email-benefits__title">
+                <h1 class="hero-title text-center text-header-size text-color-white">Email Theo Tên Miền Riêng</h1>
+                <p class="hero-desc text-center text-color-white">
+                    Email doanh nghiệp chuyên nghiệp, tăng độ nhận diện thương hiệu.
+                </p>
+            </div>
+        </section>
+        <section class="container-f container-padding">
+            <div class="container-xs flex flex-wrap email-benefits">
+                <div class="benefit-item flex">
+                    <div class="benefit-icon">
+                        <img src="/{$templatePath}/{$userTemplate}/img/icon/mail-clock.png" alt="">
+                    </div>
+                    <div class="benefit-content flex flex-col">
+                        <h4>Uptime 99.9%</h4>
+                        <p>Hệ thống vận hành ổn định, đảm bảo uptime lên đến 99.9%.</p>
+                    </div>
+                </div>
+                <div class="benefit-item flex">
+                    <div class="benefit-icon">
+                        <img src="/{$templatePath}/{$userTemplate}/img/icon/mail-headset.png" alt="">
+                    </div>
+                    <div class="benefit-content flex flex-col">
+                        <h4>Hỗ trợ kỹ thuật 24/7</h4>
+                        <p>Đội ngũ kỹ thuật sẵn sàng hỗ trợ, phản hồi nhanh chóng.</p>
+                    </div>
+                </div>
+                <div class="benefit-item flex">
+                    <div class="benefit-icon">
+                        <img src="/{$templatePath}/{$userTemplate}/img/icon/mail-shield.png" alt="">
+                    </div>
+                    <div class="benefit-content flex flex-col">
+                        <h4>An toàn dữ liệu</h4>
+                        <p>Dữ liệu được bảo mật và an toàn theo tiêu chuẩn cao.</p>
+                    </div>
+                </div>
+                <div class="benefit-item flex">
+                    <div class="benefit-icon">
+                        <img src="/{$templatePath}/{$userTemplate}/img/icon/mail-chip.png" alt="">
+                    </div>
+                    <div class="benefit-content flex flex-col">
+                        <h4>Phần cứng hiện đại</h4>
+                        <p>Hạ tầng hiện đại, cấu hình cao, hiệu năng ổn định.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="container-f container-padding bg-blue-white">
+            <div class="container-l flex flex-col email-table__container">
+                <h2 class="section-title text-center">Bảng giá Email doanh nghiệp</h2>
+                <div class="table-scroll">
+                    <table class="email-table">
+                        <thead>
+                            <tr>
+                                <th>Thông số</th>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <th>{$product->getName()}</th>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Số lượng tài khoản</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getAllowedAccounts()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                            <tr>
+                                <td>Dung lượng lưu trữ</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getStorageCapacity()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                            <tr>
+                                <td>Dung lượng mỗi hộp thư</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getMailboxStorage()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                            <tr>
+                                <td>Kích thước file đính kèm tối đa</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getMaxAttachmentSize()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                            <tr>
+                                <td>Giới hạn gửi mail</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getSendLimit()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                            <tr>
+                                <td>IP riêng</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getDedicatedIp()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                            <tr>
+                                <td>Giao thức hỗ trợ</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getSupportedProtocol()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                            <tr>
+                                <td>Webmail</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getWebmail()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>SSL/TLS Encrypted</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{if $product->getHasEncryption() == 1}Có{else}Không{/if}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Cấu hình DNS</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getDnsConfig()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Lọc thư rác</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{if $product->getSpamFilter() == 1}Có{else}Không{/if}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Backup</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getBackup()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Uptime Commitment</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td>{$product->getUptimeCommitment()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr>
+                                <td>Giá</td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                <td><strong>{$product->getPrice()|number_format:0:",":"."}</strong>
+                                        VNĐ/{$product->getPeriod()}</td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+
+                            <tr class="hosting-action">
+                                <td></td>
+                                {if $emailProducts}
+                                {foreach from=$emailProducts item=product}
+                                    <td>
+                                    <!-- <a class="bg-primary btn-primary" href="{$estore->getProperty('custom_link_zalo')}" target="_blank">Đặt mua</a> -->
+                                    <a href="javascript:void(0)" class="btn-primary bg-light-blue  text-color-white btn-add-cart" data-id="{$product->getId()}" data-quantity="1"  data-year="1">Mua ngay</a>
+                                    </td>
+                                {/foreach}
+                                {/if}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+    {include file='footer.tpl.html' title='footer-component'}
+
+    {include file='cta-floating.tpl.html' title='cta-floating'}
+
+    {include file='rolltotop.tpl.html' title='rolltotop'}
+
+    {include file='script.tpl.html' title='script'}
+</body>
+
+</html>

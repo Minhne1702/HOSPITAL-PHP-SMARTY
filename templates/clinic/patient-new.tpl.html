@@ -1,0 +1,314 @@
+{include file="layout/sidebar.tpl.html" page_title="{$messages.clinic_patient_new_page_title}" active_page="patient-new"}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-user-plus"></i> {$messages.clinic_patient_new_title}</h2>
+    <p class="page-subtitle">{$messages.clinic_patient_new_subtitle}</p>
+  </div>
+  <div class="page-toolbar__right">
+    <a href="/patients" class="btn btn-secondary">
+      <i class="fa-solid fa-arrow-left mr-1"></i>
+      {$messages.clinic_patient_new_back}
+    </a>
+  </div>
+</div>
+
+{if $error_message}
+<div class="alert alert--danger">
+  <i class="fa-solid fa-exclamation-triangle"></i>
+  {$error_message}
+</div>
+{/if}
+
+<form action="/patient-new" method="POST" class="admin-card" id="patientNewForm">
+  <div class="admin-card__header">
+    <h3>
+      <i class="fa-solid fa-id-card mr-2"></i>
+      {$messages.clinic_patient_new_basic_info}
+    </h3>
+  </div>
+
+  <div class="admin-card__body">
+    <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;">
+
+      <div class="form-group">
+        <label class="form-label">
+          {$messages.clinic_patient_new_full_name}
+          <span class="text-danger">*</span>
+        </label>
+        <input
+          type="text"
+          name="full_name"
+          class="form-control"
+          value="{$form.full_name|escape}"
+          placeholder="{$messages.clinic_patient_new_name_placeholder}"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          {$messages.clinic_patient_new_phone}
+          <span class="text-danger">*</span>
+        </label>
+        <input
+          type="tel"
+          name="phone"
+          id="patient_new_phone"
+          class="form-control"
+          value="{$form.phone|escape}"
+          placeholder="0901234567"
+          inputmode="numeric"
+          maxlength="10"
+          pattern="(03|05|07|08|09)[0-9]{8}"
+          title="Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 03, 05, 07, 08 hoặc 09"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          {$messages.clinic_patient_new_email}
+        </label>
+        <input
+          type="email"
+          name="email"
+          class="form-control"
+          value="{$form.email|escape}"
+          placeholder="email@example.com"
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          {$messages.clinic_patient_new_birth_date}
+        </label>
+        <input
+          type="date"
+          name="birth_date"
+          id="patient_new_birth_date"
+          class="form-control"
+          value="{$form.birth_date|escape}"
+          max="{$today}"
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          {$messages.clinic_patient_new_gender}
+          <span class="text-danger">*</span>
+        </label>
+        <select name="gender" class="form-control" required>
+          <option value="">{$messages.clinic_patient_new_select_gender}</option>
+          <option value="male" {if $form.gender == 'male'}selected{/if}>
+            {$messages.clinic_patient_new_gender_male}
+          </option>
+          <option value="female" {if $form.gender == 'female'}selected{/if}>
+            {$messages.clinic_patient_new_gender_female}
+          </option>
+          <option value="other" {if $form.gender == 'other'}selected{/if}>
+            {$messages.clinic_patient_new_gender_other}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          {$messages.clinic_patient_new_cccd}
+        </label>
+        <input
+          type="text"
+          name="cccd"
+          id="patient_new_cccd"
+          class="form-control"
+          value="{$form.cccd|escape}"
+          placeholder="012345678901"
+          inputmode="numeric"
+          maxlength="12"
+          pattern="[0-9]{12}"
+          title="CCCD phải gồm đúng 12 chữ số"
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          {$messages.clinic_patient_new_bhyt_code}
+        </label>
+        <input
+          type="text"
+          name="bhyt_code"
+          class="form-control"
+          value="{$form.bhyt_code|escape}"
+          placeholder="DN4100123456789"
+        >
+      </div>
+
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label">
+          {$messages.clinic_patient_new_address}
+        </label>
+        <input
+          type="text"
+          name="address"
+          class="form-control"
+          value="{$form.address|escape}"
+          placeholder="{$messages.clinic_patient_new_address_placeholder}"
+        >
+      </div>
+
+    </div>
+  </div>
+
+  <div class="admin-card__header" style="margin-top:1.5rem;">
+    <h3>
+      <i class="fa-solid fa-notes-medical mr-2"></i>
+      {$messages.clinic_patient_new_medical_history_title}
+    </h3>
+  </div>
+
+  <div class="admin-card__body">
+    <div class="form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;">
+
+      <div class="form-group">
+        <label class="form-label">
+          {$messages.clinic_patient_new_medical_history}
+        </label>
+        <textarea
+          name="medical_history"
+          class="form-control"
+          rows="3"
+          placeholder="{$messages.clinic_patient_new_medical_history_placeholder}"
+        >{$form.medical_history|escape}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          {$messages.clinic_patient_new_drug_allergies}
+        </label>
+        <textarea
+          name="drug_allergies"
+          class="form-control"
+          rows="3"
+          placeholder="Penicillin, Aspirin..."
+        >{$form.drug_allergies|escape}</textarea>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="form-actions" style="padding:1.25rem 1.5rem;text-align:right;border-top:1px solid #e2e8f0;">
+    <a href="/patients" class="btn btn-secondary mr-3">
+      <i class="fa-solid fa-xmark mr-1"></i>
+      {$messages.clinic_patient_new_cancel}
+    </a>
+
+    <button
+      type="submit"
+      name="save_patient"
+      value="1"
+      class="btn btn-primary"
+    >
+      <i class="fa-solid fa-user-plus mr-1"></i>
+      {$messages.clinic_patient_new_save}
+    </button>
+  </div>
+</form>
+
+<script>
+{literal}
+(function () {
+  var form = document.getElementById('patientNewForm');
+
+  if (!form) {
+    return;
+  }
+
+  var phoneInput = document.getElementById('patient_new_phone');
+  var cccdInput = document.getElementById('patient_new_cccd');
+  var birthInput = document.getElementById('patient_new_birth_date');
+
+  function digitsOnly(input, maxLength) {
+    if (!input) {
+      return;
+    }
+
+    input.addEventListener('input', function () {
+      input.value = input.value
+        .replace(/\D/g, '')
+        .slice(0, maxLength);
+    });
+  }
+
+  digitsOnly(phoneInput, 10);
+  digitsOnly(cccdInput, 12);
+
+  form.addEventListener('submit', function (event) {
+    var phone = phoneInput
+      ? phoneInput.value.replace(/\D/g, '')
+      : '';
+
+    var cccd = cccdInput
+      ? cccdInput.value.replace(/\D/g, '')
+      : '';
+
+    if (phoneInput) {
+      phoneInput.value = phone;
+    }
+
+    if (cccdInput) {
+      cccdInput.value = cccd;
+    }
+
+    if (!/^(03|05|07|08|09)\d{8}$/.test(phone)) {
+      event.preventDefault();
+
+      alert(
+        'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 03, 05, 07, 08 hoặc 09.'
+      );
+
+      if (phoneInput) {
+        phoneInput.focus();
+      }
+
+      return;
+    }
+
+    if (cccd !== '' && !/^\d{12}$/.test(cccd)) {
+      event.preventDefault();
+
+      alert('CCCD phải gồm đúng 12 chữ số.');
+
+      if (cccdInput) {
+        cccdInput.focus();
+      }
+
+      return;
+    }
+
+    if (birthInput && birthInput.value) {
+      var today = new Date();
+      var yyyy = today.getFullYear();
+      var mm = String(today.getMonth() + 1).padStart(2, '0');
+      var dd = String(today.getDate()).padStart(2, '0');
+      var todayString = yyyy + '-' + mm + '-' + dd;
+
+      if (birthInput.value > todayString) {
+        event.preventDefault();
+
+        alert('Ngày sinh không được lớn hơn ngày hiện tại.');
+
+        birthInput.focus();
+        return;
+      }
+    }
+
+    if (!form.checkValidity()) {
+      event.preventDefault();
+      form.reportValidity();
+    }
+  });
+})();
+{/literal}
+</script>
+
+{include file="layout/footer.tpl.html"}

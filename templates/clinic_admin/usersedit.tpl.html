@@ -1,0 +1,88 @@
+﻿
+<div class="ue-page">
+  <div class="page-toolbar">
+    <div class="page-toolbar__left">
+      <h2 class="page-title"><i class="fa-solid fa-user-pen"></i> {$amessages.edit_user_title|default:'Cập nhật tài khoản'}</h2>
+      <p class="page-subtitle">{$amessages.edit_user_subtitle|default:'Chỉnh thông tin đăng nhập và vai trò cho tài khoản đã có.'}</p>
+    </div>
+    <div class="page-toolbar__right">
+      <a href="/admin/users/list" class="btn-admin-secondary"><i class="fa-solid fa-arrow-left"></i> {$amessages.go_back|default:'Quay lại'}</a>
+    </div>
+  </div>
+
+  {if $error_message}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-triangle-exclamation"></i> {$error_message}
+  </div>
+{/if}
+
+{if $result_code == 7}
+  <div class="alert alert--success">
+    <i class="fa-solid fa-circle-check"></i> {$amessages.save_success|default:'Lưu thay đổi thành công.'}
+  </div>
+{/if}
+
+  <form action="/admin/users/edit?id={$item->getId()}" method="POST">
+    <input type="hidden" name="doo" value="submit">
+    <input type="hidden" name="id" value="{$item->getId()}">
+    <input type="hidden" name="csrf_token" value="{$csrf_token|default:''|escape}">
+    <div class="admin-card ue-card">
+      <div class="admin-card__header"><h3>{$amessages.account_info|default:'Thông tin tài khoản'}</h3></div>
+      <div class="admin-card__body">
+        <div class="ue-form-grid">
+          <div class="form-group">
+            <label class="form-label">{$amessages.full_name|default:'Họ và tên'} <span class="text-danger">*</span></label>
+            <input type="text" name="full_name" class="form-control" required value="{$item->getFullName()|escape:'html'}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{$amessages.slug|default:'Slug'}</label>
+            <input type="text" name="slug" class="form-control" value="{$item->getSlug()|escape:'html'}" placeholder="{$amessages.slug_placeholder|default:'Để trống tự sinh từ họ tên'}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{$amessages.email|default:'Email'} <span class="text-danger">*</span></label>
+            <input type="email" name="email" class="form-control" required value="{$item->getEmail()|escape:'html'}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{$amessages.new_password|default:'Mật khẩu mới'}</label>
+            <input type="password" name="password" class="form-control" placeholder="{$amessages.password_leave_empty|default:'Để trống nếu không đổi'}">
+            <small class="text-muted">{$amessages.password_change_hint|default:'Chỉ nhập khi cần đổi mật khẩu.'}</small>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{$amessages.phone|default:'Số điện thoại'}</label>
+            <input type="tel" name="phone" class="form-control" value="{$item->getPhone()|escape:'html'}">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{$amessages.role|default:'Vai trò'}</label>
+            <select name="role" class="form-control">
+              <option value="patient" {if $item->getRole() == 'patient'}selected{/if}>{$amessages.role_patient|default:'Bệnh nhân'}</option>
+              <option value="doctor" {if $item->getRole() == 'doctor'}selected{/if}>{$amessages.role_doctor|default:'Bác sĩ'}</option>
+              <option value="receptionist" {if $item->getRole() == 'receptionist'}selected{/if}>{$amessages.role_receptionist|default:'Lễ tân'}</option>
+              <option value="cashier" {if $item->getRole() == 'cashier'}selected{/if}>{$amessages.role_cashier|default:'Thu ngân'}</option>
+              <option value="pharmacist" {if $item->getRole() == 'pharmacist'}selected{/if}>{$amessages.role_pharmacist|default:'Dược sĩ'}</option>
+              <option value="admin" {if $item->getRole() == 'admin'}selected{/if}>{$amessages.role_admin|default:'Quản trị viên'}</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">{$amessages.status|default:'Trạng thái'}</label>
+            <select name="is_active" class="form-control">
+              <option value="1" {if $item->getIsActive() == 1}selected{/if}>{$amessages.status_active|default:'Kích hoạt'}</option>
+              <option value="0" {if $item->getIsActive() != 1}selected{/if}>{$amessages.status_inactive|default:'Vô hiệu hóa'}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ue-actions">
+      <a href="/admin/users/list" class="btn-admin-secondary">{$amessages.cancel|default:'Hủy'}</a>
+      <button type="submit" name="save_user" value="1" class="btn-admin-primary">
+        <i class="fa-solid fa-save"></i> {$amessages.save_changes|default:'Lưu thay đổi'}
+      </button>
+    </div>
+  </form>
+</div>

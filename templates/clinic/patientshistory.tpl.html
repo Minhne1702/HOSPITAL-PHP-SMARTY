@@ -1,0 +1,78 @@
+{assign var="pbu" value=$patients_base_url|default:'/patients'}
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-clock-rotate-left"></i> {$messages.clinic_patients_history_title}</h2>
+    <p class="page-subtitle"><span class="code-tag">{$item.patient_code|escape}</span> — {$item.full_name|escape}</p>
+  </div>
+  <div class="page-toolbar__right">
+    <a href="{$pbu}?action=view&amp;id={$id}" class="btn-admin-secondary"><i class="fa-solid fa-folder-open"></i> {$messages.clinic_patients_history_view_record}</a>
+    <a href="{$pbu}" class="btn-admin-secondary"><i class="fa-solid fa-arrow-left"></i> {$messages.clinic_patients_history_list}</a>
+  </div>
+</div>
+
+<div class="admin-card mb-1">
+  <div class="admin-card__header"><h3><i class="fa-solid fa-calendar-check"></i> {$messages.clinic_patients_history_appointments_heading}</h3></div>
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_patients_history_booking_code}</th>
+          <th>{$messages.clinic_patients_history_appointment_time}</th>
+          <th>{$messages.clinic_patients_history_doctor}</th>
+          <th>{$messages.clinic_patients_history_status}</th>
+          <th>{$messages.clinic_patients_history_symptoms_initial}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$history_appointments item=a}
+        <tr>
+          <td><span class="code-tag">{$a.booking_code|escape}</span></td>
+          <td>
+            {if $a.appointment_time}
+              {$a.appointment_time|date_format:"%d/%m/%Y %H:%M"}
+            {elseif $a.book_time}
+              {$a.book_time|date_format:"%d/%m/%Y %H:%M"}
+            {else}—{/if}
+          </td>
+          <td>{$a.doctor_name|escape}</td>
+          <td><span class="badge badge--neutral">{$a.status_label|escape}</span></td>
+          <td><small>{$a.symptoms_initial|default:'—'|escape|truncate:120}</small></td>
+        </tr>
+        {foreachelse}
+        <tr><td colspan="5" class="table-empty">{$messages.clinic_patients_history_no_appointments}</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header"><h3><i class="fa-solid fa-file-medical"></i> {$messages.clinic_patients_history_medical_records}</h3></div>
+  <div class="admin-card__body p-0">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>{$messages.clinic_patients_history_time}</th>
+          <th>{$messages.clinic_patients_history_doctor}</th>
+          <th>{$messages.clinic_patients_history_symptoms}</th>
+          <th>{$messages.clinic_patients_history_diagnosis_note}</th>
+          <th>{$messages.clinic_patients_history_appointment_link}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {foreach from=$history_records item=r}
+        <tr>
+          <td>{$r.created_at|date_format:"%d/%m/%Y %H:%M"|default:'—'}</td>
+          <td>{$r.doctor_name|escape}</td>
+          <td><small>{$r.symptoms|default:'—'|escape|truncate:80}</small></td>
+          <td><small>{$r.diagnosis_preview|default:'—'|escape|nl2br}</small></td>
+          <td>{if $r.appointment_id}<span class="code-tag">#{$r.appointment_id}</span>{else}—{/if}</td>
+        </tr>
+        {foreachelse}
+        <tr><td colspan="5" class="table-empty">{$messages.clinic_patients_history_no_records}</td></tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+﻿<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title"><i class="fa-solid fa-trash-can"></i> Dá»n rĂ¡c cháº·n ca</h2>
+    <p class="page-subtitle">XĂ³a vÄ©nh viá»…n cĂ¡c báº£n ghi cháº·n ca Ä‘Ă£ bá»‹ gá»¡.</p>
+  </div>
+</div>
+
+<div class="admin-card">
+  <div class="admin-card__header">
+    <h3><i class="fa-solid fa-triangle-exclamation"></i> XĂ¡c nháº­n dá»n rĂ¡c</h3>
+  </div>
+
+  <div class="admin-card__body">
+    <div class="alert alert--warning">
+      Thao tĂ¡c nĂ y sáº½ xĂ³a vÄ©nh viá»…n cĂ¡c báº£n ghi cĂ³ <strong>is_active = -1</strong>.
+    </div>
+
+    <form method="post" action="{$doctor_slot_block_cleantrash_url|default:'/admin.php?op=clinic_admin&act=doctor-slot-blocks&mod=cleantrash'}">
+      <input type="hidden" name="confirm_clean" value="1">
+
+      <button type="submit" class="btn-admin-danger">
+        <i class="fa-solid fa-trash-can"></i> Dá»n rĂ¡c
+      </button>
+
+      <a href="{$doctor_slot_block_back_url|default:'/admin.php?op=clinic_admin&act=doctor-slot-blocks&mod=list'}" class="btn-admin-secondary">
+        Há»§y
+      </a>
+    </form>
+  </div>
+</div>

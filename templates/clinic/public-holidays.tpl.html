@@ -1,0 +1,251 @@
+{include file="layout/sidebar.tpl.html" page_title="Ngày lễ" active_page="public-holidays"}
+
+{if $admin_clinic_action == 'add'}
+  {include file="../clinic_admin/public-holidaysadd.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'edit'}
+  {include file="../clinic_admin/public-holidaysedit.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'delete'}
+  {include file="../clinic_admin/public-holidaysdelete.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{elseif $admin_clinic_action == 'cleantrash'}
+  {include file="../clinic_admin/public-holidayscleantrash.tpl.html"}
+  {include file="layout/footer.tpl.html"}
+
+{else}
+
+<style>
+.ph-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.ph-table thead th {
+  font-size: .72rem;
+  text-transform: uppercase;
+  color: #64748b;
+  font-weight: 600;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 2px solid #e2e8f0;
+}
+
+.ph-table tbody td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: middle;
+  color: #0f172a;
+}
+
+.ph-table tbody tr:hover td {
+  background: #fafcff;
+}
+
+.ph-col-date {
+  width: 120px;
+}
+
+.ph-col-title {
+  width: auto;
+}
+
+.ph-col-actions {
+  width: 180px;
+  text-align: right;
+}
+
+.ph-actions {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.ph-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: .78rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: #fff;
+  transition: all .15s;
+}
+
+.ph-btn-edit {
+  border: 1px solid #bae6fd;
+  color: #0284c7;
+}
+
+.ph-btn-edit:hover {
+  background: #e0f2fe;
+}
+
+.ph-btn-delete {
+  border: 1px solid #fecaca;
+  color: #dc2626;
+}
+
+.ph-btn-delete:hover {
+  background: #fee2e2;
+}
+
+.ph-empty {
+  text-align: center;
+  padding: 40px !important;
+  color: #94a3b8 !important;
+}
+
+.admin-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 20px 0;
+  flex-wrap: wrap;
+}
+
+.admin-pagination a,
+.admin-pagination span {
+  min-width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #475569;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-pagination a:hover {
+  border-color: #0ea5e9;
+  color: #0284c7;
+}
+
+.admin-pagination .active {
+  background: #0ea5e9;
+  color: #fff;
+  border-color: #0ea5e9;
+}
+</style>
+
+<div class="page-toolbar">
+  <div class="page-toolbar__left">
+    <h2 class="page-title">
+      <i class="fa-solid fa-flag"></i>
+      Ngày lễ công cộng
+    </h2>
+
+    <p class="page-subtitle">
+      Chỉ lưu <strong>ngày + tháng</strong> áp dụng cho mọi năm.
+    </p>
+  </div>
+
+  <div class="page-toolbar__right">
+    {if $can_clean|default:0}
+      <a href="/public-holidays?action=cleantrash" class="btn-admin-ghost">
+        <i class="fa-solid fa-trash-can"></i>
+        Dọn rác
+      </a>
+    {/if}
+
+    {if $can_add|default:0}
+      <a href="/public-holidays?action=create" class="btn-admin-primary">
+        <i class="fa-solid fa-plus"></i>
+        Thêm ngày lễ
+      </a>
+    {/if}
+  </div>
+</div>
+
+{if $success_message|default:''}
+  <div class="alert alert--success">
+    <i class="fa-solid fa-circle-check"></i>
+    {$success_message}
+  </div>
+{/if}
+
+{if $error_message|default:''}
+  <div class="alert alert--danger">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    {$error_message}
+  </div>
+{/if}
+
+<div class="admin-card">
+  <div class="admin-card__header">
+    <h3>
+      <i class="fa-solid fa-list"></i>
+      Danh sách ngày lễ
+    </h3>
+  </div>
+
+  <div class="admin-card__body p-0">
+    <table class="ph-table">
+      <thead>
+        <tr>
+          <th class="ph-col-date">Ngày / tháng</th>
+          <th class="ph-col-title">Mô tả</th>
+          <th class="ph-col-actions">Thao tác</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {foreach from=$holiday_rows item=h}
+          <tr>
+            <td class="ph-col-date">
+              <strong>{$h.date|escape}</strong>
+            </td>
+
+            <td class="ph-col-title">
+              {$h.title|escape}
+            </td>
+
+            <td class="ph-col-actions">
+              <div class="ph-actions">
+                {if $can_edit|default:0}
+                  <a href="{$h.edit_url|escape}" class="ph-btn ph-btn-edit">
+                    <i class="fa-solid fa-pen"></i>
+                    Sửa
+                  </a>
+                {/if}
+
+                {if $can_delete|default:0}
+                  <a href="{$h.delete_url|escape}" class="ph-btn ph-btn-delete">
+                    <i class="fa-solid fa-trash"></i>
+                    Xóa
+                  </a>
+                {/if}
+              </div>
+            </td>
+          </tr>
+        {foreachelse}
+          <tr>
+            <td colspan="3" class="ph-empty">Chưa có ngày lễ.</td>
+          </tr>
+        {/foreach}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{if $pagination|default:''}
+  <div class="admin-card__footer">
+    {$pagination}
+  </div>
+{/if}
+
+{include file="layout/footer.tpl.html"}
+
+{/if}

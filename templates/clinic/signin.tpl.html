@@ -1,0 +1,398 @@
+﻿{include file="layout/header.tpl.html" page_title="{$messages.clinic_register_page_title|default:'Đăng ký — MedicalCare'}"
+active_page="register"}
+
+<style>
+  /* Auth brand hotfix v2: premium clean layout independent from external CSS cache */
+  .auth-brand.auth-brand--pro {
+    position: relative !important;
+    overflow: hidden !important;
+    padding: 1.5rem !important;
+    border-radius: 24px !important;
+    border: 1px solid #d8e8f3 !important;
+    background:
+      radial-gradient(
+        360px 220px at 105% -15%,
+        rgba(14, 165, 233, 0.14),
+        transparent 68%
+      ),
+      radial-gradient(
+        240px 180px at -10% 110%,
+        rgba(20, 184, 166, 0.12),
+        transparent 70%
+      ),
+      linear-gradient(165deg, #f8fcff 0%, #edf6fb 56%, #f6fbff 100%) !important;
+    box-shadow: 0 20px 40px rgba(15, 23, 42, 0.1) !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-brand__meta {
+    margin-bottom: 0.7rem !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-brand__badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.45rem !important;
+    padding: 0.42rem 0.82rem !important;
+    border-radius: 999px !important;
+    border: 1px solid #caeaf8 !important;
+    background: linear-gradient(180deg, #ffffff, #f4fbff) !important;
+    color: #0a7390 !important;
+    font-size: 0.82rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    text-transform: none !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-brand__logo {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.85rem !important;
+    margin: 0.95rem 0 1rem !important;
+  }
+
+  .auth-brand.auth-brand--pro h2 {
+    margin: 0 0 0.52rem !important;
+    font-size: clamp(2.2rem, 4vw, 2.8rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.12 !important;
+    color: #0f172a !important;
+  }
+
+  .auth-brand.auth-brand--pro p {
+    margin: 0 0 1rem !important;
+    color: #334155 !important;
+    font-size: 1.02rem !important;
+    line-height: 1.6 !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-features--pro {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.62rem !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-feature.auth-feature--pro {
+    display: grid !important;
+    grid-template-columns: 40px 1fr !important;
+    gap: 0.72rem !important;
+    align-items: center !important;
+    padding: 0.62rem 0.7rem !important;
+    border-radius: 12px !important;
+    border: 1px solid #d7e8f3 !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-feature.auth-feature--pro i {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: linear-gradient(
+      140deg,
+      rgba(14, 165, 233, 0.16),
+      rgba(20, 184, 166, 0.12)
+    ) !important;
+    border: 1px solid #cbe8f6 !important;
+    color: #0284c7 !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-feature__content {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.15rem !important;
+    min-width: 0 !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-feature__title {
+    display: block !important;
+    color: #0f172a !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    line-height: 1.28 !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-feature__desc {
+    display: block !important;
+    color: #5b6b81 !important;
+    font-size: 0.9rem !important;
+    line-height: 1.42 !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-brand__stats {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.6rem !important;
+    margin-top: 1rem !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-brand__stat {
+    padding: 0.58rem 0.58rem 0.62rem !important;
+    border: 1px solid #d3e7f4 !important;
+    border-radius: 10px !important;
+    background: #ffffff !important;
+    text-align: center !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-brand__stat-value {
+    display: block !important;
+    color: #0a7390 !important;
+    font-size: 1.08rem !important;
+    line-height: 1.2 !important;
+    font-weight: 800 !important;
+  }
+
+  .auth-brand.auth-brand--pro .auth-brand__stat-label {
+    display: block !important;
+    margin-top: 0.12rem !important;
+    color: #64748b !important;
+    font-size: 0.82rem !important;
+    line-height: 1.3 !important;
+  }
+
+  @media (max-width: 768px) {
+    .auth-brand.auth-brand--pro {
+      padding: 1.1rem !important;
+      border-radius: 20px !important;
+    }
+
+    .auth-brand.auth-brand--pro h2 {
+      font-size: 2rem !important;
+    }
+
+    .auth-brand.auth-brand--pro .auth-brand__stats {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .auth-brand.auth-brand--pro .auth-brand__stats {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+
+<section class="auth-section">
+  <div class="auth-container">
+    <div class="auth-brand auth-brand--pro" data-animate="fade-right">
+      <div class="auth-brand__meta">
+        <span class="auth-brand__badge"
+          ><i class="fa-solid fa-shield-heart"></i> {$messages.clinic_register_badge|default:'Khởi tạo hồ sơ sức khỏe số'}</span
+        >
+      </div>
+      <div class="auth-brand__logo">
+        <div class="logo-icon auth-brand__logo-icon">
+          <i class="fa-solid fa-heart-pulse"></i>
+        </div>
+        <span class="logo-name auth-brand__logo-name">MedicalCare</span>
+      </div>
+      <h2>{$messages.clinic_register_title|default:'Tạo tài khoản miễn phí'}</h2>
+      <p>
+        {$messages.clinic_register_desc|default:'Đăng ký ngay để trải nghiệm đặt lịch khám thông minh và quản lý sức khỏe toàn diện.'}
+      </p>
+      <div class="auth-features auth-features--pro">
+        <div class="auth-feature auth-feature--pro">
+          <i class="fa-solid fa-calendar-check"></i>
+          <div class="auth-feature__content">
+            <div class="auth-feature__title">{$messages.clinic_register_feature1_title|default:'Đặt và quản lý lịch khám'}</div>
+            <div class="auth-feature__desc">
+              {$messages.clinic_register_feature1_desc|default:'Chủ động theo dõi toàn bộ lịch hẹn trong một nơi'}
+            </div>
+          </div>
+        </div>
+        <div class="auth-feature auth-feature--pro">
+          <i class="fa-solid fa-file-medical"></i>
+          <div class="auth-feature__content">
+            <div class="auth-feature__title">{$messages.clinic_register_feature2_title|default:'Lưu trữ hồ sơ bệnh án'}</div>
+            <div class="auth-feature__desc">
+              {$messages.clinic_register_feature2_desc|default:'Dữ liệu được đồng bộ để tra cứu nhanh và chính xác'}
+            </div>
+          </div>
+        </div>
+        <div class="auth-feature auth-feature--pro">
+          <i class="fa-solid fa-shield-halved"></i>
+          <div class="auth-feature__content">
+            <div class="auth-feature__title">{$messages.clinic_register_feature3_title|default:'Thông tin bảo mật tuyệt đối'}</div>
+            <div class="auth-feature__desc">
+              {$messages.clinic_register_feature3_desc|default:'Bảo vệ tài khoản nhiều lớp theo chuẩn an toàn y tế'}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="auth-brand__stats">
+        <div class="auth-brand__stat">
+          <div class="auth-brand__stat-value">150+</div>
+          <div class="auth-brand__stat-label">{$messages.clinic_register_stat1|default:'Bác sĩ chuyên môn'}</div>
+        </div>
+        <div class="auth-brand__stat">
+          <div class="auth-brand__stat-value">20+</div>
+          <div class="auth-brand__stat-label">{$messages.clinic_register_stat2|default:'Chuyên khoa hỗ trợ'}</div>
+        </div>
+        <div class="auth-brand__stat">
+          <div class="auth-brand__stat-value">99%</div>
+          <div class="auth-brand__stat-label">{$messages.clinic_register_stat3|default:'Ổn định hệ thống'}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-wrap" data-animate="fade-left">
+      <div class="form-card">
+        <div class="form-card__header">
+          <h2>{$messages.clinic_register_form_title|default:'Đăng ký tài khoản'}</h2>
+          <p>{$messages.clinic_register_has_account|default:'Đã có tài khoản?'} <a href="/login">{$messages.clinic_login|default:'Đăng nhập'}</a></p>
+        </div>
+
+        {if $error_message}
+        <div class="alert alert--danger">
+          <i class="fa-solid fa-circle-exclamation"></i> {$error_message}
+        </div>
+        {/if}
+
+        {if $success_message}
+        <div class="alert alert--success">
+          <i class="fa-solid fa-circle-check"></i> {$success_message}
+        </div>
+        {/if}
+
+        <form action="/register" method="POST" class="appt-form" id="register_form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>{$messages.clinic_full_name|default:'Họ và tên'} <span class="required">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="fa-regular fa-user"></i>
+                <input
+                  type="text"
+name="full_name"
+placeholder="{$messages.clinic_full_name_placeholder|default:'Nguyễn Văn A'}"
+required
+value="{$form.full_name|default:''}"
+                />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>{$messages.clinic_phone|default:'Số điện thoại'} <span class="required">*</span></label>
+              <div class="input-icon-wrap">
+                <i class="fa-solid fa-phone"></i>
+                <input
+                  type="tel"
+                  name="phone"
+                  placeholder="{$messages.clinic_phone_placeholder|default:'0901 234 567'}"
+                  required
+                  pattern="^(0[3|5|7|8|9])[0-9]{8}$"
+                  title="{$messages.clinic_phone_validation|default:'Số điện thoại phải có 10 chữ số và bắt đầu bằng các đầu số VN (03, 05, 07, 08, 09)'}"
+                  value="{$form.phone|default:''}"
+                  oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>{$messages.clinic_email|default:'Email'} <span class="required">*</span></label>
+            <div class="otp-send-row">
+              <div class="input-icon-wrap otp-send-input">
+                <i class="fa-regular fa-envelope"></i>
+                <input type="email" name="email" id="email_reg" placeholder="email@example.com" required
+                  value="{$form.email|default:''}">
+              </div>
+              <button type="button" id="btn_send_otp" class="btn-submit btn-submit--otp">
+                {$messages.clinic_otp_send_btn|default:'Gửi mã'}
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group otp-group-hidden" id="otp_group">
+            <label>{$messages.clinic_verify_code|default:'Mã xác thực OTP'} <span class="required">*</span></label>
+            <div class="input-group-wrapper otp-row">
+              <div class="input-icon-wrap otp-row__input">
+                <i class="fa-solid fa-key"></i>
+                <input type="text" id="otp_reg" name="otp" placeholder="{$messages.clinic_enter_6digits|default:'Nhập 6 số'}" maxlength="6" value="{$form.otp|default:''}">
+              </div>
+              <div class="resend-wrap">
+                <button type="button" id="btn_resend_otp" disabled class="btn-resend-otp">
+                  {$messages.clinic_otp_resend|default:'Gửi lại mã'} <span id="timer"></span>
+                </button>
+              </div>
+            </div>
+            <small class="form-text text-muted">{$messages.clinic_otp_check_mail|default:'Vui lòng kiểm tra hòm thư của bạn.'}</small>
+            <small class="form-text" id="otp_feedback"></small>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>{$messages.clinic_birthday|default:'Ngày sinh'} <span class="required">*</span></label>
+              <input type="date" name="birthday" value="{$form.birthday|default:''}" required />
+            </div>
+            <div class="form-group">
+              <label>{$messages.clinic_gender|default:'Giới tính'} <span class="required">*</span></label>
+              <select name="gender" required>
+                <option value="" {if !$form.gender}selected{/if}>{$messages.clinic_choose_gender|default:'-- Chọn --'}</option>
+                <option value="male" {if $form.gender=='male'}selected{/if}>{$messages.clinic_gender_male|default:'Nam'}</option>
+                <option value="female" {if $form.gender=='female'}selected{/if}>{$messages.clinic_gender_female|default:'Nữ'}</option>
+                <option value="other" {if $form.gender=='other'}selected{/if}>{$messages.clinic_gender_other|default:'Khác'}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>{$messages.clinic_password|default:'Mật khẩu'} <span class="required">*</span></label>
+            <div class="input-icon-wrap">
+              <i class="fa-solid fa-lock"></i>
+              <input
+                type="password"
+                name="password"
+                id="pw1"
+                placeholder="{$messages.clinic_password_min_placeholder|default:'Ít nhất 8 ký tự'}"
+                required
+                minlength="8"
+              />
+              <!-- <button
+                type="button"
+                class="input-toggle-pw"
+                onclick="togglePw('pw1', this)"
+              >
+                <i class="fa-regular fa-eye"></i>
+              </button> -->
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>{$messages.clinic_confirm_password|default:'Xác nhận mật khẩu'} <span class="required">*</span></label>
+            <div class="input-icon-wrap">
+              <i class="fa-solid fa-lock"></i>
+              <input
+                type="password"
+                name="confirm_password"
+                id="pw2"
+                placeholder="{$messages.clinic_confirm_password_placeholder|default:'Nhập lại mật khẩu'}"
+                required
+              />
+              <!-- <button
+                type="button"
+                class="input-toggle-pw"
+                onclick="togglePw('pw2', this)"
+              >
+                <i class="fa-regular fa-eye"></i>
+              </button> -->
+            </div>
+          </div>
+
+          <div class="form-group form-group--check">
+            <label class="checkbox-label">
+              <input type="checkbox" name="agree" required />
+              {$messages.clinic_register_agree|default:'Tôi đồng ý với'} <a href="/dieu-khoan-su-dung">{$messages.clinic_register_tos|default:'Điều khoản dịch vụ'}</a> {$messages.clinic_register_and|default:'và'}
+              <a href="/chinh-sach-bao-mat">{$messages.clinic_register_privacy|default:'Chính sách bảo mật'}</a>
+            </label>
+          </div>
+          <button type="submit" name="btn_register" id="btn_register" class="btn-submit" disabled>
+            {$messages.clinic_register_btn|default:'Tạo tài khoản'}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="/{$templatePath}/{$userTemplate}/js/clinic-auth.js"></script>
+{include file="layout/footer.tpl.html"}

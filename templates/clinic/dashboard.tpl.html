@@ -1,0 +1,770 @@
+﻿{assign var="role" value=$current_user_role|default:''}
+{assign var="page_title" value=$messages.clinic_dashboard|default:'Tổng quan'}
+{if $role == 'patient'}{assign var="page_title" value=$messages.clinic_dash_patient_overview|default:'Tổng quan Bệnh nhân'}{/if}
+
+{include file="layout/sidebar.tpl.html" page_title=$page_title active_page="dashboard"}
+
+{if $role == 'doctor'}
+<div class="patient-welcome patient-welcome--doctor">
+  <div class="patient-welcome__text">
+    <h2>{$messages.clinic_dash_greeting|default:'Xin chào'}, <span class="patient-welcome__name">BS. {$current_user_name|default:$messages.clinic_role_doctor|default:'Bác sĩ'}</span> <i class="fa-solid fa-user-doctor"></i></h2>
+    <p>{$messages.clinic_dash_today|default:'Hôm nay'} {$smarty.now|date_format:"%d/%m/%Y"} — {$messages.clinic_dash_you_have|default:'Bạn có'} <strong class="patient-welcome__count">{$stats.today_queue|default:0}</strong> {$messages.clinic_dash_today_patients|default:'bệnh nhân chờ khám'}</p>
+  </div>
+  <a href="/examination" class="btn-admin-primary btn-admin-primary--light">
+    <i class="fa-solid fa-stethoscope"></i> {$messages.clinic_dash_start_exam|default:'Bắt đầu khám'}
+  </a>
+</div>
+
+<div class="patient-stats">
+  <div class="patient-stat-card"><div class="patient-stat-icon patient-stat-icon--teal"><i class="fa-solid fa-list-ol"></i></div><div><p>{$messages.clinic_dash_waiting_queue|default:'Hàng chờ hôm nay'}</p><strong>{$stats.today_queue|default:0}</strong></div></div>
+  <div class="patient-stat-card"><div class="patient-stat-icon patient-stat-icon--green"><i class="fa-solid fa-circle-check"></i></div><div><p>{$messages.clinic_dash_examined_today|default:'Đã khám hôm nay'}</p><strong>{$stats.done_today|default:0}</strong></div></div>
+  <div class="patient-stat-card"><div class="patient-stat-icon patient-stat-icon--amber"><i class="fa-solid fa-calendar-check"></i></div><div><p>{$messages.clinic_dash_appointments_today|default:'Lịch hẹn hôm nay'}</p><strong>{$stats.appointments_today|default:0}</strong></div></div>
+  <div class="patient-stat-card"><div class="patient-stat-icon patient-stat-icon--violet"><i class="fa-solid fa-prescription"></i></div><div><p>{$messages.clinic_dash_prescriptions_written|default:'Đơn thuốc đã kê'}</p><strong>{$stats.prescriptions_today|default:0}</strong></div></div>
+</div>
+
+<div class="dashboard-grid">
+
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3><i class="fa-solid fa-list-ol"></i> {$messages.clinic_dash_queue_title|default:'Hàng chờ khám hôm nay'}</h3>
+      <a href="/queue" class="btn-link">{$messages.clinic_dash_view_full|default:'Xem đầy đủ'}</a>
+    </div>
+    <div class="admin-card__body p-0">
+      <div class="table-responsive">
+      <table class="admin-table">
+        <thead><tr><th>{$messages.clinic_no|default:'STT'}</th><th>{$messages.clinic_patients|default:'Bệnh nhân'}</th><th>{$messages.clinic_dash_symptoms_col|default:'Triệu chứng'}</th><th>{$messages.clinic_dash_priority_col|default:'Ưu tiên'}</th><th>{$messages.clinic_dash_time_col|default:'Giờ hẹn'}</th><th>{$messages.clinic_status|default:'Trạng thái'}</th><th>{$messages.clinic_actions|default:'Thao tác'}</th></tr></thead>
+        <tbody>
+          {foreach from=$queue item=q}
+          <tr>
+            <td><span class="code-tag">{$q.queue_no}</span></td>
+            <td><div class="table-user"><div class="table-avatar">{$q.patient_name|truncate:1:""}</div><div><strong>{$q.patient_name}</strong><small>{$q.patient_code}</small></div></div></td>
+            <td><span class="queue-symptom">{$q.symptoms|truncate:40:'...'|default:'—'}</span></td>
+            <td>
+              {if $q.priority == 'emergency'}<span class="badge badge--danger"><i class="fa-solid fa-bolt"></i> {$messages.clinic_dash_priority_emergency|default:'Cấp cứu'}</span>
+              {elseif $q.priority == 'elderly'}<span class="badge badge--orange">{$messages.clinic_dash_priority_elderly|default:'Người cao tuổi'}</span>
+              {elseif $q.priority == 'child'}<span class="badge badge--blue">{$messages.clinic_dash_priority_child|default:'Trẻ em'}</span>
+              {else}<span class="badge badge--neutral">{$messages.clinic_dash_priority_normal|default:'Thường'}</span>{/if}
+            </td>
+            <td>{$q.time|default:'Walk-in'}</td>
+            <td>
+              {if $q.status == 'waiting'}<span class="badge badge--warning">{$messages.clinic_dash_waiting|default:'Chờ khám'}</span>
+              {elseif $q.status == 'in_progress'}<span class="badge badge--blue">{$messages.clinic_dash_examining|default:'Đang khám'}</span>
+              {elseif $q.status == 'done'}<span class="badge badge--success">{$messages.clinic_dash_examined|default:'Đã khám'}</span>
+              {else}<span class="badge badge--neutral">{$q.status}</span>{/if}
+            </td>
+            <td>
+              <a href="/examination?patient_id={$q.patient_id}&amp;queue_id={$q._id}" class="btn-admin-primary btn-admin-primary--xs"><i class="fa-solid fa-stethoscope"></i> {$messages.clinic_dash_exam|default:'Khám'}</a>
+            </td>
+          </tr>
+          {foreachelse}
+          <tr><td colspan="7" class="table-empty">{$messages.clinic_dash_no_waiting|default:'Chưa có bệnh nhân trong hàng chờ'}</td></tr>
+          {/foreach}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card">
+    <div class="admin-card__header"><h3><i class="fa-solid fa-calendar-check"></i> {$messages.clinic_dash_appointments_today|default:'Lịch hẹn hôm nay'}</h3></div>
+    <div class="admin-card__body p-0">
+      {foreach from=$today_appointments item=apt}
+      <div class="appt-item">
+        <div class="appt-item__date"><strong>{$apt.time}</strong><span>{$apt.date|date_format:"%d/%m"}</span></div>
+        <div class="appt-item__info">
+          <strong>{$apt.patient_name}</strong>
+          <p>{$apt.specialty} · {if $apt.type=='online'}<i class="fa-solid fa-video"></i> Online{else}{$messages.clinic_dash_onsite|default:'Trực tiếp'}{/if}</p>
+        </div>
+        <span class="badge badge--{if $apt.status=='confirmed'}blue{elseif $apt.status=='pending'}warning{else}neutral{/if}">
+          {if $apt.status=='confirmed'}{$messages.clinic_dash_confirm|default:'Xác nhận'}{elseif $apt.status=='pending'}{$messages.clinic_dash_wait|default:'Chờ'}{else}{$apt.status}{/if}
+        </span>
+      </div>
+      {foreachelse}
+      <div class="empty-state empty-state--compact"><i class="fa-regular fa-calendar"></i><p>{$messages.clinic_dash_no_appointments|default:'Không có lịch hẹn hôm nay'}</p></div>
+      {/foreach}
+    </div>
+  </div>
+
+</div>
+
+{elseif $role == 'admin'}
+<div class="patient-welcome" style="background:linear-gradient(135deg,#0f172a 0%,#334155 100%)">
+  <div class="patient-welcome__text">
+    <h2>{$messages.clinic_dash_greeting|default:'Xin chào'}, <span style="color:#94a3b8">{$current_user_name|default:$messages.clinic_role_admin|default:'Quản trị viên'}</span> <i class="fa-solid fa-user-shield"></i></h2>
+    <p>{$messages.clinic_dash_today|default:'Hôm nay'} {$smarty.now|date_format:"%d/%m/%Y"} — {$messages.clinic_dash_admin_summary|default:'Tổng quan hệ thống'}</p>
+  </div>
+  <a href="/admin/appointments" class="btn-admin-primary btn-admin-primary--light">
+    <i class="fa-solid fa-calendar-check"></i> {$messages.clinic_dash_manage_appts|default:'Quản lý lịch hẹn'}
+  </a>
+</div>
+
+<div class="patient-stats">
+  <div class="patient-stat-card"><div class="patient-stat-icon patient-stat-icon--teal"><i class="fa-solid fa-hospital-user"></i></div><div><p>Bệnh nhân hôm nay</p><strong>{$stats.today_patients|default:0}</strong></div></div>
+  <div class="patient-stat-card"><div class="patient-stat-icon patient-stat-icon--green"><i class="fa-solid fa-calendar-check"></i></div><div><p>{$messages.clinic_dash_today_appointments|default:'Lịch hẹn hôm nay'}</p><strong>{$stats.today_appointments|default:0}</strong></div></div>
+  <div class="patient-stat-card"><div class="patient-stat-icon patient-stat-icon--amber"><i class="fa-solid fa-sack-dollar"></i></div><div><p>{$messages.clinic_dash_today_revenue|default:'Doanh thu hôm nay'}</p><strong>{$stats.today_revenue|default:"0đ"}</strong></div></div>
+  <div class="patient-stat-card"><div class="patient-stat-icon patient-stat-icon--violet"><i class="fa-solid fa-user-doctor"></i></div><div><p>{$messages.clinic_dash_total_doctors|default:'Tổng bác sĩ'}</p><strong>{$stats.total_doctors|default:0}</strong></div></div>
+</div>
+
+<div class="dashboard-grid">
+  <div class="admin-card">
+    <div class="admin-card__header">
+      <h3><i class="fa-solid fa-clock-rotate-left"></i> {$messages.clinic_dash_recent_appointments|default:'Lịch hẹn gần đây'}</h3>
+      <a href="/appointments" class="btn-link">{$messages.clinic_dash_view_all|default:'Xem tất cả'}</a>
+    </div>
+    <div class="admin-card__body p-0">
+      <div class="table-responsive">
+      <table class="admin-table">
+        <thead><tr><th>{$messages.clinic_patients|default:'Bệnh nhân'}</th><th>{$messages.clinic_doctor|default:'Bác sĩ'}</th><th>{$messages.clinic_specialty|default:'Chuyên khoa'}</th><th>{$messages.clinic_time|default:'Giờ'}</th><th>{$messages.clinic_status|default:'Trạng thái'}</th></tr></thead>
+        <tbody>
+          {foreach from=$recent_appointments item=apt}
+          <tr>
+            <td><strong>{$apt.patient_name}</strong></td>
+            <td>{$apt.doctor_name}</td>
+            <td>{$apt.specialty}</td>
+            <td>{$apt.time}</td>
+            <td><span class="badge badge--{$apt.status_class}">{$apt.status_label}</span></td>
+          </tr>
+          {foreachelse}
+          <tr><td colspan="5" class="table-empty">{$messages.clinic_dash_no_recent_appts|default:'Chưa có lịch hẹn nào'}</td></tr>
+          {/foreach}
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{elseif $role == 'receptionist'}
+<div class="patient-welcome" style="background:linear-gradient(135deg,#065f46 0%,#10b981 100%)">
+  <div class="patient-welcome__text">
+    <h2>{$messages.clinic_dash_greeting|default:'Xin chào'}, <span style="color:#a7f3d0">{$current_user_name|default:$messages.clinic_role_receptionist|default:'Lễ tân'}</span> <i class="fa-solid fa-hospital"></i></h2>
+    <p>{$messages.clinic_dash_today|default:'Hôm nay'} {$smarty.now|date_format:"%d/%m/%Y"} — <strong style="color:#fff">{$stats.today_checkins|default:0}</strong> {$messages.clinic_rec_checked_in_label|default:'bệnh nhân đã check-in'}</p>
+  </div>
+  <a href="/checkin" class="btn-admin-primary" style="background:#fff;color:#065f46">
+    <i class="fa-solid fa-qrcode"></i> {$messages.clinic_rec_checkin_patient|default:'Check-in bệnh nhân'}
+  </a>
+</div>
+
+<div class="patient-stats">
+  <div class="patient-stat-card"><div class="patient-stat-icon" style="--c:#10b981"><i class="fa-solid fa-right-to-bracket"></i></div><div><p>{$messages.clinic_rec_checkin_today|default:'Check-in hôm nay'}</p><strong>{$stats.today_checkins|default:0}</strong></div></div>
+  <div class="patient-stat-card"><div class="patient-stat-icon" style="--c:#0891b2"><i class="fa-solid fa-calendar-check"></i></div><div><p>{$messages.clinic_dash_appointments_today|default:'Lịch hẹn hôm nay'}</p><strong>{$stats.today_appointments|default:0}</strong></div></div>
+  <div class="patient-stat-card"><div class="patient-stat-icon" style="--c:#f59e0b"><i class="fa-solid fa-clock"></i></div><div><p>{$messages.clinic_dash_waiting_label|default:'Đang chờ khám'}</p><strong>{$stats.waiting|default:0}</strong></div></div>
+  <div class="patient-stat-card"><div class="patient-stat-icon" style="--c:#8b5cf6"><i class="fa-solid fa-user-plus"></i></div><div><p>{$messages.clinic_rec_new_today|default:'BN mới hôm nay'}</p><strong>{$stats.new_patients|default:0}</strong></div></div>
+</div>
+
+<div class="dashboard-grid">
+  <div class="admin-card">
+    <div class="admin-card__header"><h3><i class="fa-solid fa-list-ol"></i> {$messages.clinic_rec_current_queue|default:'Hàng chờ hiện tại'}</h3><a href="/queue" class="btn-link">{$messages.clinic_view_all|default:'Xem đầy đủ'}</a></div>
+    <div class="admin-card__body p-0">
+      <table class="admin-table">
+        <thead><tr><th>{$messages.clinic_no|default:'STT'}</th><th>{$messages.clinic_patients|default:'Bệnh nhân'}</th><th>{$messages.clinic_doctors|default:'Bác sĩ'}</th><th>{$messages.clinic_dash_priority_col|default:'Ưu tiên'}</th><th>{$messages.clinic_rec_checkin_at|default:'Check-in lúc'}</th><th>{$messages.clinic_status|default:'Trạng thái'}</th></tr></thead>
+        <tbody>
+          {foreach from=$queue item=q}
+          <tr>
+            <td><span class="code-tag">{$q.queue_no}</span></td>
+            <td><div class="table-user"><div class="table-avatar">{$q.patient_name|truncate:1:""}</div><div><strong>{$q.patient_name}</strong><small>{$q.patient_code}</small></div></div></td>
+            <td>{$q.doctor_name|default:'—'}</td>
+            <td>{if $q.priority=='emergency'}<span class="badge badge--danger">{$messages.clinic_dash_priority_emergency|default:'Cấp cứu'}</span>{elseif $q.priority=='elderly'}<span class="badge badge--orange">{$messages.clinic_dash_priority_elderly_short|default:'NCT'}</span>{elseif $q.priority=='child'}<span class="badge badge--blue">{$messages.clinic_dash_priority_child|default:'Trẻ em'}</span>{else}<span class="badge badge--neutral">{$messages.clinic_dash_priority_normal|default:'Thường'}</span>{/if}</td>
+            <td>{$q.checkin_time|default:'—'}</td>
+            <td>{if $q.status=='waiting'}<span class="badge badge--warning">{$messages.clinic_dash_waiting|default:'Chờ khám'}</span>{elseif $q.status=='in_progress'}<span class="badge badge--blue">{$messages.clinic_dash_examining|default:'Đang khám'}</span>{elseif $q.status=='done'}<span class="badge badge--success">{$messages.clinic_dash_done|default:'Xong'}</span>{/if}</td>
+          </tr>
+          {foreachelse}<tr><td colspan="6" class="table-empty">{$messages.clinic_rec_queue_empty|default:'Hàng chờ trống'}</td></tr>
+          {/foreach}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="admin-card">
+    <div class="admin-card__header"><h3><i class="fa-solid fa-calendar-check"></i> {$messages.clinic_dash_upcoming_apt|default:'Lịch hẹn sắp tới'}</h3><a href="/appointments" class="btn-link">{$messages.clinic_view_all|default:'Xem tất cả'}</a></div>
+    <div class="admin-card__body p-0">
+      {foreach from=$upcoming_appointments item=apt}
+      <div class="appt-item">
+        <div class="appt-item__date"><strong>{$apt.time}</strong><span>{$apt.date|date_format:"%d/%m"}</span></div>
+        <div class="appt-item__info"><strong>{$apt.patient_name}</strong><p>{$apt.doctor_name} · {$apt.specialty}</p></div>
+        <span class="badge badge--{if $apt.status=='confirmed'}blue{else}warning{/if}">{if $apt.status=='confirmed'}{$messages.clinic_dash_confirm|default:'Xác nhận'}{else}{$messages.clinic_dash_wait|default:'Chờ'}{/if}</span>
+      </div>
+      {foreachelse}<div class="empty-state" style="padding:2rem"><i class="fa-regular fa-calendar"></i><p>{$messages.clinic_rec_no_apt|default:'Không có lịch hẹn'}</p></div>
+      {/foreach}
+    </div>
+  </div>
+</div>
+
+{elseif $role == 'cashier'}
+<div class="patient-welcome" style="background:linear-gradient(135deg,#92400e 0%,#f59e0b 100%)">
+  <div class="patient-welcome__text">
+    <h2>{$messages.clinic_dash_greeting|default:'Xin chào'}, <span style="color:#fef3c7">{$current_user_name|default:$messages.clinic_role_cashier|default:'Thu ngân'}</span> <i class="fa-solid fa-coins"></i></h2>
+    <p>{$messages.clinic_dash_today|default:'Hôm nay'} {$smarty.now|date_format:"%d/%m/%Y"} — {$messages.clinic_cash_revenue_label|default:'Doanh thu:'} <strong style="color:#fff">{$stats.today_revenue|default:"0đ"}</strong></p>
+  </div>
+  <a href="/billing" class="btn-admin-primary" style="background:#fff;color:#92400e; font-weight: 700;">
+    <i class="fa-solid fa-file-invoice-dollar"></i> {$messages.clinic_cash_create_invoice|default:'Lập hóa đơn'}
+  </a>
+</div>
+
+<div class="patient-stats">
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#f59e0b"><i class="fa-solid fa-sack-dollar"></i></div>
+    <div><p>{$messages.clinic_cash_today_revenue|default:'Doanh thu hôm nay'}</p><strong>{$stats.today_revenue|default:"0đ"}</strong></div>
+  </div>
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#ef4444"><i class="fa-solid fa-clock"></i></div>
+    <div><p>{$messages.clinic_cash_pending_payment|default:'Chờ thanh toán'}</p><strong>{$stats.pending_count|default:0}</strong></div>
+  </div>
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#10b981"><i class="fa-solid fa-circle-check"></i></div>
+    <div><p>{$messages.clinic_cash_paid|default:'Đã thanh toán'}</p><strong>{$stats.paid_today|default:0}</strong></div>
+  </div>
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#8b5cf6"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+    <div><p>{$messages.clinic_cash_advance|default:'Tạm ứng'}</p><strong>{$stats.advance_today|default:"0đ"}</strong></div>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: stretch; margin-top: 20px;">
+  
+  <div class="admin-card" style="margin-bottom: 0; display: flex; flex-direction: column;">
+    <div class="admin-card__header">
+      <h3><i class="fa-solid fa-clock"></i> {$messages.clinic_cash_pending_payment|default:'Chờ thanh toán'}</h3>
+      <a href="/pending" class="btn-link">{$messages.clinic_view_all|default:'Xem tất cả'}</a>
+    </div>
+    <div class="admin-card__body p-0" style="flex-grow: 1;">
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>{$messages.clinic_patients|default:'Bệnh nhân'}</th>
+              <th>{$messages.clinic_doctors|default:'Bác sĩ'}</th>
+              <th>{$messages.clinic_cash_service|default:'Dịch vụ'}</th>
+              <th>{$messages.clinic_cash_total|default:'Tổng tiền'}</th>
+              <th>{$messages.clinic_actions|default:'Thao tác'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {foreach from=$pending_bills item=bill}
+            <tr>
+              <td>
+                <div class="table-user">
+                  <div class="table-avatar">{$bill.patient_name|truncate:1:""}</div>
+                  <div><strong>{$bill.patient_name}</strong><small>#{$bill.patient_code}</small></div>
+                </div>
+              </td>
+              <td>{$bill.doctor_name}</td>
+              <td><small title="{$bill.services}">{$bill.services|truncate:40:'...'}</small></td>
+              <td><strong style="color:var(--admin-success)">{$bill.total_amount}</strong></td>
+              <td>
+                <a href="/billing?id={$bill._id}" class="btn-admin-primary" style="font-size:12px;padding:.35rem .8rem">
+                  <i class="fa-solid fa-cash-register"></i> {$messages.clinic_cash_pay|default:'Thanh toán'}
+                </a>
+              </td>
+            </tr>
+            {foreachelse}
+            <tr>
+              <td colspan="5" class="table-empty" style="padding: 4rem 0; text-align: center;">{$messages.clinic_cash_no_pending|default:'Không có hóa đơn chờ thanh toán'}</td>
+            </tr>
+            {/foreach}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card" style="margin-bottom: 0; display: flex; flex-direction: column;">
+    <div class="admin-card__header">
+      <h3><i class="fa-solid fa-chart-bar" style="color: #f59e0b;"></i> {$messages.clinic_cash_today_stats|default:'Thống kê hôm nay'}</h3>
+    </div>
+    <div class="admin-card__body" style="flex-grow: 1; background: #fff; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+      <div class="quick-stats" style="display: flex; flex-direction: column; gap: 4px;">
+        
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+          <span style="color: #64748b; font-size: 14px;"><i class="fa-solid fa-money-bill-1-wave" style="width: 20px;"></i> {$messages.clinic_cash_cash|default:'Tiền mặt'}</span>
+          <strong style="color: #1e293b;">{$stats.cash_today|default:"0đ"}</strong>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+          <span style="color: #64748b; font-size: 14px;"><i class="fa-solid fa-building-columns" style="width: 20px;"></i> {$messages.clinic_cash_transfer|default:'Chuyển khoản'}</span>
+          <strong style="color: #1e293b;">{$stats.transfer_today|default:"0đ"}</strong>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+          <span style="color: #64748b; font-size: 14px;"><i class="fa-solid fa-qrcode" style="width: 20px;"></i> {$messages.clinic_cash_qr_code|default:'QR Code'}</span>
+          <strong style="color: #1e293b;">{$stats.qr_today|default:"0đ"}</strong>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9;">
+          <span style="color: #64748b; font-size: 14px;"><i class="fa-solid fa-shield-heart" style="width: 20px;"></i> {$messages.clinic_cash_insurance|default:'BHYT chi trả'}</span>
+          <strong style="color: #1e293b;">{$stats.insurance_today|default:"0đ"}</strong>
+        </div>
+        
+        <div style="display: flex; justify-content: space-between; padding: 16px 0; margin-top: 8px;">
+          <span style="color: #1e293b; font-weight: 700; font-size: 15px;">{$messages.clinic_cash_total_revenue|default:'Tổng doanh thu'}</span>
+          <strong style="color: #10b981; font-size: 18px;">{$stats.today_revenue|default:"0đ"}</strong>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+{literal}
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+  import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCdEPzIbg4Tdo38onRXLBU1E2jAzFNacMU",
+    authDomain: "clinic-php.firebaseapp.com",
+    databaseURL: "https://clinic-php-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "clinic-php",
+    storageBucket: "clinic-php.firebasestorage.app",
+    messagingSenderId: "148145808371",
+    appId: "1:148145808371:web:977693dd2580e6a2bb2886",
+    measurementId: "G-MJKHSESBWQ"
+  };
+
+  const app = initializeApp(firebaseConfig, "clinic-dashboard-cashier");
+  const db = getDatabase(app);
+  const clinicUserId = "{/literal}{$clinic_user_id|default:0}{literal}";
+
+  if (clinicUserId && Number(clinicUserId) > 0) {
+    const cashierRef = ref(db, "clinic_events/role_cashier/user_" + clinicUserId);
+    const pageLoadedAt = Date.now();
+    const lastEventKey = 'cashier_last_evt_' + clinicUserId;
+
+    onValue(cashierRef, function(snapshot) {
+      const data = snapshot.val();
+      if (data && (data.event_type === 'pending_payment' || data.event_type === 'payment_recorded')) {
+        const eventTime = data.timestamp ? Date.parse(data.timestamp) : 0;
+        if (eventTime > 0 && eventTime < pageLoadedAt) {
+          return;
+        }
+        const curId = data.event_id || String(eventTime);
+        const lastId = sessionStorage.getItem(lastEventKey);
+        if (lastId && lastId === curId) {
+          return;
+        }
+        sessionStorage.setItem(lastEventKey, curId);
+        location.reload();
+      }
+    });
+  }
+{/literal}
+</script>
+
+{elseif $role == 'pharmacist'}
+<div class="patient-welcome" style="background:linear-gradient(135deg, #4c1d95 0%, #8b5cf6 100%)">
+  <div class="patient-welcome__text">
+    <h2>{$messages.clinic_dash_greeting|default:'Xin chào'}, <span style="color:#ede9fe">{$current_user_name|default:$messages.clinic_role_pharmacist|default:'Dược sĩ'}</span> <i class="fa-solid fa-pills"></i></h2>
+    <p>{$messages.clinic_pharm_has|default:'Có'} <strong style="color:#fff">{$stats.new_rx|default:0}</strong> {$messages.clinic_pharm_new_rx_today|default:'đơn thuốc mới cần xử lý hôm nay'}</p>
+  </div>
+  <a href="/prescriptions" class="btn-admin-primary" style="background:#fff; color:#4c1d95">
+    <i class="fa-solid fa-prescription"></i> {$messages.clinic_pharm_process_rx|default:'Xử lý đơn thuốc'}
+  </a>
+</div>
+
+<div class="patient-stats">
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#8b5cf6"><i class="fa-solid fa-prescription"></i></div>
+    <div>
+      <p>{$messages.clinic_pharm_new_prescriptions|default:'Đơn thuốc mới'}</p>
+      <strong>{$stats.new_rx|default:0}</strong>
+    </div>
+  </div>
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#10b981"><i class="fa-solid fa-capsules"></i></div>
+    <div>
+      <p>{$messages.clinic_pharm_dispensed_today|default:'Đã phát hôm nay'}</p>
+      <strong>{$stats.dispensed_today|default:0}</strong>
+    </div>
+  </div>
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#ef4444"><i class="fa-solid fa-boxes-stacked"></i></div>
+    <div>
+      <p>{$messages.clinic_pharm_low_stock|default:'Thuốc sắp hết'}</p>
+      <strong>{$stats.low_stock|default:0}</strong>
+    </div>
+  </div>
+  <div class="patient-stat-card">
+    <div class="patient-stat-icon" style="--c:#f59e0b"><i class="fa-regular fa-calendar-xmark"></i></div>
+    <div>
+      <p>{$messages.clinic_pharm_expiring|default:'Thuốc sắp hết hạn'}</p>
+      <strong>{$stats.expiring|default:0}</strong>
+    </div>
+  </div>
+</div>
+
+{if $stats.low_stock > 0}
+<div class="alert alert--warning mb-1">
+  <i class="fa-solid fa-triangle-exclamation"></i> {$messages.clinic_pharm_low_stock_has|default:'Có'} <strong>{$stats.low_stock}</strong> {$messages.clinic_pharm_low_stock_types|default:'loại thuốc sắp hết hàng.'} 
+  <a href="/low-stock">{$messages.clinic_pharm_view_now|default:'Xem ngay'} &rarr;</a>
+</div>
+{/if}
+
+<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: stretch; margin-top: 20px;">
+  
+  <div class="admin-card" style="margin-bottom: 0; display: flex; flex-direction: column;">
+    <div class="admin-card__header">
+      <h3><i class="fa-solid fa-prescription"></i> {$messages.clinic_pharm_latest_rx|default:'Đơn thuốc mới nhất'}</h3>
+      <a href="/prescriptions" class="btn-link">{$messages.clinic_view_all|default:'Xem tất cả'}</a>
+    </div>
+    <div class="admin-card__body p-0" style="flex-grow: 1;">
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>{$messages.clinic_pharm_rx_code|default:'Mã đơn'}</th>
+              <th>{$messages.clinic_patients|default:'Bệnh nhân'}</th>
+              <th>{$messages.clinic_pharm_prescribing_dr|default:'Bác sĩ kê'}</th>
+              <th>{$messages.clinic_pharm_time|default:'Thời gian'}</th>
+              <th>{$messages.clinic_pharm_quantity|default:'Số lượng'}</th>
+              <th>{$messages.clinic_status|default:'Trạng thái'}</th>
+              <th>{$messages.clinic_actions|default:'Thao tác'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {foreach from=$new_prescriptions item=rx}
+            <tr>
+              <td><span class="code-tag">{$rx.code}</span></td>
+              <td>
+                <div class="table-user">
+                  <div class="table-avatar">{$rx.patient_name|truncate:1:""}</div>
+                  <strong>{$rx.patient_name}</strong>
+                </div>
+              </td>
+              <td>{$rx.doctor_name}</td>
+              <td>{$rx.created_at|date_format:"%H:%M %d/%m"}</td>
+              <td><span class="badge badge--blue">{$rx.drug_count} {$messages.clinic_pharm_drug_unit|default:'thuốc'}</span></td>
+              <td>
+                {if $rx.status=='pending'}
+                  <span class="badge badge--warning">{$messages.clinic_pharm_waiting_dispense|default:'Chờ phát'}</span>
+                {elseif $rx.status=='dispensing'}
+                  <span class="badge badge--blue">{$messages.clinic_pharm_dispensing|default:'Đang bốc'}</span>
+                {elseif $rx.status=='done'}
+                  <span class="badge badge--success">{$messages.clinic_pharm_dispensed|default:'Đã phát'}</span>
+                {else}
+                  <span class="badge badge--neutral">{$rx.status}</span>
+                {/if}
+              </td>
+              <td>
+                <a href="/dispensing?id={$rx._id}" class="btn-admin-primary" style="font-size:12px; padding:.35rem .75rem">
+                  <i class="fa-solid fa-capsules"></i> {$messages.clinic_pharm_dispense|default:'Phát thuốc'}
+                </a>
+              </td>
+            </tr>
+            {foreachelse}
+            <tr>
+              <td colspan="7" class="table-empty" style="padding: 3rem 0; text-align: center;">{$messages.clinic_pharm_no_new_rx|default:'Không có đơn thuốc mới cần xử lý'}</td>
+            </tr>
+            {/foreach}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-card" style="margin-bottom: 0; display: flex; flex-direction: column;">
+    <div class="admin-card__header" style="padding: 16px 20px;">
+      <h3><i class="fa-solid fa-boxes-stacked" style="color: #0ea5e9;"></i> {$messages.clinic_pharm_low_stock_title|default:'Tồn kho thấp'}</h3>
+      <a href="/low-stock" class="btn-link">{$messages.clinic_view_all|default:'Xem tất cả'}</a>
+    </div>
+    
+    <div class="admin-card__body p-0" style="flex-grow: 1; background-color: #fff; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+      {foreach from=$low_stock_drugs item=drug name=stock_loop}
+      
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; {if !$smarty.foreach.stock_loop.last}border-bottom: 1px solid #f1f5f9;{/if}">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; background: #fee2e2; color: #ef4444; border-radius: 8px; font-size: 18px; flex-shrink: 0;">
+            <i class="fa-solid fa-pills"></i>
+          </div>
+          <div>
+            <strong style="display: block; font-size: 14px; color: #0f172a; margin-bottom: 4px;">{$drug.name}</strong>
+            <p style="margin: 0; font-size: 13px; color: #64748b;">
+              {$messages.clinic_pharm_stock_remaining|default:'Còn lại:'} <strong style="color: #ef4444;">{$drug.stock_qty}</strong> {$drug.unit|default:'viên'} <span style="color:#cbd5e1; margin:0 4px;">|</span> {$messages.clinic_pharm_stock_min|default:'Tối thiểu:'} {$drug.min_qty}
+            </p>
+          </div>
+        </div>
+        <span class="badge" style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 500;">{$messages.clinic_pharm_stock_low|default:'Thấp'}</span>
+      </div>
+
+      {foreachelse}
+      <div class="empty-state" style="padding:4rem 1rem; text-align: center;">
+        <i class="fa-solid fa-box-open" style="font-size: 3rem; color: #e2e8f0; margin-bottom: 1rem; display: block;"></i>
+        <p style="color: #64748b; margin: 0;">{$messages.clinic_pharm_stock_stable|default:'Tồn kho đang ở mức ổn định'}</p>
+      </div>
+      {/foreach}
+      
+    </div>
+  </div>
+
+</div>
+
+{elseif $role == 'patient'}
+<style>
+  /* --- TỔNG THỂ DASHBOARD --- */
+  .patient-dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-bottom: 2rem;
+  }
+
+  /* --- WELCOME BANNER --- */
+  .welcome-banner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    background: #fff;
+    padding: 1.5rem 2rem;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+    gap: 1rem;
+  }
+  .welcome-banner__text h2 { margin: 0 0 0.25rem 0; font-size: 1.5rem; color: #0f172a; font-weight: 600; }
+  .welcome-banner__text p { margin: 0; color: #64748b; font-size: 1rem; }
+
+  /* --- VÉ KHÁM HÔM NAY (TICKET) --- */
+  .today-ticket {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-left: 6px solid #2563eb;
+    padding: 1.5rem 2rem;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.1);
+  }
+  .today-ticket__info h3 { color: #1e3a8a; margin: 0 0 0.5rem 0; font-size: 1.3rem; display: flex; align-items: center; gap: 8px; }
+  .today-ticket__info p { margin: 0 0 0.75rem 0; color: #1e40af; font-size: 1.05rem; }
+  .today-ticket__tags { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .tag-stt { padding: 0.4rem 1rem; background: #bfdbfe; color: #1d4ed8; border-radius: 8px; font-weight: 600; font-size: 1rem; }
+  .tag-status { padding: 0.4rem 1rem; background: #fef3c7; color: #b45309; border-radius: 8px; font-weight: 600; font-size: 1rem; }
+  .btn-qr {
+    background: #2563eb; color: #fff; border: none; padding: 1rem 1.5rem; border-radius: 12px; 
+    font-size: 1.1rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2); transition: transform 0.2s;
+  }
+  .btn-qr:hover { transform: translateY(-3px); background: #1d4ed8; }
+
+  /* --- THỐNG KÊ 4 Ô --- */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .stat-card {
+    background: #fff; padding: 1.5rem; border-radius: 16px; border: 1px solid #e2e8f0;
+    display: flex; align-items: center; gap: 1.25rem; text-decoration: none; 
+    transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+  .stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-color: var(--c); }
+  .stat-icon {
+    font-size: 1.6rem; color: var(--c); background: var(--bg); 
+    width: 60px; height: 60px; display: flex; align-items: center; justify-content: center; 
+    border-radius: 16px; flex-shrink: 0;
+  }
+  .stat-text p { margin: 0; font-size: 0.95rem; color: #64748b; font-weight: 500; }
+  .stat-text strong { font-size: 1.6rem; color: #0f172a; display: block; margin-top: 0.25rem; font-weight: 700; }
+
+  /* --- GRID NỘI DUNG CHÍNH --- */
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  @media (min-width: 1024px) { .content-grid { grid-template-columns: 1fr 1fr; } }
+  
+  .content-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; 
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  }
+  .content-card__header {
+    padding: 1.25rem 1.5rem; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .content-card__header h3 { margin: 0; font-size: 1.15rem; color: #0f172a; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .content-card__link { color: #0284c7; text-decoration: none; font-size: 0.9rem; font-weight: 500; }
+  .content-card__link:hover { text-decoration: underline; }
+  .content-card__body { padding: 1rem 1.5rem; flex: 1; }
+
+  /* --- ITEM LIST (Lịch hẹn & Hồ sơ) --- */
+  .list-item {
+    display: flex; gap: 1.25rem; padding: 1rem 0; border-bottom: 1px solid #f1f5f9; align-items: center;
+  }
+  .list-item:last-child { border-bottom: none; }
+  .date-box {
+    background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 0.5rem; 
+    text-align: center; min-width: 65px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .date-box strong { font-size: 1.4rem; color: #0284c7; line-height: 1; margin-bottom: 3px; }
+  .date-box small { font-size: 0.8rem; color: #0369a1; font-weight: 500; }
+  
+  .empty-state { text-align: center; padding: 2rem; color: #94a3b8; font-style: italic; }
+
+  /* --- THÔNG BÁO --- */
+  .notif-item {
+    padding: 1rem 1.25rem; border-left: 4px solid transparent; border-bottom: 1px solid #f1f5f9;
+    transition: background 0.2s;
+  }
+  .notif-item.unread { background-color: #f8fafc; border-left-color: #0284c7; }
+  .notif-item p { margin: 0 0 0.25rem 0; font-size: 1rem; color: #1e293b; }
+  .notif-item small { color: #64748b; font-size: 0.85rem; }
+</style>
+
+<div class="patient-dashboard">
+
+  <div class="welcome-banner">
+    <div class="welcome-banner__text">
+      <h2>{$messages.clinic_dash_greeting|default:'Xin chào'}, <span style="color:#0284c7;">{$current_user_name|default:$messages.clinic_dash_you|default:'Bạn'}</span> <i class="fa-solid fa-hand-sparkles"></i></h2>
+      <p>{$messages.clinic_dash_today_is|default:'Hôm nay là'} {$smarty.now|date_format:"%d/%m/%Y"} — {$messages.clinic_dash_healthy_day|default:'Chúc bạn một ngày nhiều sức khỏe!'}</p>
+    </div>
+    <a href="/book" class="btn-primary" style="padding: 0.85rem 1.5rem; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; background-color: #0f172a; color: #fff;">
+      <i class="fa-solid fa-plus"></i> {$messages.clinic_dash_register_new|default:'Đăng ký khám mới'}
+    </a>
+  </div>
+
+  {if isset($today_visit) && $today_visit}
+  <div class="today-ticket">
+    <div class="today-ticket__info">
+      <h3><i class="fa-solid fa-truck-medical"></i> {$messages.clinic_dash_appointment_today_title|default:'Bạn có lịch khám hôm nay!'}</h3>
+      <p>{$messages.clinic_dash_department|default:'Khoa:'} <strong>{$today_visit.specialty}</strong> &nbsp;|&nbsp; {$messages.clinic_doctors|default:'Bác sĩ:'} <strong>{$today_visit.doctor_name}</strong></p>
+      <div class="today-ticket__tags">
+        <span class="tag-stt">{$messages.clinic_dash_exam_number|default:'STT Khám:'} {$today_visit.queue_number|default:$messages.clinic_dash_waiting_assign|default:'Đang chờ cấp'}</span>
+        <span class="tag-status">{$today_visit.status_text|default:$messages.clinic_dash_waiting_status|default:'Đang chờ'}</span>
+      </div>
+    </div>
+    <button onclick="showQRCode('{$today_visit.qr_code|escape:'javascript'}')" class="btn-qr">
+      <i class="fa-solid fa-qrcode" style="font-size: 1.5rem;"></i> {$messages.clinic_dash_show_qr|default:'Xuất trình mã QR'}
+    </button>
+  </div>
+  {/if}
+
+  <div class="stat-grid">
+    <a href="/appointments" class="stat-card" style="--c:#0284c7; --bg:#f0f9ff;">
+      <div class="stat-icon"><i class="fa-regular fa-calendar-check"></i></div>
+      <div class="stat-text"><p>{$messages.clinic_dash_upcoming_apt|default:'Lịch hẹn sắp tới'}</p><strong>{$stats.upcoming|default:0}</strong></div>
+    </a>
+    <a href="/prescriptions" class="stat-card" style="--c:#10b981; --bg:#ecfdf5;">
+      <div class="stat-icon"><i class="fa-solid fa-prescription-bottle-medical"></i></div>
+      <div class="stat-text"><p>{$messages.clinic_dash_my_prescriptions|default:'Đơn thuốc của tôi'}</p><strong>{$stats.prescriptions|default:0}</strong></div>
+    </a>
+    <a href="/test-results" class="stat-card" style="--c:#8b5cf6; --bg:#f5f3ff;">
+      <div class="stat-icon"><i class="fa-solid fa-microscope"></i></div>
+      <div class="stat-text"><p>{$messages.clinic_dash_my_results|default:'Kết quả xét nghiệm'}</p><strong>{$stats.test_results|default:0}</strong></div>
+    </a>
+    <a href="/records" class="stat-card" style="--c:#f59e0b; --bg:#fffbeb;">
+      <div class="stat-icon"><i class="fa-solid fa-folder-open"></i></div>
+      <div class="stat-text"><p>{$messages.clinic_dash_my_records|default:'Hồ sơ bệnh án'}</p><strong>{$stats.records|default:0}</strong></div>
+    </a>
+  </div>
+
+  <div class="content-grid">
+    
+    <div class="content-card">
+      <div class="content-card__header">
+        <h3><i class="fa-regular fa-calendar-days" style="color: #0284c7;"></i> {$messages.clinic_dash_upcoming_apt|default:'Lịch hẹn sắp tới'}</h3>
+        <a href="/appointments" class="content-card__link">{$messages.clinic_view_all|default:'Xem tất cả'}</a>
+      </div>
+      <div class="content-card__body">
+        {if isset($upcoming_appointments) && $upcoming_appointments|@count > 0}
+          {foreach from=$upcoming_appointments item=apt}
+            <div class="list-item">
+              <div class="date-box">
+                <strong>{$apt.appointment_date|date_format:"%d"}</strong>
+                <small>{$messages.clinic_dash_month_short|default:'Thg'} {$apt.appointment_date|date_format:"%m"}</small>
+              </div>
+              <div style="flex: 1;">
+                <strong style="color: #0f172a; font-size: 1.1rem; display: block; margin-bottom: 4px;">BS. {$apt.doctor_name}</strong>
+                <span style="color: #64748b; font-size: 0.95rem; display: flex; gap: 10px;">
+                  <span><i class="fa-solid fa-stethoscope"></i> {$apt.specialty_name|default:$messages.clinic_dash_specialty_general|default:'Đa khoa'}</span>
+                  <span><i class="fa-regular fa-clock"></i> {$apt.time_slot|default:$messages.clinic_dash_time_morning|default:'Sáng'}</span>
+                </span>
+              </div>
+            </div>
+          {/foreach}
+        {else}
+          <div class="empty-state">{$messages.clinic_dash_no_upcoming|default:'Bạn chưa có lịch hẹn nào sắp tới.'}</div>
+        {/if}
+      </div>
+    </div>
+
+    <div class="content-card">
+      <div class="content-card__header">
+        <h3><i class="fa-solid fa-notes-medical" style="color: #f59e0b;"></i> {$messages.clinic_dash_recent_records|default:'Hồ sơ khám gần đây'}</h3>
+        <a href="/records" class="content-card__link">{$messages.clinic_dash_all_records|default:'Tất cả hồ sơ'}</a>
+      </div>
+      <div class="content-card__body">
+        {if isset($recent_records) && $recent_records|@count > 0}
+          {foreach from=$recent_records item=rec}
+            <a href="/records?id={$rec.id|default:$rec._id}" class="list-item" style="text-decoration: none; transition: background 0.2s; border-radius: 8px; padding: 1rem;">
+              <div style="flex: 1;">
+                <strong style="color: #0f172a; font-size: 1.05rem; display: block; margin-bottom: 4px;">{$rec.diagnosis|default:$messages.clinic_dash_diagnosis_general|default:'Chẩn đoán tổng quát'|truncate:50}</strong>
+                <span style="color: #64748b; font-size: 0.9rem;"><i class="fa-regular fa-calendar"></i> {$messages.clinic_dash_exam_date|default:'Ngày khám:'} {$rec.date_created|date_format:"%d/%m/%Y"}</span>
+              </div>
+              <div style="color: #0284c7; background: #f0f9ff; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-chevron-right"></i>
+              </div>
+            </a>
+          {/foreach}
+        {else}
+          <div class="empty-state">{$messages.clinic_dash_no_records|default:'Hệ thống chưa ghi nhận hồ sơ bệnh án nào.'}</div>
+        {/if}
+      </div>
+    </div>
+
+  </div>
+
+  {if isset($notifications) && $notifications|@count > 0}
+  <div class="content-card" style="margin-bottom: 2rem;">
+    <div class="content-card__header">
+      <h3><i class="fa-regular fa-bell" style="color: #ef4444;"></i> {$messages.clinic_dash_new_notifications|default:'Thông báo mới'}</h3>
+    </div>
+    <div style="padding: 0;">
+      {foreach from=$notifications item=notif}
+        <div class="notif-item {if !$notif.is_read}unread{/if}">
+          <p>{$notif.message|escape:'html'}</p>
+          <small><i class="fa-regular fa-clock"></i> {$notif.created_at|date_format:"%H:%M - %d/%m/%Y"}</small>
+        </div>
+      {/foreach}
+    </div>
+  </div>
+  {/if}
+
+</div> 
+
+<div id="qrModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.7); align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+  <div style="background: #fff; padding: 2.5rem 2rem; border-radius: 20px; width: 90%; max-width: 360px; text-align: center; position: relative; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+    <span style="position: absolute; top: 15px; right: 20px; font-size: 28px; color: #64748b; cursor: pointer; transition: color 0.2s;" onclick="document.getElementById('qrModal').style.display='none'" onmouseover="this.style.color='#0f172a'" onmouseout="this.style.color='#64748b'">&times;</span>
+    <h3 style="margin: 0 0 1.5rem 0; color: #0f172a; font-size: 1.4rem;">{$messages.clinic_dash_qr_checkin|default:'Mã QR Check-in'}</h3>
+    <div id="qrCodeContainer" style="background: #f8fafc; padding: 1.5rem; border-radius: 16px; display: inline-block;"></div>
+    <p style="font-size: 0.95rem; color: #475569; margin-top: 1.5rem; line-height: 1.5;">{$messages.clinic_dash_qr_desc|default:'Vui lòng đưa mã này cho nhân viên lễ tân hoặc quét tại Kiosk khi bạn đến phòng khám.'}</p>
+  </div>
+</div>
+
+<script>
+{literal}
+  function showQRCode(qrData) {
+    if(!qrData) { alert("{/literal}{$messages.clinic_dash_qr_not_ready|default:'Dữ liệu QR chưa sẵn sàng. Vui lòng liên hệ lễ tân.'}{literal}"); return; }
+    const container = document.getElementById('qrCodeContainer');
+    container.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrData)}" style="display: block; margin: 0 auto;"/>`;
+    document.getElementById('qrModal').style.display = 'flex';
+  }
+  
+  window.onclick = function(event) {
+    let modal = document.getElementById('qrModal');
+    if (event.target == modal) {
+      modal.style.display = "none";
+    }
+  }
+{/literal}
+</script>
+
+{else}
+<div class="empty-state" style="padding: 2rem;">{$messages.clinic_no_dashboard|default:'Không có dashboard phù hợp cho role hiện tại.'}</div>
+{/if}
+
+{include file="layout/footer.tpl.html"}
